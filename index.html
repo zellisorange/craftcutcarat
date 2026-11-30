@@ -3738,6 +3738,13 @@ function openStorePage(dept) {
       }
     }).catch(()=>{});
   }
+  if(dept === 'merch' && (!STORE_DATA.merch.items || !STORE_DATA.merch.items.length)) {
+    document.getElementById('gsFullpage').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('gsFpTitle').textContent = data.icon + ' ' + data.title;
+    document.getElementById('gsFpContent').innerHTML = '<div style="text-align:center;padding:4rem 2rem;color:var(--text-muted);font-size:15px;">⏳ Loading merch...</div>';
+    return;
+  }
   document.getElementById('gsFpTitle').textContent = data.icon + ' ' + data.title;
   document.getElementById('gsFpContent').innerHTML = `
     <div class="gs-fp-hero">
