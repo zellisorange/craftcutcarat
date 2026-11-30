@@ -3714,7 +3714,7 @@ function openStorePage(dept) {
         changed = true;
       }
     }
-    if(changed && document.getElementById('gsFullpage').classList.contains('open')){
+    if(changed && document.getElementById('gsFullpage').classList.contains('open') && document.getElementById('gsFpTitle').textContent.includes(data.title)){
       openStorePage(dept);
     }
   }).catch(()=>{});
