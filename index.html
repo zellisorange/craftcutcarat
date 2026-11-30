@@ -3736,7 +3736,7 @@ function openStorePage(dept) {
       if(fp.classList.contains('open') && document.getElementById('gsFpTitle').textContent.includes('Merch')){
         openStorePage('merch');
       }
-    }).catch(()=>{});
+    }).catch((e)=>{ console.error('Printful fetch failed:', e); });
   }
   if(dept === 'merch' && (!STORE_DATA.merch.items || !STORE_DATA.merch.items.length)) {
     document.getElementById('gsFullpage').classList.add('open');
