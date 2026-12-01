@@ -16,7 +16,9 @@ exports.handler = async (event) => {
   if (stripeEvent.type === 'checkout.session.completed') {
     const session = stripeEvent.data.object;
     const aliItems = JSON.parse(session.metadata?.ali_items || '[]');
+    const printfulItems = JSON.parse(session.metadata?.printful_items || '[]');
     const shipping = session.shipping_details?.address || {};
+    const shipName = session.shipping_details?.name || 'Customer';
 
     for (const item of aliItems) {
       try {
@@ -24,7 +26,7 @@ exports.handler = async (event) => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            customerName: session.shipping_details?.name || 'Customer',
+            customerName: shipName,
             addressLine1: shipping.line1 || '',
             city: shipping.city || '',
             province: shipping.state || '',
@@ -37,6 +39,32 @@ exports.handler = async (event) => {
         });
       } catch(e) {
         console.error('AliExpress order failed for', item.aliId, e.message);
+      }
+    }
+
+    for (const item of printfulItems) {
+      try {
+        await fetch('https://craftcutcarat.com/.netlify/functions/printful-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipient: {
+              name: shipName,
+              address1: shipping.line1 || '',
+              city: shipping.city || '',
+              state_code: shipping.state || '',
+              country_code: shipping.country || 'CA',
+              zip: shipping.postal_code || ''
+            },
+            items: [{
+              variant_id: item.variantId,
+              quantity: item.quantity || 1,
+              name: item.name
+            }]
+          })
+        });
+      } catch(e) {
+        console.error('Printful order failed for', item.printfulId, e.message);
       }
     }
   }
