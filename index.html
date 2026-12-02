@@ -4192,6 +4192,26 @@ async function openProductModalBase(item){
   m.id = 'productModal';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(8,6,20,0.92);z-index:1100;display:flex;align-items:center;justify-content:center;padding:1.5rem;backdrop-filter:blur(12px);';
   m.onclick = e => { if(e.target===m) m.remove(); };
+  // Parse specs from sub field
+  const subParts = (item.sub||'').split('·').map(s=>s.trim()).filter(Boolean);
+  const origin = subParts.find(s => /natural|lab|canada|brazil|colombia|tanzania|nigeria|australia|russia|usa|india|africa|china|madagascar|afghanistan|morocco|uruguay/i.test(s)) || '';
+  const weight = subParts.find(s => /ct|g\b|mm|cm|piece|inch|oz/i.test(s)) || '';
+  const material = subParts.find(s => /corundum|quartz|beryl|topaz|garnet|tourmaline|spinel|zircon|feldspar|opal|jade|obsidian|silica|carbon/i.test(s)) || '';
+  const cut = subParts.find(s => /faceted|round|oval|cushion|emerald|pear|princess|brilliant|cabochon|tumble|raw|rough|slab|tower|point|wand|sphere|cluster/i.test(s)) || '';
+  function specChip(label, value) {
+    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:0.5px solid var(--border-light);border-radius:12px;padding:10px 14px;min-width:80px;text-align:center;">
+      <span style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:4px;">${label}</span>
+      <span style="font-size:13px;font-weight:600;color:var(--tz-bright);">${value}</span>
+    </div>`;
+  }
+  const specChips = [
+    origin   ? specChip('Origin', origin) : '',
+    weight   ? specChip('Weight', weight) : '',
+    material ? specChip('Material', material) : '',
+    cut      ? specChip('Form', cut) : '',
+    specChip('Seller', 'Cambridge, ON')
+  ].filter(Boolean).join('');
+  const specRows = specChips ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.25rem;">${specChips}</div>` : '';
   m.innerHTML = `
     <div style="background:var(--surface);border:0.5px solid var(--border-light);border-radius:var(--radius);width:min(560px,95vw);max-height:90vh;overflow-y:auto;">
       <div style="position:relative;">
@@ -4199,10 +4219,11 @@ async function openProductModalBase(item){
         <button onclick="document.getElementById('productModal').remove()" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.5);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;backdrop-filter:blur(8px);">✕</button>
       </div>
       <div style="padding:1.75rem;">
-                <div style="font-family:var(--font-display);font-size:28px;color:var(--tz-bright);margin-bottom:6px;">${item.name}</div>
+        <div style="font-family:var(--font-display);font-size:28px;color:var(--tz-bright);margin-bottom:4px;">${item.name}</div>
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">${item.sub}</div>
         ${item.desc ? `<p style="font-size:14px;color:var(--text-dim);line-height:1.75;margin-bottom:16px;">${item.desc}</p>` : ''}
-        <div style="font-size:26px;font-weight:600;color:var(--tz-bright);margin-bottom:1.5rem;">${item.price}</div>
+                ${specRows}
+        <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.price}</div>
         <div style="display:flex;gap:10px;">
           <button onclick="(function(){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;addToCart('${item.name}',p,'${item.sub}','${item.id||''}');document.getElementById('productModal').remove();toast('Added to cart ✦');})()" style="flex:1;padding:13px;background:var(--tz-mid);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;">🛒 Add to Cart</button>
           ${item.etsy ? `<a href="${item.etsy}" target="_blank" style="padding:13px 18px;background:rgba(239,159,39,0.15);border:0.5px solid rgba(239,159,39,0.4);border-radius:var(--radius-sm);color:var(--gold);font-size:13px;text-decoration:none;display:flex;align-items:center;">Buy on Etsy →</a>` : ''}
