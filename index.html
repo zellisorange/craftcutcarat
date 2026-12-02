@@ -52,7 +52,7 @@
     }
 
     body {
-      background: var(--space);
+      background: #F7F3ED;
       color: var(--text);
       font-family: var(--font-body);
       font-size: 15px;
@@ -229,7 +229,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(8,6,20,0.78);
+      background: rgba(28,18,8,0.55);
       z-index: 600;
       backdrop-filter: blur(5px);
     }
@@ -240,8 +240,8 @@
       position: fixed;
       top: 0; left: 0; bottom: 0;
       width: min(300px, 88vw);
-      background: var(--deep);
-      border-right: 0.5px solid var(--border-light);
+      background: #F7F3ED;
+      border-right: 1px solid #C8BEAF;
       z-index: 601;
       display: flex;
       flex-direction: column;
@@ -340,7 +340,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: var(--space);
+      background: #F7F3ED;
       z-index: 700;
       flex-direction: column;
       overflow-y: auto;
@@ -355,9 +355,9 @@
       gap: 14px;
       padding: 0 2rem;
       height: 60px;
-      background: rgba(13,11,26,0.96);
+      background: rgba(247,243,237,0.96);
       backdrop-filter: blur(14px);
-      border-bottom: 0.5px solid var(--border);
+      border-bottom: 1px solid #C8BEAF;
       flex-shrink: 0;
       z-index: 10;
     }
@@ -398,10 +398,22 @@
       .gs-fp-topbar { backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 1rem; }
       .gs-fp-content { padding: 1rem 1rem 4rem; }
       .gs-fp-hero { padding: 0.5rem 0 1.5rem; }
-      .gs-fp-hero-icon { font-size: 40px; margin-bottom: 0.5rem; }
+    .gs-fp-hero-icon { font-size: 60px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; width: 160px; height: 160px; border-radius: 50%; border: 3px solid #9B7A4A; box-shadow: 0 0 0 6px rgba(155,122,74,0.15), 0 0 24px rgba(184,134,11,0.25); background: radial-gradient(circle, #FDF8F0 60%, #EDE8DF 100%); margin-left: auto; margin-right: auto; }
       .aura-blob { display: none; }
     }
-    .gs-fp-hero-icon { font-size: 60px; margin-bottom: 1rem; display: block; }
+    .gs-fp-hero-icon {
+      font-size: 60px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 2px solid #9B7A4A;
+      background: #FDF8F0;
+      box-shadow: 0 4px 24px rgba(92,61,46,0.15), inset 0 1px 0 rgba(255,255,255,0.8);
+    }
     .gs-fp-hero-title {
       font-family: var(--font-display);
       font-size: clamp(38px,7vw,70px);
@@ -431,8 +443,8 @@
       .gs-fp-card-price { font-size: 14px; }
     }
     .gs-fp-card {
-      background: linear-gradient(145deg, rgba(40,34,110,0.95) 0%, rgba(22,18,74,0.98) 60%, rgba(30,24,88,0.95) 100%);
-      border: 0.5px solid rgba(127,119,221,0.35);
+      background: #FFFFFF;
+      border: 1px solid #DDD5C8;
       border-radius: var(--radius);
       padding: 1.5rem 1.25rem 1.25rem;
       display: flex;
@@ -441,9 +453,7 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.3);
+      box-shadow: 0 2px 12px rgba(92,61,46,0.08);
       transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
     }
     @media (max-width: 768px) {
@@ -468,24 +478,24 @@
       transition: left 0.5s ease;
     }
     .gs-fp-card:hover {
-      background: linear-gradient(145deg, rgba(55,46,145,0.98) 0%, rgba(30,25,96,0.99) 60%, rgba(42,34,120,0.98) 100%);
-      border-color: rgba(127,119,221,0.7);
-      box-shadow: 0 12px 44px rgba(83,74,183,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.2);
-      transform: translateY(-6px) scale(1.025);
+      background: #FDF8F0;
+      border-color: #9B7A4A;
+      box-shadow: 0 8px 32px rgba(92,61,46,0.18);
+      transform: translateY(-4px) scale(1.015);
     }
     .gs-fp-card:hover::after {
       left: 150%;
     }
     body.light .gs-fp-card {
-      background: linear-gradient(145deg, rgba(220,216,250,0.9) 0%, rgba(200,196,240,0.95) 60%, rgba(210,206,245,0.9) 100%);
-      border-color: rgba(83,74,183,0.3);
-      box-shadow: 0 4px 20px rgba(83,74,183,0.15), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(83,74,183,0.1);
+      background: #FFFFFF;
+      border-color: #DDD5C8;
+      box-shadow: 0 2px 12px rgba(92,61,46,0.08);
     }
     body.light .gs-fp-card:hover {
-      background: linear-gradient(145deg, rgba(200,196,240,0.95) 0%, rgba(180,174,230,0.98) 60%, rgba(190,185,236,0.95) 100%);
-      border-color: rgba(83,74,183,0.55);
-      box-shadow: 0 12px 40px rgba(83,74,183,0.25), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(83,74,183,0.15);
-      transform: translateY(-6px) scale(1.025);
+      background: #FDF8F0;
+      border-color: #9B7A4A;
+      box-shadow: 0 8px 32px rgba(92,61,46,0.18);
+      transform: translateY(-4px) scale(1.015);
     }
 
 
@@ -1246,10 +1256,10 @@
 
     /* ── FEATURED STRIP ── */
     .featured-strip {
-      padding: 1.5rem 0;
+      padding: 2rem 0;
       overflow: hidden;
-      border-bottom: 0.5px solid var(--border);
-      background: rgba(22,18,74,0.4);
+      border-bottom: 1px solid var(--border);
+      background: #EDE8DF;
     }
     .featured-strip-label {
       font-size: 10px;
@@ -1270,7 +1280,7 @@
     .featured-scroll::-webkit-scrollbar { display: none; }
     .featured-card {
       flex-shrink: 0;
-      width: 150px;
+      width: 170px;
       background: var(--card);
       border: 0.5px solid var(--border);
       border-radius: var(--radius);
@@ -1287,9 +1297,12 @@
       transform: translateY(-3px);
       background: var(--card-hover);
     }
-    .featured-card-icon { font-size: 28px; }
-    .featured-card-name { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.3; }
-    .featured-card-price { font-size: 13px; font-weight: 600; color: var(--tz-bright); }
+    .featured-card-icon { font-size: 36px; margin-bottom: 2px; }
+    .featured-card-badge { display: inline-block; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(127,119,221,0.15); color: #AFA9EC; border: 1px solid rgba(127,119,221,0.35); border-radius: 20px; padding: 2px 8px; margin-bottom: 4px; }
+    .featured-card-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .featured-card-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+    .featured-card-price { font-size: 15px; font-weight: 700; color: var(--gold); margin-top: 4px; border-top: 1px solid rgba(127,119,221,0.2); padding-top: 6px; }
+    .featured-card-orig { font-size: 10px; color: var(--text-muted); text-decoration: line-through; }
 
     /* ── ANNOUNCEMENT BAR ── */
     #announcementBar {
@@ -1846,12 +1859,12 @@
 
 <!-- ══ BACKGROUND AURA ══ -->
 <div id="pageAura" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;">
-  <div class="aura-blob" style="--x:10%;--y:15%;--c:#5B4FCF;--s:700px;--dur:20s;"></div>
-  <div class="aura-blob" style="--x:80%;--y:25%;--c:#3C3489;--s:600px;--dur:26s;"></div>
-  <div class="aura-blob" style="--x:50%;--y:55%;--c:#7F77DD;--s:500px;--dur:22s;"></div>
-  <div class="aura-blob" style="--x:20%;--y:75%;--c:#2A1F6E;--s:650px;--dur:30s;"></div>
-  <div class="aura-blob" style="--x:90%;--y:70%;--c:#A99FF0;--s:400px;--dur:18s;"></div>
-  <div class="aura-blob" style="--x:35%;--y:90%;--c:#EF9F27;--s:300px;--dur:24s;"></div>
+  <div class="aura-blob" style="--x:10%;--y:15%;--c:#C8A97A;--s:700px;--dur:20s;"></div>
+  <div class="aura-blob" style="--x:80%;--y:25%;--c:#B8860B;--s:600px;--dur:26s;"></div>
+  <div class="aura-blob" style="--x:50%;--y:55%;--c:#D4B896;--s:500px;--dur:22s;"></div>
+  <div class="aura-blob" style="--x:20%;--y:75%;--c:#9B7A4A;--s:650px;--dur:30s;"></div>
+  <div class="aura-blob" style="--x:90%;--y:70%;--c:#E8D5B0;--s:400px;--dur:18s;"></div>
+  <div class="aura-blob" style="--x:35%;--y:90%;--c:#C8A97A;--s:300px;--dur:24s;"></div>
 </div>
 
 <!-- ══ ANNOUNCEMENT BAR ══ -->
@@ -2713,23 +2726,33 @@ const PREVIEW_GEMS = [
 
 // ── FEATURED STRIP ──
 function buildFeatured(){
-  const all = [];
-  Object.entries(STORE_DATA).forEach(([dept, data]) => {
-    if(dept === 'merch') return;
-    (data.items||[]).forEach(item => all.push({...item, dept}));
+  const deptLabel = {finished:'Cut Gem',rough:'Rough Stone',cabbing:'Cabbing',crystals:'Crystals',supplies:'Supply',jewelry:'Jewellery'};
+  const order = ['finished','jewelry','rough','crystals','cabbing','supplies'];
+  const saved = JSON.parse(localStorage.getItem('ccc_products')||'[]');
+  const picks = [];
+  order.forEach(dept => {
+    const fromSaved = saved.find(p => p.dept === dept && p.img);
+    if(fromSaved){ picks.push({...fromSaved}); return; }
+    const data = STORE_DATA[dept];
+    if(!data || !data.items || !data.items.length) return;
+    picks.push({...data.items[0], dept});
   });
-  if(!all.length) return;
-  const shuffled = all.sort(()=>Math.random()-0.5).slice(0,6);
+  if(!picks.length) return;
   const el = document.getElementById('featuredScroll');
   if(!el) return;
-  el.innerHTML = shuffled.map(item => `
+  el.innerHTML = picks.map(item => {
+    const label = deptLabel[item.dept] || 'Item';
+    return `
     <div class="featured-card" onclick="openStorePage('${item.dept}')">
       ${item.img
-        ? `<img src="${item.img}" style="width:100%;height:80px;object-fit:cover;border-radius:8px;">`
+        ? `<img src="${item.img}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:6px;">`
         : `<div class="featured-card-icon">${item.icon||'💎'}</div>`}
+      <div class="featured-card-badge">${label}</div>
       <div class="featured-card-name">${item.name}</div>
+      <div class="featured-card-sub">${item.sub || 'Cambridge, Ontario · Canada'}</div>
       <div class="featured-card-price">${item.price}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 document.addEventListener('DOMContentLoaded', buildFeatured);
 
