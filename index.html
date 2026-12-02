@@ -3998,7 +3998,10 @@ function openStorePage(dept) {
                             ? `<img src="${item.img}" style="width:100%;height:200px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:4px;">`
             : `<div class="gs-fp-card-icon">${item.icon}</div>`
           }
-          <div class="gs-fp-card-name">${item.name}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;">
+            <div class="gs-fp-card-name" style="margin-bottom:0;">${item.name}${!item.aliId ? ' 🍁' : ''}</div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#6fcf97;background:rgba(80,200,120,0.12);border:0.5px solid rgba(80,200,120,0.35);border-radius:20px;padding:2px 7px;white-space:nowrap;flex-shrink:0;">● IN STOCK</div>
+          </div>
             <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
           <div class="gs-fp-card-price">${item.price}</div>
           <button class="gs-fp-card-btn" onclick="event.stopPropagation();(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${item.sub}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
