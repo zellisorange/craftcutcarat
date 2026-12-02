@@ -508,13 +508,13 @@
       left: 150%;
     }
     body.light .gs-fp-card {
-      background: #dcd8f5;
+      background: linear-gradient(145deg, #ede9ff 0%, #f5f2ff 60%, #eae5ff 100%);
       border: none;
-      box-shadow: 6px 6px 14px rgba(160,152,210,0.5), -4px -4px 10px rgba(255,255,255,0.9), inset 0 1px 0 rgba(255,255,255,0.8);
+      box-shadow: 6px 6px 16px rgba(140,132,195,0.55), -5px -5px 12px rgba(255,255,255,0.95), inset 0 2px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(160,152,210,0.3);
     }
     body.light .gs-fp-card:hover {
-      background: #d4cfef;
-      box-shadow: 8px 8px 18px rgba(140,132,195,0.55), -5px -5px 12px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,0.9);
+      background: linear-gradient(145deg, #e4deff 0%, #ede8ff 60%, #dfd9ff 100%);
+      box-shadow: 8px 8px 20px rgba(130,122,185,0.6), -6px -6px 14px rgba(255,255,255,1), inset 0 2px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(140,132,195,0.4);
       transform: translateY(-6px) scale(1.025);
     }
 
@@ -1276,7 +1276,7 @@
 
     /* ── FEATURED STRIP ── */
     .featured-strip {
-      padding: 2rem 0;
+      padding: 2rem 0 2.5rem;
       overflow: hidden;
       border-bottom: 1px solid var(--border);
       background: #EDE8DF;
@@ -1292,7 +1292,7 @@
     .featured-scroll {
       display: flex;
       gap: 12px;
-      padding: 0 2rem;
+      padding: 0.5rem 2rem 1rem;
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -1301,21 +1301,31 @@
     .featured-card {
       flex-shrink: 0;
       width: 170px;
-      background: var(--card);
-      border: 0.5px solid var(--border);
+      background: linear-gradient(145deg, #1e1860 0%, #16124a 60%, #1c1658 100%);
+      border: none;
       border-radius: var(--radius);
       padding: 1rem 0.75rem;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
       display: flex;
       flex-direction: column;
       gap: 6px;
       text-align: center;
+      box-shadow: 6px 6px 16px rgba(8,6,20,0.7), -4px -4px 12px rgba(80,70,180,0.18), inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.4);
     }
     .featured-card:hover {
-      border-color: var(--tz-bright);
-      transform: translateY(-3px);
-      background: var(--card-hover);
+      background: linear-gradient(145deg, #231c72 0%, #1a1660 60%, #201a6e 100%);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 8px 8px 20px rgba(8,6,20,0.8), -5px -5px 14px rgba(100,88,210,0.22), inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(0,0,0,0.3);
+    }
+    body.light .featured-card {
+      background: linear-gradient(145deg, #ede9ff 0%, #f5f2ff 60%, #eae5ff 100%);
+      box-shadow: 6px 6px 16px rgba(140,132,195,0.55), -5px -5px 12px rgba(255,255,255,0.95), inset 0 2px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(160,152,210,0.3);
+    }
+    body.light .featured-card:hover {
+      background: linear-gradient(145deg, #e4deff 0%, #ede8ff 60%, #dfd9ff 100%);
+      box-shadow: 8px 8px 20px rgba(130,122,185,0.6), -6px -6px 14px rgba(255,255,255,1), inset 0 2px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(140,132,195,0.4);
+      transform: translateY(-4px) scale(1.02);
     }
     .featured-card-icon { font-size: 36px; margin-bottom: 2px; }
     .featured-card-badge { display: inline-block; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(127,119,221,0.15); color: #AFA9EC; border: 1px solid rgba(127,119,221,0.35); border-radius: 20px; padding: 2px 8px; margin-bottom: 4px; }
