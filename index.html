@@ -2745,7 +2745,7 @@ function buildFeatured(){
     return `
     <div class="featured-card" onclick="openStorePage('${item.dept}')">
       ${item.img
-        ? `<img src="${item.img}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:6px;">`
+        ? `<img src="${item.img}" style="width:100%;height:160px;object-fit:cover;border-radius:9px;margin-bottom:6px;">`
         : `<div class="featured-card-icon">${item.icon||'💎'}</div>`}
       <div class="featured-card-badge">${label}</div>
       <div class="featured-card-name">${item.name}</div>
@@ -3206,7 +3206,7 @@ ACCT_TABS.wishlists = function () {
     if (cur) {
       var grid = cur.items.length ? cur.items.map(function (it, idx) {
         return `<div class="acct-card" style="padding:12px;text-align:center;">
-          ${it.img ? `<img src="${acctEsc(it.img)}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;">` : `<div style="font-size:36px;">${it.icon || '💎'}</div>`}
+                    ${it.img ? `<img src="${acctEsc(it.img)}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;">` : `<div style="font-size:36px;">${it.icon || '💎'}</div>`}
           <div style="font-weight:600;font-size:14px;margin-top:6px;">${acctEsc(it.name)}</div>
           <div style="font-size:12px;color:#6B6499;">${acctEsc(it.sub)}</div>
           <div style="font-weight:700;color:#534AB7;margin:6px 0;">${acctEsc(it.price)}</div>
@@ -4163,7 +4163,7 @@ function pmMediaHTML(item){
   const photos = pmPhotos(item);
   let html = '';
   if(photos.length){
-    html += '<img id="pmBigImg" src="'+photos[0]+'" style="width:100%;max-height:360px;object-fit:cover;display:block;border-radius:var(--radius) var(--radius) 0 0;">';
+        html += '<img id="pmBigImg" src="'+photos[0]+'" style="width:100%;max-height:420px;object-fit:cover;object-position:top;display:block;border-radius:var(--radius) var(--radius) 0 0;">';
     if(photos.length > 1){
       html += '<div style="display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:var(--card);">' + photos.map(function(u,i){
         return '<img class="pm-thumb" src="'+u+'" onclick="pmSwap(this.src,this)" style="width:64px;height:64px;flex:0 0 auto;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid '+(i===0?'var(--tz-bright)':'transparent')+';">';
