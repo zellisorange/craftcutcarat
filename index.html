@@ -3208,7 +3208,7 @@ ACCT_TABS.wishlists = function () {
         return `<div class="acct-card" style="padding:12px;text-align:center;">
                     ${it.img ? `<img src="${acctEsc(it.img)}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;">` : `<div style="font-size:36px;">${it.icon || '💎'}</div>`}
           <div style="font-weight:600;font-size:14px;margin-top:6px;">${acctEsc(it.name)}</div>
-          <div style="font-size:12px;color:#6B6499;">${acctEsc(it.sub)}</div>
+            <div style="font-size:12px;color:#6B6499;">${acctEsc((it.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada'))}</div>
           <div style="font-weight:700;color:#534AB7;margin:6px 0;">${acctEsc(it.price)}</div>
           <button class="acct-btn" style="margin-top:4px;width:100%;" onclick="wlAddToCart('${cur.id}',${idx})">Add to cart</button>
           <button class="acct-btn ghost" style="margin-top:6px;width:100%;" onclick="wlRemoveItem('${cur.id}',${idx})">Remove</button>
@@ -3974,7 +3974,7 @@ function openStorePage(dept) {
             : `<div class="gs-fp-card-icon">${item.icon}</div>`
           }
           <div class="gs-fp-card-name">${item.name}</div>
-          <div class="gs-fp-card-sub">${item.sub}</div>
+            <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
           <div class="gs-fp-card-price">${item.price}</div>
           <button class="gs-fp-card-btn" onclick="event.stopPropagation();(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${item.sub}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
          ${isAdmin && item.custom ? `<button onclick="event.stopPropagation();deleteGem('${item.id}','${dept}')" style="width:100%;padding:6px;background:rgba(226,75,74,0.15);border:0.5px solid rgba(226,75,74,0.4);border-radius:var(--radius-sm);color:#F09595;font-size:11px;cursor:pointer;margin-top:4px;">🗑 Delete</button>` : ''}
@@ -4220,7 +4220,7 @@ async function openProductModalBase(item){
       </div>
       <div style="padding:1.75rem;">
         <div style="font-family:var(--font-display);font-size:28px;color:var(--tz-bright);margin-bottom:4px;">${item.name}</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">${item.sub}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
         ${item.desc ? `<p style="font-size:14px;color:var(--text-dim);line-height:1.75;margin-bottom:16px;">${item.desc}</p>` : ''}
                 ${specRows}
         <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.price}</div>
