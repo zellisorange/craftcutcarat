@@ -118,17 +118,34 @@
     .nav-links .nav-link:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
     .nav-links .nav-link:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
     .nav-link {
-      padding: 10px 16px;
+      padding: 7px 13px;
       border: none;
       border-radius: var(--radius-sm);
-      background: linear-gradient(145deg, #1e1860 0%, #16124a 60%, #1c1658 100%);
+      background: transparent;
       color: var(--text-muted);
       font-size: 13px;
       cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
-      box-shadow: 4px 4px 10px rgba(8,6,20,0.6), -2px -2px 7px rgba(80,70,180,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: all 0.15s;
+    }
+    .nav-drawer .nav-link {
+      padding: 12px 18px !important;
+      background: linear-gradient(145deg, #1e1860 0%, #16124a 60%, #1c1658 100%) !important;
+      box-shadow: 6px 6px 16px rgba(8,6,20,0.7), -4px -4px 12px rgba(80,70,180,0.18), inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.4) !important;
+      transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+      display: block;
+      width: 100%;
+      text-align: left;
+      border-radius: var(--radius-sm) !important;
+      margin-bottom: 4px;
+      font-size: 14px !important;
+      font-weight: 500;
+      letter-spacing: 0.03em;
     }
     .nav-link:hover, .nav-link.active {
+      background: rgba(83,74,183,0.18);
+      color: var(--text);
+    }
+    .nav-drawer .nav-link:hover, .nav-drawer .nav-link.active {
       background: linear-gradient(145deg, #231c72 0%, #1a1660 60%, #201a6e 100%);
       color: var(--tz-bright);
       box-shadow: 5px 5px 13px rgba(8,6,20,0.75), -3px -3px 9px rgba(100,88,210,0.2), inset 0 1px 0 rgba(255,255,255,0.12);
@@ -305,15 +322,16 @@
       align-items: center;
       gap: 14px;
       padding: 1.1rem 1rem;
-      border: 0.5px solid var(--border);
+      border: none;
       border-radius: var(--radius);
-      background: var(--card);
+      background: linear-gradient(145deg, #ede9ff 0%, #f5f2ff 60%, #eae5ff 100%);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+      box-shadow: 6px 6px 14px rgba(160,152,210,0.5), -4px -4px 10px rgba(255,255,255,0.9), inset 0 1px 0 rgba(255,255,255,0.8);
     }
     .gs-tab-row:hover {
-      border-color: var(--tz-bright);
-      background: var(--card-hover);
+      background: linear-gradient(145deg, #e4deff 0%, #ede8ff 60%, #dfd9ff 100%);
+      box-shadow: 8px 8px 18px rgba(140,132,195,0.55), -5px -5px 12px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,0.9);
       transform: translateX(5px);
     }
     .gs-tab-icon { font-size: 26px; flex-shrink: 0; }
