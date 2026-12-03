@@ -3991,6 +3991,7 @@ function openStorePage(dept) {
         printful_id: p.id
       }));
       STORE_DATA.merch.items = pfItems;
+      buildFeatured();
       const fp = document.getElementById('gsFullpage');
       if(fp.classList.contains('open') && document.getElementById('gsFpTitle').textContent.includes('Merch')){
         openStorePage('merch');
