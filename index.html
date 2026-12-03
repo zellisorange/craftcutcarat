@@ -2781,8 +2781,8 @@ const PREVIEW_GEMS = [
 
 // ── FEATURED STRIP ──
 function buildFeatured(){
-  const deptLabel = {finished:'Cut Gem',rough:'Rough Stone',cabbing:'Cabbing',crystals:'Crystals',supplies:'Supply',jewelry:'Jewellery'};
-  const order = ['finished','jewelry','rough','crystals','cabbing','supplies'];
+  const deptLabel = {finished:'Cut Gem',rough:'Rough Stone',cabbing:'Cabbing',crystals:'Crystals',supplies:'Supply',jewelry:'Jewellery',merch:'Merch'};
+  const order = ['finished','jewelry','rough','crystals','cabbing','supplies','merch'];
   const saved = JSON.parse(localStorage.getItem('ccc_products')||'[]');
   const picks = [];
   order.forEach(dept => {
