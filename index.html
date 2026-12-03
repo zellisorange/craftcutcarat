@@ -2804,7 +2804,7 @@ function buildFeatured(){
         : `<div class="featured-card-icon">${item.icon||'💎'}</div>`}
       <div class="featured-card-badge">${label}</div>
       <div class="featured-card-name">${item.name}</div>
-      <div class="featured-card-sub">${item.sub || 'Cambridge, Ontario · Canada'}</div>
+      <div class="featured-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, Ontario · Canada') || 'Cambridge, Ontario · Canada'}</div>
       <div class="featured-card-price">${item.price}</div>
     </div>`;
   }).join('');
