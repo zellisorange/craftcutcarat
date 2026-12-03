@@ -2809,7 +2809,20 @@ function buildFeatured(){
     </div>`;
   }).join('');
 }
-document.addEventListener('DOMContentLoaded', buildFeatured);
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildFeatured();
+  fetch('/.netlify/functions/printful-products').then(r=>r.json()).then(pfProds=>{
+    if(!Array.isArray(pfProds)||!pfProds.length) return;
+    STORE_DATA.merch.items = pfProds.map(p=>({
+      icon:'👕', name:p.name,
+      sub: p.description||'Craft Cut Carat merch',
+      price: p.retail_costs ? '$'+parseFloat(p.retail_costs.total).toFixed(2) : 'See store',
+      img: p.thumbnail_url||'',
+      printful_id: p.id
+    }));
+    buildFeatured();
+  }).catch(()=>{});
+});
 
 document.getElementById('previewGrid').innerHTML = PREVIEW_GEMS.map(g => `
   <div class="prev-card" onclick="openStorePage('finished')">
