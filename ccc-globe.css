@@ -1,0 +1,46 @@
+/* Craft Cut Carat — sourcing globe styles (everything scoped to #ccc-sourcing / #cccGemModal) */
+#ccc-sourcing{--ccc-text:#e8e0ff;--ccc-dim:rgba(200,190,255,0.5);--ccc-gold:#f0c060;--ccc-purple:#7c6fe0;background:#0d0b1e;color:var(--ccc-text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;padding:3rem 1rem 4rem;box-sizing:border-box;}
+#ccc-sourcing *,#cccGemModal *{box-sizing:border-box;}
+#cccGemModal{--ccc-text:#e8e0ff;--ccc-dim:rgba(200,190,255,0.5);--ccc-gold:#f0c060;--ccc-purple:#7c6fe0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+
+#ccc-sourcing h1{font-size:20px;font-weight:800;letter-spacing:.08em;margin-bottom:.2rem;text-align:center;}
+#ccc-sourcing .ccc-sub{font-size:12px;color:var(--ccc-dim);margin-bottom:.8rem;text-align:center;max-width:420px;line-height:1.6;}
+#ccc-sourcing .ccc-globe-wrap{position:relative;width:min(440px,84vw);aspect-ratio:1/1;margin-bottom:.4rem;}
+#cccGlobeCanvas{display:block;border-radius:50%;cursor:grab;touch-action:none;box-shadow:0 0 70px rgba(110,90,255,.28);}
+#cccGlobeCanvas.ccc-dragging{cursor:grabbing;}
+#cccGlobeCanvas.ccc-pin{cursor:pointer;}
+#cccTip{position:absolute;pointer-events:none;background:rgba(83,74,183,.96);color:#fff;font-size:11px;font-weight:700;padding:4px 11px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .15s;transform:translate(-50%,-140%);z-index:5;}
+#ccc-sourcing .ccc-bar{display:flex;gap:10px;align-items:center;margin:.35rem 0 1rem;}
+#ccc-sourcing .ccc-hint{font-size:10px;color:var(--ccc-dim);text-align:center;}
+#ccc-sourcing .ccc-reset{background:rgba(124,111,224,.18);border:1px solid rgba(124,111,224,.4);color:#c9c1ff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:16px;cursor:pointer;}
+#ccc-sourcing .ccc-reset:hover{background:rgba(124,111,224,.32);}
+#ccc-sourcing .ccc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:620px;}
+#ccc-sourcing .ccc-row{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border-radius:10px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);transition:background .2s,border .2s,transform .15s;}
+#ccc-sourcing .ccc-row:hover,#ccc-sourcing .ccc-row.active{background:rgba(83,74,183,.3);border-color:rgba(140,120,255,.5);transform:translateY(-1px);}
+#ccc-sourcing .ccc-flag{font-size:24px;line-height:1;flex-shrink:0;}
+#ccc-sourcing .ccc-info{overflow:hidden;}
+#ccc-sourcing .ccc-cname{font-weight:700;font-size:13px;}
+#ccc-sourcing .ccc-gems{font-size:10px;color:#a09bcc;margin:2px 0;}
+#ccc-sourcing .ccc-dealer{font-size:9px;color:var(--ccc-dim);}
+#cccGemPanel{width:100%;max-width:620px;margin-top:1rem;display:none;}
+#cccGemPanel.open{display:block;}
+#ccc-sourcing .ccc-panel-title{font-size:13px;font-weight:700;color:var(--ccc-gold);letter-spacing:.06em;margin-bottom:.7rem;text-align:center;}
+#ccc-sourcing .ccc-gem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
+#ccc-sourcing .ccc-gem-card{background:#16122e;border-radius:14px;padding:12px 10px;text-align:center;cursor:pointer;box-shadow:4px 4px 10px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);transition:transform .18s,box-shadow .18s;}
+#ccc-sourcing .ccc-gem-card:hover{transform:translateY(-3px);box-shadow:6px 8px 18px rgba(0,0,0,.7),-3px -3px 10px rgba(255,255,255,.06);}
+#ccc-sourcing .ccc-gem-icon{font-size:28px;margin-bottom:6px;}
+#ccc-sourcing .ccc-gem-name{font-size:11px;font-weight:700;color:var(--ccc-text);}
+#ccc-sourcing .ccc-gem-color{font-size:9px;color:var(--ccc-dim);margin-top:2px;}
+#cccGemModal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;}
+#cccGemModal.open{display:flex;}
+#cccGemModal .ccc-modal-box{background:#16122e;border-radius:20px;padding:1.5rem;max-width:420px;width:100%;box-shadow:8px 12px 30px rgba(0,0,0,.8),-4px -4px 15px rgba(255,255,255,.05);border:1px solid rgba(140,120,255,.2);max-height:85vh;overflow-y:auto;position:relative;}
+#cccGemModal .ccc-modal-close{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--ccc-dim);font-size:20px;cursor:pointer;line-height:1;}
+#cccGemModal .ccc-modal-icon{font-size:48px;text-align:center;margin-bottom:.5rem;}
+#cccGemModal .ccc-modal-name{font-size:20px;font-weight:800;text-align:center;color:var(--ccc-gold);margin-bottom:.2rem;}
+#cccGemModal .ccc-modal-sub{font-size:11px;color:var(--ccc-dim);text-align:center;margin-bottom:1rem;letter-spacing:.04em;}
+#cccGemModal .ccc-modal-section{margin-bottom:.9rem;}
+#cccGemModal .ccc-modal-section h3{font-size:11px;font-weight:700;color:var(--ccc-purple);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.35rem;}
+#cccGemModal .ccc-modal-section p{font-size:12px;color:rgba(220,210,255,.85);line-height:1.65;}
+#cccGemModal .ccc-tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:.4rem;}
+#cccGemModal .ccc-tag{background:rgba(124,111,224,.18);border:1px solid rgba(124,111,224,.35);border-radius:20px;padding:3px 10px;font-size:10px;color:#c0b8ff;}
+@media(max-width:480px){#ccc-sourcing .ccc-grid{grid-template-columns:1fr;}#ccc-sourcing .ccc-gem-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));}}

@@ -1985,7 +1985,7 @@
 <!-- ══ STORE SIDE PANEL ══ -->
 <div class="gs-panel" id="gsPanel">
   <div class="gs-panel-head">
-    <div class="gs-panel-title">💎 Craft Cut Carat Shop</div>
+    <div class="gs-panel-title">C.C.C Shop</div>
     <button class="gs-panel-close" onclick="closeStoreMenu()">✕</button>
   </div>
   <div class="gs-panel-eyebrow">What are you looking for?</div>
@@ -2129,9 +2129,30 @@
   <button class="nav-link" onclick="openStoreMenu();toggleDrawer()">🛒 All Departments</button>
   <button class="nav-link" onclick="location.href='#ourstory'">Our Story</button>
   <button class="nav-link" onclick="openPricePage();toggleDrawer();" style="color:var(--gold);">💰 Price Guide</button>
+  <button class="nav-link" onclick="openSourcingPanel();toggleDrawer()">🌍 Our Sourcing</button>
   <div style="height:0.5px;background:var(--border);margin:8px 0;"></div>
   <a href="https://www.etsy.com/shop/craftcutcarat" target="_blank" style="display:block;padding:7px 13px;background:var(--gold);color:#1A1640;border-radius:var(--radius-sm);font-size:13px;font-weight:600;text-align:center;text-decoration:none;margin-bottom:6px;">🛒 Buy on Etsy</a>
   <button class="nav-link" onclick="toggleMode()">🌙 Toggle dark/light</button>
+</div>
+
+<!-- ══ SOURCING PANEL ══ -->
+<div id="sourcingPanel" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--deep);z-index:300;overflow-y:auto;">
+  <div style="display:flex;align-items:center;gap:12px;padding:1rem 1.5rem;border-bottom:0.5px solid var(--border);position:sticky;top:0;background:var(--deep);z-index:1;">
+    <button onclick="closeSourcingPanel()" style="background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;padding:4px 8px;">←</button>
+    <span style="font-family:var(--font-display);font-size:20px;color:var(--text);">🌍 Our Sourcing</span>
+  </div>
+  <div style="padding:1.5rem;max-width:700px;margin:0 auto;">
+    <p style="color:var(--text-dim);font-size:14px;line-height:1.8;margin-bottom:1.5rem;text-align:center;">Every rough stone at Craft Cut Carat is sourced from world-renowned gem dealers and direct mine suppliers. Hover a location to see it on the globe.</p>
+
+    <!-- GLOBE -->
+    <div style="position:relative;width:260px;height:260px;margin:0 auto 2rem;">
+     <canvas id="sourcingGlobeMain" width="260" height="260" style="border-radius:50%;display:block;"></canvas>
+      <div id="globeTooltip" style="position:absolute;bottom:-2rem;left:50%;transform:translateX(-50%);background:rgba(83,74,183,0.9);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity 0.2s;pointer-events:none;"></div>
+    </div>
+
+    <!-- SOURCE LIST -->
+    <div id="sourcingList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
 </div>
 
 
@@ -2447,7 +2468,47 @@
 
 </div><!-- /page -->
 
+
 <!-- ══ FOOTER ══ -->
+<!-- ══ SOURCING GLOBE (Craft Cut Carat) ══ -->
+<link rel="stylesheet" href="ccc-globe.css">
+<section id="ccc-sourcing">
+  <div style="font-size:10px;letter-spacing:.2em;color:rgba(200,190,255,.5);margin-bottom:.3rem;text-transform:uppercase;">Craft Cut Carat</div>
+  <h1>🌍 Where We Source</h1>
+  <p class="ccc-sub">Every rough stone sourced direct from mine suppliers &amp; world-renowned gem dealers. Click a country to explore its gems.</p>
+
+  <div class="ccc-globe-wrap" id="cccGlobeWrap">
+    <canvas id="cccGlobeCanvas"></canvas>
+    <div id="cccTip"></div>
+  </div>
+  <div class="ccc-bar">
+    <span class="ccc-hint">🖱 Drag in any direction · tap a pin or a country card</span>
+    <button class="ccc-reset" onclick="CCCGlobe.reset()">↺ Reset view</button>
+  </div>
+
+  <div class="ccc-grid" id="cccList"></div>
+  <div id="cccGemPanel">
+    <div class="ccc-panel-title" id="cccPanelTitle"></div>
+    <div class="ccc-gem-grid" id="cccGemGrid"></div>
+  </div>
+</section>
+
+<div id="cccGemModal">
+  <div class="ccc-modal-box">
+    <button class="ccc-modal-close" onclick="cccCloseGem()">✕</button>
+    <div class="ccc-modal-icon" id="cccMIcon"></div>
+    <div class="ccc-modal-name" id="cccMName"></div>
+    <div class="ccc-modal-sub" id="cccMSub"></div>
+    <div class="ccc-modal-section"><h3>✨ Story &amp; History</h3><p id="cccMHistory"></p></div>
+    <div class="ccc-modal-section"><h3>🔮 Spiritual &amp; Healing</h3><p id="cccMSpiritual"></p></div>
+    <div class="ccc-modal-section"><h3>♈ Astrology &amp; Birthstone</h3><p id="cccMAstro"></p></div>
+    <div class="ccc-tag-row" id="cccMTags"></div>
+  </div>
+</div>
+<script src="ccc-globe-data.js"></script>
+<script src="ccc-globe.js"></script>
+<!-- ══ END SOURCING GLOBE ══ -->
+
 <footer>
   <div class="footer-logo">Craft Cut Carat</div>
   <div class="footer-sub">Precision faceted gemstones &nbsp;·&nbsp; Hand cut in Cambridge, Ontario, Canada &nbsp;·&nbsp; ♦ by Ellis St.Croix</div>
@@ -3805,6 +3866,152 @@ function applyAuth(){
 }
 /* ── DRAWER ── */
 function toggleDrawer(){ document.getElementById('navDrawer').classList.toggle('open'); }
+
+// ── SOURCING PANEL ──
+var SOURCES = [
+  { name:'Brazil',          flag:'🇧🇷', lat:-10, lng:-55, gems:'Tourmaline, Topaz, Amethyst, Aquamarine', dealer:'Mine direct & Pala International' },
+  { name:'Colombia',        flag:'🇨🇴', lat:4,   lng:-74, gems:'Emerald',                                 dealer:'Colombian Emerald direct dealers' },
+  { name:'Bolivia',         flag:'🇧🇴', lat:-17, lng:-65, gems:'Ametrine, Bolivianite',                   dealer:'Mine direct' },
+  { name:'Madagascar',      flag:'🇲🇬', lat:-20, lng:47,  gems:'Sapphire, Tourmaline, Spessartite',      dealer:'Nomad Gems & direct' },
+  { name:'Sri Lanka',       flag:'🇱🇰', lat:8,   lng:81,  gems:'Blue Sapphire, Ruby, Spinel',            dealer:'Ceylon direct & ICA dealers' },
+  { name:'Myanmar',         flag:'🇲🇲', lat:17,  lng:96,  gems:'Ruby, Spinel, Peridot',                  dealer:'World renowned gem dealers' },
+  { name:'Tanzania',        flag:'🇹🇿', lat:-6,  lng:35,  gems:'Tanzanite, Tsavorite, Spinel',           dealer:'Tanzanite One & direct' },
+  { name:'Australia',       flag:'🇦🇺', lat:-25, lng:134, gems:'Sapphire, Opal',                         dealer:'Australian gem dealers' },
+  { name:'Ontario, Canada', flag:'🇨🇦', lat:44,  lng:-79, gems:'Local minerals & workshop home',         dealer:'Direct — this is where we cut!' },
+];
+
+function latLngToXY(lat, lng, cx, cy, r) {
+  const phi = (90 - lat) * Math.PI / 180;
+  const theta = (lng + 180) * Math.PI / 180;
+  const tilt = 0.18;
+  const x = cx + r * Math.sin(phi) * Math.cos(theta);
+  const y = cy - r * (Math.cos(phi) * Math.cos(tilt) - Math.sin(phi) * Math.sin(theta) * Math.sin(tilt));
+  return { x, y };
+}
+
+function drawGlobe(highlightIdx) {
+  const canvas = document.getElementById('sourcingGlobe');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2, r = W/2 - 8;
+  ctx.clearRect(0, 0, W, H);
+
+  // Globe bg
+  const grad = ctx.createRadialGradient(cx-r*0.3, cy-r*0.3, r*0.1, cx, cy, r);
+  grad.addColorStop(0, '#2a2060');
+  grad.addColorStop(0.6, '#120e38');
+  grad.addColorStop(1, '#0a0820');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(120,100,255,0.12)'; ctx.lineWidth = 0.8;
+  for (let la = -60; la <= 60; la += 30) {
+    ctx.beginPath();
+    for (let lo = -180; lo <= 180; lo += 2) {
+      const p = latLngToXY(la, lo, cx, cy, r);
+      lo === -180 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  for (let lo = -180; lo <= 180; lo += 30) {
+    ctx.beginPath();
+    for (let la = -90; la <= 90; la += 2) {
+      const p = latLngToXY(la, lo, cx, cy, r);
+      la === -90 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+
+  // Glow rim
+  const rim = ctx.createRadialGradient(cx, cy, r*0.85, cx, cy, r);
+  rim.addColorStop(0, 'rgba(100,80,255,0)');
+  rim.addColorStop(1, 'rgba(100,80,255,0.35)');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = rim; ctx.fill();
+
+  // Dots
+  SOURCES.forEach((s, i) => {
+    const p = latLngToXY(s.lat, s.lng, cx, cy, r);
+    const isHi = i === highlightIdx;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isHi ? 7 : 4, 0, Math.PI*2);
+    ctx.fillStyle = isHi ? '#f0c060' : 'rgba(180,160,255,0.85)';
+    ctx.shadowColor = isHi ? '#f0c060' : '#a090ff';
+    ctx.shadowBlur = isHi ? 16 : 8;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+}
+
+function buildSourcingList(highlightIdx) {
+  const el = document.getElementById('sourcingList');
+  if (!el) return;
+  el.innerHTML = SOURCES.map((s, i) => `
+    <div onmouseenter="hoverSource(${i})" onmouseleave="hoverSource(-1)"
+      style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;cursor:default;
+      background:${i===highlightIdx?'rgba(83,74,183,0.25)':'rgba(255,255,255,0.03)'};
+      border:1px solid ${i===highlightIdx?'rgba(140,120,255,0.5)':'rgba(255,255,255,0.06)'};
+      transition:all 0.2s;">
+      <span style="font-size:28px;line-height:1;">${s.flag}</span>
+      <div>
+        <div style="font-weight:700;color:${i===highlightIdx?'#e8e0ff':'var(--text)'};font-size:15px;">${s.name}</div>
+        <div style="font-size:12px;color:var(--tz-bright);margin:2px 0;">${s.gems}</div>
+        <div style="font-size:11px;color:var(--text-dim);">${s.dealer}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function hoverSource(i) {
+  drawGlobe(i);
+  buildSourcingList(i);
+  const tip = document.getElementById('globeTooltip');
+  if (tip) { tip.textContent = i >= 0 ? SOURCES[i].name : ''; tip.style.opacity = i >= 0 ? '1' : '0'; }
+}
+
+function drawGlobeOn(canvas,highlightIdx){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,r=W/2-8;
+  ctx.clearRect(0,0,W,H);
+  const grad=ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.1,cx,cy,r);
+  grad.addColorStop(0,'#2a2060');grad.addColorStop(0.6,'#120e38');grad.addColorStop(1,'#0a0820');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+  ctx.strokeStyle='rgba(120,100,255,0.12)';ctx.lineWidth=0.8;
+  for(let la=-60;la<=60;la+=30){ctx.beginPath();for(let lo=-180;lo<=180;lo+=2){const p=latLngToXY(la,lo,cx,cy,r);lo===-180?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();}
+  for(let lo=-180;lo<=180;lo+=30){ctx.beginPath();for(let la=-90;la<=90;la+=2){const p=latLngToXY(la,lo,cx,cy,r);la===-90?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();}
+  const rim=ctx.createRadialGradient(cx,cy,r*0.85,cx,cy,r);
+  rim.addColorStop(0,'rgba(100,80,255,0)');rim.addColorStop(1,'rgba(100,80,255,0.35)');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=rim;ctx.fill();
+  SOURCES.forEach((s,i)=>{const p=latLngToXY(s.lat,s.lng,cx,cy,r);const isHi=i===highlightIdx;ctx.beginPath();ctx.arc(p.x,p.y,isHi?7:4,0,Math.PI*2);ctx.fillStyle=isHi?'#f0c060':'rgba(180,160,255,0.85)';ctx.shadowColor=isHi?'#f0c060':'#a090ff';ctx.shadowBlur=isHi?16:8;ctx.fill();ctx.shadowBlur=0;});
+}
+function buildSourcingListIn(el,highlightIdx){
+  el.innerHTML=SOURCES.map((s,i)=>`<div onmouseenter="hoverSourceMain(${i})" onmouseleave="hoverSourceMain(-1)" style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;cursor:default;background:${i===highlightIdx?'rgba(83,74,183,0.25)':'rgba(255,255,255,0.03)'};border:1px solid ${i===highlightIdx?'rgba(140,120,255,0.5)':'rgba(255,255,255,0.06)'};transition:all 0.2s;"><span style="font-size:28px;line-height:1;">${s.flag}</span><div><div style="font-weight:700;color:${i===highlightIdx?'#e8e0ff':'var(--text)'};font-size:15px;">${s.name}</div><div style="font-size:12px;color:var(--tz-bright);margin:2px 0;">${s.gems}</div><div style="font-size:11px;color:var(--text-dim);">${s.dealer}</div></div></div>`).join('');
+}
+function hoverSourceMain(i){
+  const c=document.getElementById('sourcingGlobeMain');
+  const l=document.getElementById('sourcingListMain');
+  if(c)drawGlobeOn(c,i);
+  if(l)buildSourcingListIn(l,i);
+  const tip=document.getElementById('globeTooltipMain');
+  if(tip){tip.textContent=i>=0?SOURCES[i].name:'';tip.style.opacity=i>=0?'1':'0';}
+}
+function openSourcingPanel() {
+  document.getElementById('sourcingPanel').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { drawGlobe(-1); buildSourcingList(-1); }, 150);
+}
+
+function closeSourcingPanel() {
+  document.getElementById('sourcingPanel').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{
+  const c=document.getElementById('sourcingGlobeMain');
+  const l=document.getElementById('sourcingListMain');
+  if(c&&l){drawGlobeOn(c,-1);buildSourcingListIn(l,-1);}
+},300);});
 
 /* ══ GEM STORE ══ */
 const STORE_DATA = {

@@ -1,0 +1,351 @@
+/* Craft Cut Carat — interactive sourcing globe. Needs ccc-globe-data.js loaded first. */
+(function(){
+var GEMS={
+  'Tourmaline':{icon:'💎',color:'Multi-color',history:'Tourmaline comes from the Sinhalese word "turmali" meaning mixed gems. Brazilian tourmalines were first sent to Europe in the 1500s, mistaken for other stones. Today Brazil produces the finest Paraíba tourmalines — electric neon blue-green — worth more per carat than diamonds.',spiritual:'A powerful protector and grounding stone. Clears negative energy, balances the chakras, and strengthens the aura. Each color carries unique energy: black protects, pink opens the heart, green brings abundance.',astro:'Birthstone for October. Associated with Libra and Scorpio. Aligns with Venus for love and Mercury for communication.'},
+  'Topaz':{icon:'🔷',color:'Blue, Imperial Gold, Clear',history:'Imperial Topaz from Ouro Preto, Brazil has been prized since the 18th century. Russian Czars once monopolized the finest orange-pink "Imperial" specimens.',spiritual:'Brings joy, abundance and good health. Blue topaz enhances communication. Golden topaz attracts wealth and success, activating the solar plexus chakra.',astro:'Birthstone for November. Associated with Sagittarius. Governed by Jupiter — planet of expansion and fortune.'},
+  'Amethyst':{icon:'💜',color:'Purple to Deep Violet',history:'Ancient Greeks believed amethyst prevented intoxication — wine cups were carved from it. Vast Brazilian deposits in the 19th century made it widely available but no less beloved.',spiritual:'The stone of spiritual protection. Calms the mind, enhances meditation, opens the third eye. Transmutes negative energy and aids overcoming addiction.',astro:'Birthstone for February. Associated with Pisces and Aquarius. Ruled by Jupiter and Neptune — wisdom and intuition.'},
+  'Aquamarine':{icon:'🩵',color:'Sky Blue to Sea Blue',history:'Named from Latin "aqua marina." Ancient sailors carried it for safe passage. Brazil\'s Marambaia mine produces extraordinary large crystals.',spiritual:'The stone of courage, clarity and calm. Soothes anxiety, promotes clear communication, carries the healing energy of the ocean.',astro:'Birthstone for March. The zodiac stone of Pisces. Governed by the Moon and Neptune.'},
+  'Emerald':{icon:'💚',color:'Rich Green',history:'Colombia has produced emeralds for over 500 years, supplying the Aztec and Inca empires. The Muzo and Chivor mines produce the world\'s finest specimens with unique "jardin" inclusions.',spiritual:'The stone of the heart and abundance. Opens the heart chakra, bringing harmony and healing into relationships.',astro:'Birthstone for May. The zodiac stone of Taurus and Cancer. Ruled by Venus — planet of love and prosperity.'},
+  'Ametrine':{icon:'🔮',color:'Purple & Gold bicolor',history:'Found commercially in only ONE place on earth — the Anahi mine in eastern Bolivia. Legend says a Spanish conquistador received the mine as a dowry when he married a Yuqui princess named Anahi.',spiritual:'Combines spiritual amethyst with golden citrine energy. Harmonizes the spiritual and material, clears stress, amplifies creativity.',astro:'Associated with Pisces (amethyst) and Gemini (citrine). Connected to Jupiter and Mercury — perfect for visionaries.'},
+  'Bolivianite':{icon:'✨',color:'Purple-Orange bicolor',history:'Trade name for Ametrine, honoring its sole Bolivian origin at the Anahi mine — the only commercial source in the world.',spiritual:'Bridges intention and action. Clears blockages in solar plexus and crown chakras simultaneously. Excellent for meditation and manifestation.',astro:'Dual-natured stone associated with Libra and Gemini. Governed by Mercury and Jupiter.'},
+  'Sapphire':{icon:'🔵',color:'Blue, Pink, Yellow, Parti',history:'Sri Lanka (Ceylon) has produced sapphires for over 2,000 years. The Star of India (563 ct) and Princess Diana\'s famous 12-carat engagement ring sapphire are both Ceylon origin.',spiritual:'The stone of wisdom and divine favor. Activates the third eye and throat chakras, enhancing intuition and truthful expression.',astro:'Birthstone for September. The zodiac stone of Virgo and Libra. Associated with Saturn in Vedic astrology.'},
+  'Ruby':{icon:'❤️',color:'Deep Red to Pinkish-Red',history:'Myanmar\'s Mogok Valley — "The Valley of Rubies" — has yielded the finest "pigeon blood" rubies for 800 years. Warriors embedded rubies into their flesh believing it made them invincible.',spiritual:'The stone of passion, protection and vitality. Activates the base chakra, igniting life-force energy. Shields against psychic attack.',astro:'Birthstone for July. Zodiac stone of Cancer and Leo. Ruled by the Sun — representing the soul and creative power.'},
+  'Spinel':{icon:'🔴',color:'Red, Pink, Blue, Black',history:'The 170-carat "Black Prince\'s Ruby" in the British Crown Jewels is actually a red spinel. Myanmar and Sri Lanka produce the world\'s finest, with demand soaring as collectors recognize its superior brilliance.',spiritual:'A stone of revitalization — replenishes energy, encourages new hope, relieves burdens of worry.',astro:'Associated with Scorpio and Aries. Connected to Mars and Pluto — representing power and transformation.'},
+  'Peridot':{icon:'🟢',color:'Lime to Olive Green',history:'One of the oldest gems known, mined for 3,500+ years. The Egyptians called it the "gem of the sun." Some peridots are found in pallasite meteorites billions of years old.',spiritual:'The stone of light and cleansing. Releases old patterns and negative attachments. Opens the heart to joy and abundance.',astro:'Birthstone for August. Zodiac stone of Leo and Virgo. Governed by Mercury — healing and intelligence.'},
+  'Tanzanite':{icon:'💙',color:'Blue-Violet, Trichroic',history:'Discovered in 1967 near Mount Kilimanjaro and introduced by Tiffany & Co. Exists in only ONE location on Earth — a 7km strip near Merelani. May be exhausted within a generation.',spiritual:'The stone of transformation and spiritual awakening. Facilitates communication with higher realms, activates the third eye and crown chakras.',astro:'Birthstone for December. Associated with Sagittarius and Libra. Governed by Saturn and Jupiter.'},
+  'Tsavorite':{icon:'💚',color:'Vivid Green',history:'Discovered in 1967 by British geologist Campbell Bridges along the Tanzania-Kenya border. Offers emerald-like color with superior brilliance and fewer inclusions.',spiritual:'A stone of vitality and prosperity. Amplifies the heart chakra, attracting abundance and strengthening the immune system.',astro:'Associated with Taurus and Cancer. Governed by Venus — ruling beauty and abundance.'},
+  'Opal':{icon:'🌈',color:'Rainbow Play of Color',history:'Aboriginal Australians have treasured opal for over 10,000 years. Lightning Ridge produces rare black opal — the world\'s most valuable. Australia supplies 95% of the world\'s opals.',spiritual:'The stone of inspiration and amplification. Enhances imagination, brings emotional freedom, magnifies intentions.',astro:'Birthstone for October. Associated with Libra and Cancer. Governed by the Moon — emotion and intuition.'}
+};
+
+// country = exact name in the Natural Earth dataset (used to highlight the country shape)
+var SOURCES=[
+  {name:'Brazil',country:'Brazil',flag:'🇧🇷',lat:-10,lng:-55,gems:['Tourmaline','Topaz','Amethyst','Aquamarine'],dealer:'Mine direct & Pala International'},
+  {name:'Colombia',country:'Colombia',flag:'🇨🇴',lat:4,lng:-74,gems:['Emerald'],dealer:'Colombian Emerald direct dealers'},
+  {name:'Bolivia',country:'Bolivia',flag:'🇧🇴',lat:-17,lng:-65,gems:['Ametrine','Bolivianite'],dealer:'Mine direct — Anahi Mine'},
+  {name:'Madagascar',country:'Madagascar',flag:'🇲🇬',lat:-19,lng:46.7,gems:['Sapphire','Tourmaline','Spinel'],dealer:'Nomad Gems & direct'},
+  {name:'Sri Lanka',country:'Sri Lanka',flag:'🇱🇰',lat:7.8,lng:80.7,gems:['Sapphire','Ruby','Spinel'],dealer:'Ceylon direct & ICA dealers'},
+  {name:'Myanmar',country:'Myanmar',flag:'🇲🇲',lat:21,lng:96,gems:['Ruby','Spinel','Peridot'],dealer:'World renowned gem dealers'},
+  {name:'Tanzania',country:'Tanzania',flag:'🇹🇿',lat:-6.3,lng:34.9,gems:['Tanzanite','Tsavorite','Spinel'],dealer:'Tanzanite One & direct'},
+  {name:'Australia',country:'Australia',flag:'🇦🇺',lat:-25,lng:134,gems:['Sapphire','Opal'],dealer:'Australian gem dealers'},
+  {name:'Ontario, Canada',country:'Canada',flag:'🇨🇦',lat:44,lng:-79.4,gems:['Tourmaline','Amethyst'],dealer:'Direct — this is where we cut!'}
+];
+
+
+(function(){
+  var TOPO = window.CCC_TOPO, LAKES = window.CCC_LAKES;
+  var land      = topojson.merge(TOPO, TOPO.objects.countries.geometries);
+  var borders   = topojson.mesh(TOPO, TOPO.objects.countries, function(a,b){return a!==b;});
+  var features  = topojson.feature(TOPO, TOPO.objects.countries).features;
+  var byName = {};
+  features.forEach(function(f){ byName[f.properties.name] = f; });
+  var graticule = d3.geoGraticule10();
+
+  var canvas = document.getElementById('cccGlobeCanvas');
+  var ctx = canvas.getContext('2d');
+  var base = document.createElement('canvas');
+  var bctx = base.getContext('2d');
+  var wrap = document.getElementById('cccGlobeWrap');
+  var tip  = document.getElementById('cccTip');
+
+  var proj = d3.geoOrthographic().clipAngle(90).precision(1);
+  var path = d3.geoPath(proj);
+
+  var SIZE = 420, R = 200, cx = 210, cy = 210, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var rot = [-20, -18, 0];         // d3 rotation: centre of view = [-rot0, -rot1]
+  var zoom = 1;
+  var selectedIdx = -1;
+  var mode = 'auto';               // auto | drag | fling | fly | idle
+  var vel = {x:0, y:0};
+  var baseKey = '';
+
+  function resize(){
+    SIZE = wrap.clientWidth || 420;
+    canvas.width = base.width = Math.round(SIZE * dpr);
+    canvas.height = base.height = Math.round(SIZE * dpr);
+    canvas.style.width = SIZE + 'px'; canvas.style.height = SIZE + 'px';
+    cx = cy = SIZE / 2; R = SIZE / 2 - 7;
+    baseKey = '';
+  }
+
+  function applyProj(){
+    proj.translate([cx, cy]).scale(R * zoom).rotate(rot);
+  }
+
+  // ---------- draw the heavy static layers into the offscreen canvas ----------
+  function renderBase(){
+    applyProj();
+    var Rr = R * zoom;
+    var c = bctx;
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.clearRect(0,0,SIZE,SIZE);
+    path.context(c);
+
+    // atmosphere glow just outside the sphere
+    var atm = c.createRadialGradient(cx,cy,Rr*0.97,cx,cy,Rr+7);
+    atm.addColorStop(0,'rgba(140,120,255,.45)'); atm.addColorStop(1,'rgba(140,120,255,0)');
+    c.beginPath(); c.arc(cx,cy,Rr+7,0,Math.PI*2); c.fillStyle=atm; c.fill();
+
+    c.save();
+    c.beginPath(); c.arc(cx,cy,Rr,0,Math.PI*2); c.clip();
+
+    // ocean
+    var oc = c.createRadialGradient(cx-Rr*.35,cy-Rr*.35,Rr*.05,cx,cy,Rr*1.05);
+    oc.addColorStop(0,'#2b3f9c'); oc.addColorStop(.55,'#162a78'); oc.addColorStop(1,'#080f3a');
+    c.fillStyle = oc; c.fillRect(0,0,SIZE,SIZE);
+
+    // graticule
+    c.beginPath(); path(graticule);
+    c.strokeStyle='rgba(160,150,255,.13)'; c.lineWidth=.5; c.stroke();
+
+    // land (one path: fill + coastline)
+    var lg = c.createLinearGradient(cx-Rr,cy-Rr,cx+Rr,cy+Rr);
+    lg.addColorStop(0,'#5fae8c'); lg.addColorStop(1,'#2f7a68');
+    c.beginPath(); path(land);
+    c.fillStyle = lg; c.fill();
+    c.strokeStyle='rgba(205,245,225,.7)'; c.lineWidth=.8; c.stroke();
+
+    // selected country highlight
+    if (selectedIdx >= 0) {
+      var f = byName[SOURCES[selectedIdx].country];
+      if (f) {
+        c.beginPath(); path(f);
+        c.fillStyle='rgba(240,192,96,.62)'; c.fill();
+        c.strokeStyle='#f0c060'; c.lineWidth=1.1; c.stroke();
+      }
+    }
+
+    // country borders
+    c.beginPath(); path(borders);
+    c.strokeStyle='rgba(20,14,60,.55)'; c.lineWidth=.55; c.stroke();
+
+    // lakes (Great Lakes etc.) drawn over land + borders
+    c.beginPath(); path(LAKES);
+    c.fillStyle='#1a2c80'; c.fill();
+    c.strokeStyle='rgba(205,245,225,.5)'; c.lineWidth=.5; c.stroke();
+
+    // 3-D shading: light from top-left, dark limb
+    var sh = c.createRadialGradient(cx-Rr*.42,cy-Rr*.42,Rr*.1,cx,cy,Rr*1.02);
+    sh.addColorStop(0,'rgba(255,255,255,.10)'); sh.addColorStop(.55,'rgba(5,3,30,0)'); sh.addColorStop(1,'rgba(5,3,30,.62)');
+    c.fillStyle = sh; c.fillRect(0,0,SIZE,SIZE);
+    c.restore();
+
+    // rim
+    c.beginPath(); c.arc(cx,cy,Rr,0,Math.PI*2);
+    c.strokeStyle='rgba(150,130,255,.45)'; c.lineWidth=1.3; c.stroke();
+  }
+
+  function visible(s){
+    return d3.geoDistance([s.lng, s.lat], [-rot[0], -rot[1]]) < Math.PI/2 - 0.03;
+  }
+
+  function pinXY(s){ return proj([s.lng, s.lat]); }
+
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+  }
+
+  function draw(){
+    var key = rot[0].toFixed(3)+'|'+rot[1].toFixed(3)+'|'+zoom.toFixed(3)+'|'+selectedIdx+'|'+SIZE;
+    if (key !== baseKey) { renderBase(); baseKey = key; }
+    applyProj();
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(base,0,0);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    // pins
+    var now = performance.now();
+    SOURCES.forEach(function(s,i){
+      if (i === selectedIdx || !visible(s)) return;
+      var p = pinXY(s);
+      ctx.beginPath(); ctx.arc(p[0],p[1],7,0,Math.PI*2); ctx.fillStyle='rgba(176,144,255,.25)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(p[0],p[1],4,0,Math.PI*2);
+      ctx.fillStyle='#d9ccff'; ctx.shadowColor='#b090ff'; ctx.shadowBlur=10; ctx.fill(); ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(60,30,140,.9)'; ctx.lineWidth=1; ctx.stroke();
+    });
+    if (selectedIdx >= 0 && visible(SOURCES[selectedIdx])) {
+      var s = SOURCES[selectedIdx], p = pinXY(s), x = p[0], y = p[1];
+      var ph = (now % 1700) / 1700;
+      ctx.beginPath(); ctx.arc(x,y,7+20*ph,0,Math.PI*2);
+      ctx.strokeStyle='rgba(240,192,96,'+(0.8*(1-ph)).toFixed(3)+')'; ctx.lineWidth=2; ctx.stroke();
+      // label pill above the pin (the pin itself stays exactly on the location)
+      var label = s.flag + ' ' + s.name;
+      ctx.font = '700 12px -apple-system,BlinkMacSystemFont,sans-serif';
+      var w = ctx.measureText(label).width + 20, h = 24, lx = x - w/2, ly = y - 42;
+      ctx.beginPath(); ctx.moveTo(x,y-8); ctx.lineTo(x,ly+h);
+      ctx.strokeStyle='rgba(240,192,96,.9)'; ctx.lineWidth=1.5; ctx.stroke();
+      roundRect(ctx,lx,ly,w,h,12); ctx.fillStyle='rgba(22,14,58,.95)'; ctx.fill();
+      ctx.strokeStyle='#f0c060'; ctx.lineWidth=1.3; ctx.stroke();
+      ctx.fillStyle='#ffe3a3'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label,x,ly+h/2+.5);
+      // the pin
+      ctx.beginPath(); ctx.arc(x,y,6.5,0,Math.PI*2);
+      ctx.fillStyle='#f0c060'; ctx.shadowColor='#f0c060'; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.8; ctx.stroke();
+    }
+  }
+
+  // ---------- animation loop ----------
+  var fly = null;
+  function ease(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+  function wrapLon(l){ return ((l+180)%360+360)%360-180; }
+  function clampLat(v){ return Math.max(-90, Math.min(90, v)); }
+
+  var onScreen = true, looping = false;
+  function loop(){
+    if (!onScreen) { looping = false; return; }
+    var now = performance.now();
+    if (mode === 'auto') {
+      rot[0] += 0.16;
+    } else if (mode === 'fling') {
+      rot[0] += vel.x; rot[1] = clampLat(rot[1] - vel.y);
+      vel.x *= 0.94; vel.y *= 0.94;
+      if (Math.abs(vel.x) < 0.01 && Math.abs(vel.y) < 0.01) mode = (selectedIdx >= 0) ? 'idle' : 'auto';
+    } else if (mode === 'fly' && fly) {
+      var t = Math.min(1, (now - fly.t0) / fly.dur), e = ease(t);
+      rot[0] = fly.from[0] + fly.dl * e;
+      rot[1] = fly.from[1] + (fly.to[1] - fly.from[1]) * e;
+      zoom   = fly.z0 + (fly.z1 - fly.z0) * e;
+      if (t >= 1) {
+        rot[0] = fly.to[0]; rot[1] = fly.to[1]; zoom = fly.z1;
+        mode = fly.after; fly = null;
+      }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function startFly(toLng, toLat, z1, after){
+    rot[0] = wrapLon(rot[0]);
+    var to = [-toLng, -toLat, 0];
+    var dl = wrapLon(to[0] - rot[0]);
+    fly = { from: rot.slice(), to: to, dl: dl, z0: zoom, z1: z1, t0: performance.now(), dur: 1350, after: after };
+    mode = 'fly';
+  }
+
+  // ---------- pointer interaction ----------
+  var down = null, lastEv = null;
+  function localXY(e){ var r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function hitPin(x,y){
+    var best = -1, bd = 18;
+    SOURCES.forEach(function(s,i){
+      if (!visible(s)) return;
+      var p = pinXY(s), d = Math.hypot(p[0]-x, p[1]-y);
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+
+  canvas.addEventListener('pointerdown', function(e){
+    canvas.setPointerCapture(e.pointerId);
+    var p = localXY(e);
+    down = { x:p[0], y:p[1], moved:0 };
+    lastEv = { x:e.clientX, y:e.clientY, t:performance.now() };
+    vel = {x:0,y:0}; fly = null; mode = 'drag';
+    canvas.classList.add('ccc-dragging'); tip.style.opacity = 0;
+  });
+  canvas.addEventListener('pointermove', function(e){
+    var p = localXY(e);
+    if (!down) {
+      var h = hitPin(p[0], p[1]);
+      canvas.classList.toggle('ccc-pin', h >= 0);
+      if (h >= 0) { tip.textContent = SOURCES[h].flag+' '+SOURCES[h].name; var pp = pinXY(SOURCES[h]); tip.style.left = pp[0]+'px'; tip.style.top = pp[1]+'px'; tip.style.opacity = 1; }
+      else tip.style.opacity = 0;
+      return;
+    }
+    var dx = e.clientX - lastEv.x, dy = e.clientY - lastEv.y;
+    down.moved += Math.abs(dx) + Math.abs(dy);
+    var k = 57.2958 / (R * zoom);           // surface follows the finger
+    rot[0] += dx * k; rot[1] = clampLat(rot[1] - dy * k);
+    vel.x = 0.55*vel.x + 0.45*dx*k; vel.y = 0.55*vel.y + 0.45*dy*k;
+    lastEv = { x:e.clientX, y:e.clientY, t:performance.now() };
+  });
+  function release(e){
+    if (!down) return;
+    canvas.classList.remove('ccc-dragging');
+    var wasClick = down.moved < 6, p = localXY(e);
+    var idle = performance.now() - lastEv.t;
+    down = null;
+    if (wasClick) {
+      var h = hitPin(p[0], p[1]);
+      if (h >= 0) { flyTo(h); return; }
+      mode = (selectedIdx >= 0) ? 'idle' : 'auto';
+      return;
+    }
+    if (idle > 90) { vel = {x:0,y:0}; }
+    mode = 'fling';
+  }
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerleave', function(){ if(!down) tip.style.opacity = 0; });
+
+  // ---------- selection ----------
+  function flyTo(idx){
+    selectedIdx = idx;
+    var s = SOURCES[idx];
+    document.querySelectorAll('.ccc-row').forEach(function(el,i){ el.classList.toggle('active', i===idx); });
+    tip.style.opacity = 0;
+    startFly(s.lng, s.lat, 1.55, 'idle');
+    showGemPanel(idx);
+    setTimeout(function(){ document.getElementById('cccGemPanel').scrollIntoView({behavior:'smooth', block:'nearest'}); }, 900);
+  }
+  function reset(){
+    selectedIdx = -1;
+    document.querySelectorAll('.ccc-row').forEach(function(el){ el.classList.remove('active'); });
+    fly = { from: rot.slice(), to: [wrapLon(rot[0]), -18, 0], dl: 0, z0: zoom, z1: 1, t0: performance.now(), dur: 900, after: 'auto' };
+    rot[0] = wrapLon(rot[0]);
+    mode = 'fly';
+  }
+  window.cccFly = flyTo;
+  window.CCCGlobe = { flyTo: flyTo, reset: reset, _proj: proj, _rot: rot, _sources: SOURCES, _state: function(){ return {mode:mode, zoom:zoom, rot:rot.slice(), cx:cx, cy:cy}; } };
+
+  // list
+  document.getElementById('cccList').innerHTML = SOURCES.map(function(s,i){
+    return '<div class="ccc-row" onclick="cccFly('+i+')">'
+      +'<span class="ccc-flag">'+s.flag+'</span>'
+      +'<div class="ccc-info"><div class="ccc-cname">'+s.name+'</div>'
+      +'<div class="ccc-gems">'+s.gems.join(', ')+'</div>'
+      +'<div class="ccc-dealer">'+s.dealer+'</div></div></div>';
+  }).join('');
+
+  window.addEventListener('resize', function(){ resize(); });
+  resize();
+  looping = true; requestAnimationFrame(loop);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(en){
+      onScreen = en[0].isIntersecting;
+      if (onScreen && !looping) { looping = true; requestAnimationFrame(loop); }
+    }).observe(wrap);
+  }
+})();
+
+function showGemPanel(i){
+  var s = SOURCES[i];
+  document.getElementById('cccPanelTitle').textContent = s.flag+' '+s.name+' — '+s.dealer;
+  document.getElementById('cccGemGrid').innerHTML = s.gems.map(function(g){
+    var info = GEMS[g] || {icon:'💎', color:'Precious stone'};
+    return '<div class="ccc-gem-card" onclick="cccOpenGem(\''+g+'\')">'
+      +'<div class="ccc-gem-icon">'+info.icon+'</div>'
+      +'<div class="ccc-gem-name">'+g+'</div>'
+      +'<div class="ccc-gem-color">'+info.color+'</div></div>';
+  }).join('');
+  document.getElementById('cccGemPanel').classList.add('open');
+}
+function openGem(g){
+  var info = GEMS[g]; if(!info) return;
+  document.getElementById('cccMIcon').textContent = info.icon;
+  document.getElementById('cccMName').textContent = g;
+  document.getElementById('cccMSub').textContent = info.color;
+  document.getElementById('cccMHistory').textContent = info.history;
+  document.getElementById('cccMSpiritual').textContent = info.spiritual;
+  document.getElementById('cccMAstro').textContent = info.astro;
+  var m = info.astro.match(/(January|February|March|April|May|June|July|August|September|October|November|December)/);
+  var tags = [info.color.split(',')[0]];
+  if (m) tags.push('Birthstone: '+m[0]);
+  document.getElementById('cccMTags').innerHTML = tags.map(function(t){ return '<span class="ccc-tag">'+t+'</span>'; }).join('');
+  document.getElementById('cccGemModal').classList.add('open');
+}
+function closeGem(){ document.getElementById('cccGemModal').classList.remove('open'); }
+document.getElementById('cccGemModal').addEventListener('click', function(e){ if(e.target===this) closeGem(); });
+
+window.cccOpenGem = openGem; window.cccCloseGem = closeGem;
+})();
