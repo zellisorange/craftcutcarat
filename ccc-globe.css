@@ -33,7 +33,7 @@
 #ccc-sourcing .ccc-gem-color{font-size:9px;color:var(--ccc-dim);margin-top:2px;}
 #cccGemModal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;}
 #cccGemModal.open{display:flex;}
-#cccGemModal .ccc-modal-box{background:#16122e;border-radius:20px;padding:1.5rem;max-width:420px;width:100%;box-shadow:8px 12px 30px rgba(0,0,0,.8),-4px -4px 15px rgba(255,255,255,.05);border:1px solid rgba(140,120,255,.2);max-height:85vh;overflow-y:auto;position:relative;}
+#cccGemModal .ccc-modal-box{background:#16122e;border-radius:20px;padding:1.5rem;max-width:520px;width:100%;box-shadow:8px 12px 30px rgba(0,0,0,.8),-4px -4px 15px rgba(255,255,255,.05);border:1px solid rgba(140,120,255,.2);max-height:85vh;overflow-y:auto;position:relative;}
 #cccGemModal .ccc-modal-close{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--ccc-dim);font-size:20px;cursor:pointer;line-height:1;}
 #cccGemModal .ccc-modal-icon{font-size:48px;text-align:center;margin-bottom:.5rem;}
 #cccGemModal .ccc-modal-name{font-size:20px;font-weight:800;text-align:center;color:var(--ccc-gold);margin-bottom:.2rem;}
@@ -44,3 +44,21 @@
 #cccGemModal .ccc-tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:.4rem;}
 #cccGemModal .ccc-tag{background:rgba(124,111,224,.18);border:1px solid rgba(124,111,224,.35);border-radius:20px;padding:3px 10px;font-size:10px;color:#c0b8ff;}
 @media(max-width:480px){#ccc-sourcing .ccc-grid{grid-template-columns:1fr;}#ccc-sourcing .ccc-gem-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));}}
+
+/* gem poster inside the info card */
+#cccGemModal .ccc-poster{display:none;margin:0 0 1rem;border-radius:12px;overflow:hidden;border:1px solid rgba(140,120,255,.3);box-shadow:4px 6px 16px rgba(0,0,0,.55);text-decoration:none;background:#120e2c;}
+#cccGemModal .ccc-poster img{width:100%;height:auto;display:block;}
+#cccGemModal .ccc-poster span{display:block;text-align:center;font-size:10px;letter-spacing:.06em;padding:6px;color:rgba(200,190,255,.6);}
+
+/* side-by-side: countries left, gems right (stacks on small screens) */
+#ccc-sourcing .ccc-split{display:flex;gap:18px;width:100%;max-width:1100px;justify-content:center;align-items:flex-start;}
+#ccc-sourcing .ccc-split .ccc-grid{flex:0 0 540px;max-width:540px;}
+#ccc-sourcing .ccc-split #cccGemPanel{display:block;flex:1 1 0;min-width:0;max-width:none;width:auto;margin-top:0;position:sticky;top:calc(var(--nav-h,140px) + 12px);align-self:flex-start;}
+#ccc-sourcing .ccc-split #cccGemPanel:not(.open) > *{display:none;}
+#ccc-sourcing .ccc-split #cccGemPanel:not(.open)::before{content:'\2190  Pick a country to see its gems';display:flex;align-items:center;justify-content:center;min-height:160px;border:1px dashed rgba(140,120,255,.3);border-radius:14px;color:var(--ccc-dim);font-size:12px;letter-spacing:.04em;}
+@media(max-width:900px){
+  #ccc-sourcing .ccc-split{flex-direction:column;align-items:center;}
+  #ccc-sourcing .ccc-split .ccc-grid{flex:none;width:100%;max-width:620px;}
+  #ccc-sourcing .ccc-split #cccGemPanel{flex:none;width:100%;max-width:620px;margin-top:1rem;position:static;}
+  #ccc-sourcing .ccc-split #cccGemPanel:not(.open){display:none;}
+}

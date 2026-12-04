@@ -14,19 +14,47 @@ var GEMS={
   'Peridot':{icon:'🟢',color:'Lime to Olive Green',history:'One of the oldest gems known, mined for 3,500+ years. The Egyptians called it the "gem of the sun." Some peridots are found in pallasite meteorites billions of years old.',spiritual:'The stone of light and cleansing. Releases old patterns and negative attachments. Opens the heart to joy and abundance.',astro:'Birthstone for August. Zodiac stone of Leo and Virgo. Governed by Mercury — healing and intelligence.'},
   'Tanzanite':{icon:'💙',color:'Blue-Violet, Trichroic',history:'Discovered in 1967 near Mount Kilimanjaro and introduced by Tiffany & Co. Exists in only ONE location on Earth — a 7km strip near Merelani. May be exhausted within a generation.',spiritual:'The stone of transformation and spiritual awakening. Facilitates communication with higher realms, activates the third eye and crown chakras.',astro:'Birthstone for December. Associated with Sagittarius and Libra. Governed by Saturn and Jupiter.'},
   'Tsavorite':{icon:'💚',color:'Vivid Green',history:'Discovered in 1967 by British geologist Campbell Bridges along the Tanzania-Kenya border. Offers emerald-like color with superior brilliance and fewer inclusions.',spiritual:'A stone of vitality and prosperity. Amplifies the heart chakra, attracting abundance and strengthening the immune system.',astro:'Associated with Taurus and Cancer. Governed by Venus — ruling beauty and abundance.'},
-  'Opal':{icon:'🌈',color:'Rainbow Play of Color',history:'Aboriginal Australians have treasured opal for over 10,000 years. Lightning Ridge produces rare black opal — the world\'s most valuable. Australia supplies 95% of the world\'s opals.',spiritual:'The stone of inspiration and amplification. Enhances imagination, brings emotional freedom, magnifies intentions.',astro:'Birthstone for October. Associated with Libra and Cancer. Governed by the Moon — emotion and intuition.'}
+  'Padparadscha':{icon:'🌸',color:'Orange-Pink Sunset Sapphire',history:'The name comes from the Sinhalese "padma raga," meaning lotus blossom. This is the rarest of the fancy sapphires, prized for a delicate balance of pink and orange that echoes a tropical sunset. The alluvial gravels of Ratnapura, Sri Lanka have been its classic source for centuries, and Ceylon stones still command a premium for their soft golden glow.',spiritual:'Known in lore as the lotus stone: a stone of joy, creative passion and calm. Said to unite the heart and sacral chakras, inspire balance and sincerity, and bring peace and emotional harmony.',astro:'As a sapphire variety it shares the September birthstone. In tradition it is linked to the sacral and heart chakras and to gentle, creative, sunset energy.'},
+  'Opal':{icon:'🌈',color:'Rainbow Play of Color',history:'Aboriginal Australians have treasured opal for over 10,000 years. Lightning Ridge produces rare black opal — the world\'s most valuable. Australia supplies 95% of the world\'s opals.',spiritual:'The stone of inspiration and amplification. Enhances imagination, brings emotional freedom, magnifies intentions.',astro:'Birthstone for October. Associated with Libra and Cancer. Governed by the Moon — emotion and intuition.'},
+  'Roman Glass':{icon:'🏺',color:'Iridescent Blue-Green Patina',history:'Made across the Roman Empire from the 1st century BCE to the 4th century CE, after the invention of glassblowing revolutionized glassmaking. Buried for nearly two thousand years in mineral-rich soils, the glass weathered into layers of silica gel that split light into a rainbow sheen. Each shard is a one-of-a-kind relic of antiquity.',spiritual:'Known as the stone of time and memory. Said to carry ancestral wisdom, support transformation and emotional healing, and bring serenity and patience.',astro:'Not a traditional birthstone. In metaphysical lore it is linked to the throat and heart chakras and to themes of renewal, ancestry and protective grace.'},
+  'Jet':{icon:'🖤',color:'Velvet Black',history:'Jet is fossilized wood (lignite), not a true mineral. Its name comes from the ancient Greek "gagates," after Gages in Lycia. Whitby, Yorkshire has been famous for it since prehistoric times, and it became the mourning gem of Victorian Europe after Queen Victoria wore Whitby jet for Prince Albert. Deposits also exist in Spain and Germany.',spiritual:'The stone of remembrance, protection and grounding. Said to absorb negative energy, dispel sadness, honor ancestral memory and activate the root chakra.',astro:'Not a traditional birthstone. In lore it is tied to Saturn, to protection and mourning, and to grounding and inner peace.'},
+  'Pearl':{icon:'🤍',color:'Lustrous White, Cream, Pink, Black',history:'The only gem made by a living creature, formed in layers of nacre inside oysters and mussels. Japan\'s Mie Prefecture is the birthplace of cultured pearls, where Kokichi Mikimoto perfected the method in the early 1900s. Natural pearls were once so rare that they were worth more than diamonds.',spiritual:'A stone of purity, calm and wisdom gained through experience. Said to soothe emotions, support sincerity and loyalty, and bring balance and serenity.',astro:'Birthstone for June, shared with moonstone and alexandrite. Associated with Cancer and ruled by the Moon.'},
+  'Tiger\'s Eye':{icon:'🐯',color:'Golden-Brown Chatoyant Quartz',history:'Named for its golden-brown color and the silky "shimmer" that resembles a cat\'s eye. It forms when quartz replaces fibrous crocidolite. Major deposits were found in the Griquatown area of South Africa in the 1800s, and Western Australia\'s Hamersley Range is another famous source. Roman soldiers wore it into battle as a stone of courage.',spiritual:'The stone of courage, insight and personal power. Said to dispel fear, boost confidence and willpower, protect the wearer and bring good fortune and abundance. Associated with the solar plexus chakra.',astro:'Associated with Capricorn and Leo. Linked to the Sun and Mars in tradition, for strength, vitality and confidence.'},
+  'Andalusite':{icon:'🧿',color:'Olive Green to Red-Brown Pleochroic',history:'Named in the 1790s after Andalusia, Spain, though the first specimens actually came from the Guadalajara region. Its cross-marked chiastolite variety was carried for centuries by pilgrims on the Camino de Santiago. Fine transparent gems are found in Brazil and Sri Lanka. Strong pleochroism shows green, red and golden-brown in one stone depending on the viewing angle.',spiritual:'The seeing stone of balance and harmony. Said to align opposing forces, build adaptability and inner strength, dispel fear and support self-realization. The chiastolite cross is a classic protective amulet.',astro:'Linked to the root and third eye chakras. In tradition it is a stone of transformation and balance, associated with Virgo and Libra.'},
+  'Paraiba':{icon:'💎',color:'Neon Electric Blue to Green',history:'Discovered in 1989 in the state of Paraiba, Brazil by prospector Heitor Dimas Barbosa after years of digging. This copper-bearing tourmaline stunned the 1990 Tucson Gem Show with its electric neon glow, and later finds in Nigeria and Mozambique extended its rare legacy. Among the rarest gems on Earth, it rivals fine emeralds and sapphires in prestige.',spiritual:'The stone of electric light: said to inspire creativity and clear communication, renew emotions, awaken the throat and third eye chakras, and encourage joyful self-expression.',astro:'As a tourmaline it relates to October. In tradition it carries a high-vibration, fluid energy linked to clarity, insight and inner truth.'},
+  'Morganite':{icon:'🌸',color:'Peach to Rose-Pink Beryl',history:'First identified in Madagascar in 1910 and named in 1911 by gemologist George Frederick Kunz after financier and mineral collector J.P. Morgan. Historic deposits in Pala (California), Madagascar and Minas Gerais (Brazil) yield magnificent rose and peach crystals. A pink member of the beryl family, popular today in romantic and bridal jewelry.',spiritual:'The stone of divine love. Said to open the heart chakra to unconditional love, emotional healing and compassion, soothing grief and stress and bringing inner peace and patience.',astro:'A pink beryl, the family that includes the March birthstone aquamarine. Linked to the heart chakra and to Venus-style themes of love, harmony and gentle strength.'},
+  'Serpentine':{icon:'🐍',color:'Mottled Green',history:'Named from the Latin "serpentinus" for its scaly, mottled green look like a snake. The Lizard Peninsula in Cornwall, England is famous for decorative serpentine, and the Urals, Greece, Cyprus and New Zealand (Maori pounamu-style carvings) are other classic sources. Ancient Greeks and Romans carved it into amulets, vessels and columns as protection against venom and illness.',spiritual:'The serpent stone of wisdom, healing and rebirth. Said to shed old patterns, ground the spirit, open the heart and kundalini energy, and bring emotional peace and protection from ills.',astro:'Associated with the heart and kundalini chakras and with Earth energy. In tradition it relates to Gemini and Scorpio themes of transformation and renewal.'},
+  'Heliodor':{icon:'☀️',color:'Golden Yellow Beryl',history:'Named from the Greek "helios" (sun) and "doron" (gift): the gift of the sun. Its famous golden variety was discovered in Namibia in 1910, but golden beryls have been mined for millennia in the Ural Mountains of Russia, Minas Gerais in Brazil and the gem gravels of Sri Lanka. Ancient civilizations prized them as sacred stones of solar power and royalty.',spiritual:'The stone of true will. Said to boost personal power, confidence and clear thinking, bring joy and abundance, and activate the solar plexus chakra with warmth and vitality.',astro:'A golden beryl, from the same family as aquamarine (March) and emerald (May). In tradition it is ruled by the Sun and linked to Leo and the solar plexus chakra.'},
+  'Moonstone':{icon:'🌙',color:'Blue-White Adularescent Sheen',history:'Named for its moon-like sheen and billowy glow, called adularescence, caused by thin alternating feldspar layers scattering light. Sri Lanka and southern India have mined it since ancient times. Roman and Greek legends held that moonstone was solidified moonlight, and Art Nouveau jewelers such as Rene Lalique and Louis Comfort Tiffany prized it.',spiritual:'The stone of intuition and new beginnings. Said to bring calm, enhance dreams and inner vision, balance emotions and open the third eye and crown chakras with lunar peace. Long a traveler\'s amulet for protection at night.',astro:'Birthstone for June. Ruled by the Moon and linked to Cancer, Libra and Scorpio. Said to be strongest during the waxing moon.'},
+  'Sunstone':{icon:'🧡',color:'Copper-Orange Sparkling Feldspar',history:'Named for its warm glittering sheen, called aventurescence, caused by tiny copper or hematite platelets inside the feldspar. Sunstone has been found for ages in Norway and Siberia, but today Oregon is famed for producing some of the most brilliant coppery-orange stones, found in ancient volcanic lava flows. Oregon named it the state gemstone.',spiritual:'The stone of vitality and joy. Said to bring warmth, confidence and success, dispel depression, boost creativity and passion, and energize the solar plexus and sacral chakras.',astro:'Linked to Leo and ruled by the Sun. In tradition it is a stone of vitality, luck and personal power.'},
+  'Chrysoberyl':{icon:'🐱',color:'Yellow-Green, Cat\'s-Eye & Alexandrite',history:'Named from the Greek "khrusos" (gold) and "beryllos." It is chemically distinct from beryl and is the parent of cat\'s-eye and alexandrite. For over a millennium Ceylon (Sri Lanka) supplied fine chatoyant stones to Asian royal courts. Brazil (Minas Gerais) yielded abundant yellow-green gems in the 1700s, and Russia\'s Ural Mountains made alexandrite legendary. A cat\'s-eye ring given in 1878 by Prince Arthur sparked a global craze.',spiritual:'The stone of endurance and protection. Cat\'s-eye is an ancient talisman against the evil eye. Said to bring self-discipline, inner strength, prosperity and luck, balancing the solar plexus and third eye chakras.',astro:'A hardness of 8.5 makes it one of the toughest gems. Related to June through alexandrite, and in Vedic tradition cat\'s-eye is linked to Ketu.'},
+  'Alexandrite':{icon:'🔮',color:'Green by Day, Red by Candlelight',history:'Discovered in Russia\'s Ural Mountains in 1830, on the birthday of the future Tsar Alexander II, and named in his honor. Because it showed the imperial military colors of red and green, it became a Russian national symbol. When the Ural mines were exhausted, major deposits were found in Brazil and Sri Lanka, the main sources today. A chromium-bearing chrysoberyl, it is famous for its dramatic color change.',spiritual:'The stone of balance and transformation. Said to harmonize the physical and spiritual realms, inspire creativity, courage and hope, and bring good fortune and prosperity. Linked to the heart and third eye chakras.',astro:'Birthstone for June, with pearl and moonstone. Associated with Gemini and tradition links its color change to the balance of day and night.'},
+  'Citrine':{icon:'🟡',color:'Golden Yellow to Orange-Brown Quartz',history:'Named from the French "citron" (lemon) for its yellow color. Natural citrine is a rare yellow-to-orange quartz, colored by traces of iron; most of the market is heated amethyst. Brazil, especially Rio Grande do Sul, is the world\'s leading source. Ancient Greeks carved it into gems and talismans, and in 18th-century Scotland it adorned royal jewelry and sword hilts.',spiritual:'The merchant\'s stone of abundance and joy. Said to attract prosperity and success, boost confidence and creativity, dispel negativity and warm the solar plexus chakra.',astro:'Birthstone for November, with topaz. Associated with Gemini, Aries and Leo and linked to the Sun in tradition.'},
+  'Moissanite':{icon:'✨',color:'Colorless, Near-Colorless, Fiery Brilliance',history:'First discovered in 1893 by Nobel-winning French chemist Henri Moissan in meteorite fragments at Diablo Canyon, Arizona. He first mistook the crystals for diamond and identified them as silicon carbide in 1904. Natural moissanite is so rare that virtually all gem-quality stones today are grown in laboratories. It is harder than sapphire and has even more fire than diamond.',spiritual:'The stone of cosmic harmony, born of starlight. Said to bring resilience, mental focus, ambition and confidence, and to connect the third eye and crown chakras to universal wisdom.',astro:'Not a traditional birthstone. In lore it is a starborn gem linked to cosmic energy, transformation and spiritual alignment.'},
+  'Garnet':{icon:'🍷',color:'Deep Red, Orange, Green, Purple',history:'Named from the Latin "granatum" (pomegranate) for its seed-like red crystals. Garnet is a family of related minerals, from red pyrope and almandine to orange spessartine, green tsavorite and demantoid, and purple rhodolite. It has been worn since the Bronze Age, and Roman signet rings and Victorian jewelry made it a classic. Sources include Tanzania, Madagascar, Sri Lanka, India and Idaho.',spiritual:'The stone of passion, energy and commitment. Said to revitalize the body and spirit, bring courage, protect travelers, and ground the root chakra with lasting devotion.',astro:'Birthstone for January. Associated with Capricorn and Aquarius and linked to Mars in tradition, for vitality and perseverance.'},
+  'Diamond':{icon:'💎',color:'Colorless to Fancy Colors',history:'Carbon crystallized deep in the Earth under extreme heat and pressure, then carried to the surface by ancient volcanic eruptions. India was the first source, but the 1860s discoveries near Kimberley, South Africa began the modern diamond age. Russia (Siberia), Botswana, Canada and Australia\'s Argyle mine (famed for pink diamonds) became major sources. The name comes from the Greek "adamas," meaning unconquerable.',spiritual:'The stone of clarity, strength and lasting love. Said to amplify energy and intention, bring purity of mind, and connect the crown chakra to higher purpose.',astro:'Birthstone for April. Associated with Aries and Taurus and ruled by Venus in tradition. The hardest natural material at 10 on the Mohs scale.'}
 };
 
 // country = exact name in the Natural Earth dataset (used to highlight the country shape)
 var SOURCES=[
-  {name:'Brazil',country:'Brazil',flag:'🇧🇷',lat:-10,lng:-55,gems:['Tourmaline','Topaz','Amethyst','Aquamarine'],dealer:'Mine direct & Pala International'},
+  {name:'Brazil',country:'Brazil',flag:'🇧🇷',lat:-10,lng:-55,gems:['Tourmaline','Paraiba','Morganite','Heliodor','Chrysoberyl','Alexandrite','Citrine','Topaz','Amethyst','Aquamarine'],dealer:'Mine direct & Pala International'},
   {name:'Colombia',country:'Colombia',flag:'🇨🇴',lat:4,lng:-74,gems:['Emerald'],dealer:'Colombian Emerald direct dealers'},
   {name:'Bolivia',country:'Bolivia',flag:'🇧🇴',lat:-17,lng:-65,gems:['Ametrine','Bolivianite'],dealer:'Mine direct — Anahi Mine'},
-  {name:'Madagascar',country:'Madagascar',flag:'🇲🇬',lat:-19,lng:46.7,gems:['Sapphire','Tourmaline','Spinel'],dealer:'Nomad Gems & direct'},
-  {name:'Sri Lanka',country:'Sri Lanka',flag:'🇱🇰',lat:7.8,lng:80.7,gems:['Sapphire','Ruby','Spinel'],dealer:'Ceylon direct & ICA dealers'},
+  {name:'Madagascar',country:'Madagascar',flag:'🇲🇬',lat:-19,lng:46.7,gems:['Sapphire','Tourmaline','Spinel','Garnet','Morganite'],dealer:'Nomad Gems & direct'},
+  {name:'Sri Lanka',country:'Sri Lanka',flag:'🇱🇰',lat:7.8,lng:80.7,gems:['Sapphire','Padparadscha','Ruby','Spinel','Garnet','Moonstone','Chrysoberyl','Alexandrite'],dealer:'Ceylon direct & ICA dealers'},
   {name:'Myanmar',country:'Myanmar',flag:'🇲🇲',lat:21,lng:96,gems:['Ruby','Spinel','Peridot'],dealer:'World renowned gem dealers'},
-  {name:'Tanzania',country:'Tanzania',flag:'🇹🇿',lat:-6.3,lng:34.9,gems:['Tanzanite','Tsavorite','Spinel'],dealer:'Tanzanite One & direct'},
-  {name:'Australia',country:'Australia',flag:'🇦🇺',lat:-25,lng:134,gems:['Sapphire','Opal'],dealer:'Australian gem dealers'},
+  {name:'Tanzania',country:'Tanzania',flag:'🇹🇿',lat:-6.3,lng:34.9,gems:['Tanzanite','Tsavorite','Garnet','Spinel'],dealer:'Tanzanite One & direct'},
+  {name:'Australia',country:'Australia',flag:'🇦🇺',lat:-25,lng:134,gems:['Sapphire','Opal','Diamond'],dealer:'Australian gem dealers'},
+  {name:'Italy',country:'Italy',flag:'🇮🇹',lat:42.8,lng:12.5,gems:['Roman Glass'],dealer:'Antiquities & ancient-glass dealers'},
+  {name:'United Kingdom',country:'United Kingdom',flag:'🇬🇧',lat:54.5,lng:-0.6,gems:['Jet','Serpentine'],dealer:'Whitby, Yorkshire jet specialists'},
+  {name:'Japan',country:'Japan',flag:'🇯🇵',lat:34.3,lng:136.8,gems:['Pearl'],dealer:'Mikimoto region & Akoya pearl farms'},
+  {name:'South Africa',country:'South Africa',flag:'🇿🇦',lat:-28.8,lng:23.3,gems:['Tiger\'s Eye','Diamond'],dealer:'Griqualand West & Northern Cape dealers'},
+  {name:'Spain',country:'Spain',flag:'🇪🇸',lat:40.0,lng:-3.7,gems:['Andalusite'],dealer:'Andalusia & Guadalajara region sources'},
+  {name:'Namibia',country:'Namibia',flag:'🇳🇦',lat:-22.0,lng:16.0,gems:['Heliodor'],dealer:'Erongo Region direct sources'},
+  {name:'Oregon, USA',country:'United States of America',flag:'🇺🇸',lat:42.5,lng:-119.9,gems:['Sunstone'],dealer:'Oregon sunstone mine direct'},
+  {name:'Russia',country:'Russia',flag:'🇷🇺',lat:57.0,lng:60.5,gems:['Alexandrite','Diamond'],dealer:'Ural Mountains historic sources'},
+  {name:'Arizona, USA',country:'United States of America',flag:'🇺🇸',lat:35.0,lng:-111.0,gems:['Moissanite'],dealer:'Lab-grown (natural is meteorite-rare)'},
+  {name:'China',country:'China',flag:'🇨🇳',lat:35.0,lng:105.0,gems:['Moissanite'],dealer:'Lab-grown moissanite producers'},
   {name:'Ontario, Canada',country:'Canada',flag:'🇨🇦',lat:44,lng:-79.4,gems:['Tourmaline','Amethyst'],dealer:'Direct — this is where we cut!'}
 ];
 
@@ -286,7 +314,7 @@ var SOURCES=[
     tip.style.opacity = 0;
     startFly(s.lng, s.lat, 1.55, 'idle');
     showGemPanel(idx);
-    setTimeout(function(){ document.getElementById('cccGemPanel').scrollIntoView({behavior:'smooth', block:'nearest'}); }, 900);
+    document.getElementById('cccGlobeWrap').scrollIntoView({behavior:'smooth', block:'center'});
   }
   function reset(){
     selectedIdx = -1;
@@ -297,6 +325,15 @@ var SOURCES=[
   }
   window.cccFly = flyTo;
   window.CCCGlobe = { flyTo: flyTo, reset: reset, _proj: proj, _rot: rot, _sources: SOURCES, _state: function(){ return {mode:mode, zoom:zoom, rot:rot.slice(), cx:cx, cy:cy}; } };
+
+  // side-by-side layout: wrap country list + gem panel
+  (function(){
+    var l = document.getElementById('cccList'), p = document.getElementById('cccGemPanel');
+    if (l && p && !l.parentNode.classList.contains('ccc-split')) {
+      var w = document.createElement('div'); w.className = 'ccc-split';
+      l.parentNode.insertBefore(w, l); w.appendChild(l); w.appendChild(p);
+    }
+  })();
 
   // list
   document.getElementById('cccList').innerHTML = SOURCES.map(function(s,i){
@@ -323,15 +360,37 @@ function showGemPanel(i){
   document.getElementById('cccPanelTitle').textContent = s.flag+' '+s.name+' — '+s.dealer;
   document.getElementById('cccGemGrid').innerHTML = s.gems.map(function(g){
     var info = GEMS[g] || {icon:'💎', color:'Precious stone'};
-    return '<div class="ccc-gem-card" onclick="cccOpenGem(\''+g+'\')">'
+    return '<div class="ccc-gem-card" onclick="cccOpenGem(\''+g.replace(/'/g,"\\'")+'\')">'
       +'<div class="ccc-gem-icon">'+info.icon+'</div>'
       +'<div class="ccc-gem-name">'+g+'</div>'
       +'<div class="ccc-gem-color">'+info.color+'</div></div>';
   }).join('');
   document.getElementById('cccGemPanel').classList.add('open');
 }
+var posterToken = 0;
+function showPoster(g){
+  var box = document.querySelector('#cccGemModal .ccc-modal-box');
+  var pw = document.getElementById('cccMPoster');
+  if (!pw) {
+    pw = document.createElement('a');
+    pw.id = 'cccMPoster'; pw.className = 'ccc-poster'; pw.target = '_blank'; pw.rel = 'noopener';
+    pw.innerHTML = '<img alt=""><span>🔍 Tap to open the poster full size</span>';
+    box.insertBefore(pw, box.querySelector('.ccc-modal-section'));
+  }
+  pw.style.display = 'none';
+  var slug = g.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var url = 'posters/' + slug + '.jpg';
+  var token = ++posterToken, probe = new Image();
+  probe.onload = function(){
+    if (token !== posterToken) return;
+    var img = pw.querySelector('img'); img.alt = g + ' poster'; img.src = url; pw.href = url; pw.style.display = 'block';
+  };
+  probe.onerror = function(){ if (token === posterToken) pw.style.display = 'none'; };
+  probe.src = url;
+}
 function openGem(g){
   var info = GEMS[g]; if(!info) return;
+  showPoster(g);
   document.getElementById('cccMIcon').textContent = info.icon;
   document.getElementById('cccMName').textContent = g;
   document.getElementById('cccMSub').textContent = info.color;
