@@ -34,7 +34,7 @@
   // ---------- markup (inserted right under the menu header) ----------
   var box = document.createElement('div');
   box.id = 'cccSearchBox';
-  box.innerHTML = '<span class="ccc-s-ico">🔍</span><input id="cccSearchInput" name="ccc_site_q" type="text" inputmode="search" enterkeyhint="search" role="searchbox" placeholder="Search products, gems, pages…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Search the site"><button class="ccc-s-clear" type="button" aria-label="Clear search">✕</button>';
+  box.innerHTML = '<span class="ccc-s-ico">🔍</span><form id="cccSearchForm" autocomplete="off" onsubmit="return false" style="display:contents"><input id="cccSearchInput" name="ccc_site_q" type="search" inputmode="search" enterkeyhint="search" role="searchbox" placeholder="Search products, gems, pages…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Search the site"></form><button class="ccc-s-clear" type="button" aria-label="Clear search">✕</button>';
   var results = document.createElement('div');
   results.id = 'cccSearchResults';
   var head = panel.querySelector('.gs-panel-head');
@@ -44,6 +44,11 @@
   var input = document.getElementById('cccSearchInput');
   // stop the browser from autofilling saved emails/passwords into the search box
   input.addEventListener('focus', function(){ input.removeAttribute('readonly'); });
+  // if the browser fills an email in before the visitor has typed anything, wipe it
+  var typed = false;
+  input.addEventListener('keydown', function(){ typed = true; });
+  input.addEventListener('paste', function(){ typed = true; });
+  input.addEventListener('input', function(){ if (!typed && /@/.test(input.value)) { input.value = ''; } });
   setTimeout(function(){ if (!panel.classList.contains('ccc-searching')) input.value = ''; }, 400);
   setTimeout(function(){ if (!panel.classList.contains('ccc-searching')) input.value = ''; }, 1800);
   var clearBtn = box.querySelector('.ccc-s-clear');
