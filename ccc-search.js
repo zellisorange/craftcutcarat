@@ -34,7 +34,7 @@
   // ---------- markup (inserted right under the menu header) ----------
   var box = document.createElement('div');
   box.id = 'cccSearchBox';
-  box.innerHTML = '<span class="ccc-s-ico">🔍</span><input id="cccSearchInput" type="search" placeholder="Search products, gems, pages…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the site"><button class="ccc-s-clear" type="button" aria-label="Clear search">✕</button>';
+  box.innerHTML = '<span class="ccc-s-ico">🔍</span><input id="cccSearchInput" name="ccc_site_q" type="text" inputmode="search" enterkeyhint="search" role="searchbox" placeholder="Search products, gems, pages…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Search the site"><button class="ccc-s-clear" type="button" aria-label="Clear search">✕</button>';
   var results = document.createElement('div');
   results.id = 'cccSearchResults';
   var head = panel.querySelector('.gs-panel-head');
@@ -42,6 +42,10 @@
   panel.insertBefore(results, box.nextSibling);
 
   var input = document.getElementById('cccSearchInput');
+  // stop the browser from autofilling saved emails/passwords into the search box
+  input.addEventListener('focus', function(){ input.removeAttribute('readonly'); });
+  setTimeout(function(){ if (!panel.classList.contains('ccc-searching')) input.value = ''; }, 400);
+  setTimeout(function(){ if (!panel.classList.contains('ccc-searching')) input.value = ''; }, 1800);
   var clearBtn = box.querySelector('.ccc-s-clear');
 
   // ---------- helpers ----------
@@ -288,6 +292,7 @@
     var open = panel.classList.contains('open');
     if (open && !wasOpen) {
       sync();
+      if (!panel.classList.contains('ccc-searching')) input.value = '';
       if (window.matchMedia && !window.matchMedia('(pointer:coarse)').matches) setTimeout(function(){ input.focus(); }, 350);
     } else if (!open && wasOpen) {
       input.value = ''; run('');
