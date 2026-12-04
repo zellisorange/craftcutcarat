@@ -743,12 +743,18 @@
 
 .eyebrow {
       display: block;
-      font-size: 11px;
-      letter-spacing: 0.24em;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #d4c8ff;
-      text-shadow: 0 0 12px rgba(180,160,255,0.8), 0 1px 3px rgba(0,0,0,0.9);
+      color: #000000;
+      text-shadow: none;
       margin-bottom: 1rem;
+    }
+    body:not(.light) .eyebrow { color: #ffffff; }
+    .hero .eyebrow {
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,1);
     }
     .hero-title {
       font-family: var(--font-display);
@@ -1936,14 +1942,20 @@
 
 <!-- ══ NAV ══ -->
 <nav id="nav">
-  <button class="gs-ham-btn" onclick="openStoreMenu()" aria-label="Open Gem Store">
-    <span class="gs-ham-lines"><span></span><span></span><span></span></span>
-    <span class="gs-ham-label">💎 Store</span>
-  </button>
-
-  <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-    <span style="display:inline-block;width:14px;height:14px;background:var(--tz-bright);transform:rotate(45deg);flex-shrink:0;"></span>
-    Craft Cut Carat
+  <style>
+    .nav-brand-stack { display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0; }
+    .nav-brand-logo { width:78px; height:78px; object-fit:contain; cursor:pointer; display:block; }
+    @media (max-width: 768px) {
+      .nav-brand-stack { flex-direction:row; gap:10px; }
+      .nav-brand-logo { width:42px; height:42px; }
+    }
+  </style>
+  <div class="nav-brand-stack">
+    <img class="nav-brand-logo" src="ccc-logo.png" alt="Craft Cut Carat logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <button class="gs-ham-btn" onclick="openStoreMenu()" aria-label="Open Gem Store">
+      <span class="gs-ham-lines"><span></span><span></span><span></span></span>
+      <span class="gs-ham-label">💎 Store</span>
+    </button>
   </div>
 
   <div class="nav-links">
