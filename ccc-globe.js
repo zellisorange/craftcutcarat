@@ -406,5 +406,5 @@ function openGem(g){
 function closeGem(){ document.getElementById('cccGemModal').classList.remove('open'); }
 document.getElementById('cccGemModal').addEventListener('click', function(e){ if(e.target===this) closeGem(); });
 
-window.cccOpenGem = openGem; window.cccCloseGem = closeGem;
+window.cccOpenGem = openGem; window.cccCloseGem = closeGem; window.CCCGEMS = GEMS;
 })();
