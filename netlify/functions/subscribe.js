@@ -1,4 +1,4 @@
-const { getStore } = require('@netlify/blobs');
+const { getStore, connectLambda } = require('@netlify/blobs');
 const { sendMail } = require('./lib/notify');
 
 exports.handler = async (event) => {
@@ -21,7 +21,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const store = getStore({ name: 'email-subscribers', siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_ACCESS_TOKEN, consistency: 'strong' });
+    const store = (connectLambda(event), getStore({ name: 'email-subscribers', consistency: 'strong' }));
     const existing = await store.get(email);
     if (existing) return reply(200, { ok: true, already: true });
     await store.setJSON(email, { email, subscribedAt: new Date().toISOString(), source: 'welcome-popup', consent: true });

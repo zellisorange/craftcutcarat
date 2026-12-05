@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { getStore } = require('@netlify/blobs');
+const { getStore, connectLambda } = require('@netlify/blobs');
 
 function same(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -15,7 +15,7 @@ exports.handler = async (event) => {
   const sent = event.headers['x-admin-token'] || '';
   if (!real || !sent || !same(sent, real)) return reply(401, { ok: false });
 
-  const store = getStore({ name: 'email-subscribers', siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_ACCESS_TOKEN, consistency: 'strong' });
+  const store = (connectLambda(event), getStore({ name: 'email-subscribers', consistency: 'strong' }));
 
   try {
     if (event.httpMethod === 'POST') {
