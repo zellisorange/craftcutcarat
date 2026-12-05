@@ -2927,7 +2927,7 @@ function buildFeatured(){
     return `
     <div class="featured-card" onclick="openStorePage('${item.dept}')">
       ${item.img
-        ? `<img src="${item.img}" style="width:100%;height:160px;object-fit:cover;border-radius:9px;margin-bottom:6px;">`
+        ? `<img src="${item.img}" alt="${item.name}" style="width:100%;height:160px;object-fit:cover;border-radius:9px;margin-bottom:6px;">`
         : `<div class="featured-card-icon">${item.icon||'💎'}</div>`}
       <div class="featured-card-badge">${label}</div>
       <div class="featured-card-name">${item.name}</div>
@@ -4314,7 +4314,7 @@ function openStorePage(dept) {
                 </div>
               </div>`
             : item.img
-                            ? `<img src="${item.img}" style="width:100%;height:200px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:4px;">`
+                            ? `<img src="${item.img}" alt="${item.name}" style="width:100%;height:200px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:4px;">`
             : `<div class="gs-fp-card-icon">${item.icon}</div>`
           }
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;">
@@ -4510,10 +4510,10 @@ function pmMediaHTML(item){
   const photos = pmPhotos(item);
   let html = '';
   if(photos.length){
-        html += '<img id="pmBigImg" src="'+photos[0]+'" style="width:100%;max-height:420px;object-fit:cover;object-position:top;display:block;border-radius:var(--radius) var(--radius) 0 0;">';
+        html += '<img id="pmBigImg" src="'+photos[0]+'" alt="'+String(item.name||'Craft Cut Carat product').replace(/"/g,'&quot;')+'" style="width:100%;max-height:420px;object-fit:cover;object-position:top;display:block;border-radius:var(--radius) var(--radius) 0 0;">';
     if(photos.length > 1){
       html += '<div style="display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:var(--card);">' + photos.map(function(u,i){
-        return '<img class="pm-thumb" src="'+u+'" onclick="pmSwap(this.src,this)" style="width:64px;height:64px;flex:0 0 auto;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid '+(i===0?'var(--tz-bright)':'transparent')+';">';
+        return '<img class="pm-thumb" src="'+u+'" alt="'+String(item.name||'Craft Cut Carat product').replace(/"/g,'&quot;')+' photo '+(i+1)+'" onclick="pmSwap(this.src,this)" style="width:64px;height:64px;flex:0 0 auto;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid '+(i===0?'var(--tz-bright)':'transparent')+';">';
       }).join('') + '</div>';
     }
   }
