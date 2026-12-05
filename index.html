@@ -69,7 +69,7 @@
       --space:        #F7F3ED;
       --deep:         #EDE8DF;
       --tz:           #5C3D2E;
-      --tz-mid:       #7A5C3A;
+      --tz-mid:       #534AB7;
       --tz-bright:    #9B7A4A;
       --tz-light:     #FDF8F0;
       --tz-pale:      #FBF7F2;
@@ -1931,6 +1931,14 @@
       --tz-light: #EEEDFE;
       --border: #2A2460;
       --border-light: #3D367A;
+    }
+    /* Product cards: light text in dark mode (cards are dark navy) */
+    body:not(.light) .gs-fp-card {
+      --text: #F0EFF8;
+      --text-dim: #C9C4FF;
+      --text-muted: #A9A3E0;
+      --tz-bright: #A99FF0;
+      --tz-light: #EEEDFE;
     }
   </style>
 <style>
@@ -4323,7 +4331,7 @@ function openStorePage(dept) {
           </div>
             <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
           <div class="gs-fp-card-price">${item.price}</div>
-          <button class="gs-fp-card-btn" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${item.sub}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
+          <button class="gs-fp-card-btn" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${(item.sub||'').replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
          ${isAdmin && item.custom ? `<button onclick="event.stopPropagation();deleteGem('${item.id}','${dept}')" style="width:100%;padding:6px;background:rgba(226,75,74,0.15);border:0.5px solid rgba(226,75,74,0.4);border-radius:var(--radius-sm);color:#F09595;font-size:11px;cursor:pointer;margin-top:4px;">🗑 Delete</button>` : ''}
         </div>`;
       }).join('')}
