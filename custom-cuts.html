@@ -142,7 +142,7 @@ document.getElementById('f').addEventListener('submit',async e=>{
   go.disabled=true;msg.textContent='Sending...';
   try{
     const r=await fetch('/.netlify/functions/custom-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      name:name.value,email:email.value,size:size.value,notes:notes.value,website:website.value,cut:cut,rough:[...picks]})});
+      name:document.getElementById('name').value,email:document.getElementById('email').value,size:document.getElementById('size').value,notes:document.getElementById('notes').value,website:document.getElementById('website').value,cut:cut,rough:[...picks]})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){msg.textContent='Thank you! I got your request and will email you a quote soon.';document.getElementById('f').reset();cut=null;picks.clear();drawBook();drawRough();sum()}
     else{msg.textContent=j.error||'Something went wrong. Please try again.';go.disabled=false}
