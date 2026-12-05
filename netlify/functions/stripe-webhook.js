@@ -85,6 +85,24 @@ exports.handler = async (event) => {
         console.error('Printful order failed for', item.printfulId, e.message);
       }
     }
+
+    // Customer confirmation email
+    const customerEmail = session.customer_details?.email;
+    if (customerEmail) {
+      try {
+        const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 50 });
+        const rows = lineItems.data.map(li => `<tr><td style="padding:6px 0">${esc(li.description)}</td><td style="padding:6px 0;text-align:center">x${esc(li.quantity)}</td></tr>`).join('');
+        const paid = ((session.amount_total || 0) / 100).toFixed(2);
+        const cur = String(session.currency || 'cad').toUpperCase();
+        await sendMail({
+          to: customerEmail,
+          subject: 'Thank you for your order - Craft Cut Carat',
+          html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#2a2540"><h2 style="color:#534AB7">Thank you, ${esc(shipName)}!</h2><p>We got your order and we're getting it ready.</p><table style="width:100%;border-collapse:collapse">${rows}</table><p><b>Total paid:</b> $${esc(paid)} ${esc(cur)}</p><p>Questions? Just reply to this email.</p><p style="color:#534AB7"><b>Craft Cut Carat</b><br>craftcutcarat.com</p></div>`
+        });
+      } catch (e) {
+        console.error('Customer email failed:', e.message);
+      }
+    }
   }
 
   return { statusCode: 200, body: JSON.stringify({ received: true }) };
