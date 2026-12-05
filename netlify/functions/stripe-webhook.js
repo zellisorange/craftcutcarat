@@ -34,7 +34,7 @@ exports.handler = async (event) => {
             zip: shipping.postal_code || '',
             phone: session.customer_details?.phone || '0000000000',
             productId: item.aliId,
-            quantity: item.quantity || 1
+            quantity: item.quantity || 1, skuAttr: item.sku || ''
           })
         });
       } catch(e) {

@@ -43,7 +43,7 @@ exports.handler = async (event) => {
       });
     });
 
-    const aliItems = items.filter(i => i.aliId).map(i => ({ aliId: i.aliId, quantity: i.quantity || 1 }));
+    const aliItems = items.filter(i => i.aliId).map(i => ({ aliId: i.aliId, quantity: i.quantity || 1, sku: i.sku || '' }));
     const printfulItems = items.filter(i => i.printfulId).map(i => ({ printfulId: i.printfulId, variantId: i.variantId, quantity: i.quantity || 1, name: i.name }));
     const session = await stripe.checkout.sessions.create({
       line_items,

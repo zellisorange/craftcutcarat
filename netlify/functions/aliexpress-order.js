@@ -12,7 +12,7 @@ exports.handler = async (event) => {
   };
 
   try {
-    const { customerName, addressLine1, city, province, country, zip, phone, productId, quantity } = JSON.parse(event.body);
+        const { customerName, addressLine1, city, province, country, zip, phone, productId, quantity, skuAttr } = JSON.parse(event.body);
 
     const appKey    = process.env.ALIEXPRESS_APP_KEY;
     const appSecret = process.env.ALIEXPRESS_APP_SECRET;
@@ -39,7 +39,7 @@ exports.handler = async (event) => {
       product_items: [{
         product_id: productId,
         product_count: quantity || 1,
-        sku_attr: '',
+          sku_attr: skuAttr || '',
         logistics_service_name: 'CAINIAO_STANDARD'
       }]
     });

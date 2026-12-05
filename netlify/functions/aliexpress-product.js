@@ -41,7 +41,26 @@ exports.handler = async (event) => {
 
     const res = await fetch(`https://api-sg.aliexpress.com/sync?${new URLSearchParams(params).toString()}`);
     const data = await res.json();
-    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, data }) };
+    if ((event.queryStringParameters || {}).raw === '1') {
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, data }) };
+    }
+    const result = (data.aliexpress_ds_product_get_response || {}).result || {};
+    const rawSkus = (result.ae_item_sku_info_dtos || {}).ae_item_sku_info_d_t_o || [];
+    const list = Array.isArray(rawSkus) ? rawSkus : [rawSkus];
+    const skus = list.filter(s => s && s.sku_attr).map(s => {
+      const props = (s.ae_sku_property_dtos || {}).ae_sku_property_d_t_o || [];
+      const plist = Array.isArray(props) ? props : [props];
+      return {
+        sku: s.sku_attr,
+        stock: Number(s.sku_available_stock) || 0,
+        options: plist.map(p => ({
+          name: p.sku_property_name,
+          label: p.property_value_definition_name || p.sku_property_value,
+          image: p.sku_image || ''
+        }))
+      };
+    });
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, skus }) };
   } catch (err) {
     return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: err.message }) };
   }
