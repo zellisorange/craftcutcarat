@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Cuts | Craft Cut Carat</title>
+<meta name="description" content="Pick a cut from my diagram book, choose your rough, and request a custom faceted gem from Craft Cut Carat.">
+<style>
+:root{--bg:#E9DCC3;--card:#F6EEDD;--card2:#EFE2C8;--line:#A67C52;--accent:#8B5E3C;--text:#3B2A1A;--muted:#6B5440;--gold:#C98A2B;--purple:#6B5BD6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;filter:blur(32px);
+background:radial-gradient(420px 380px at 12% 18%,rgba(190,170,240,0.55),transparent 70%),radial-gradient(480px 420px at 88% 40%,rgba(200,180,245,0.45),transparent 70%),radial-gradient(420px 380px at 30% 90%,rgba(185,165,235,0.45),transparent 70%)}
+.top{position:sticky;top:0;z-index:5;background:rgba(233,220,195,0.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--accent);text-decoration:none;font-weight:bold}
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:24px 16px 80px}
+h1{margin:8px 0 4px;font-size:2rem}
+h2{margin:36px 0 6px;font-size:1.4rem;color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 14px}
+.step{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:28px;height:28px;text-align:center;line-height:28px;font-size:.95rem;margin-right:8px}
+/* diagram book */
+.book{position:relative}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;-webkit-overflow-scrolling:touch}
+.page{flex:0 0 min(78%,300px);scroll-snap-align:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:0 4px 14px rgba(59,42,26,.15)}
+.page.sel{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,91,214,.35)}
+.page .img{height:220px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted)}
+.page img{max-width:100%;max-height:100%}
+.page h3{margin:10px 0 2px;font-size:1.1rem}
+.page p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:bold;cursor:pointer}
+.btn:hover{background:#6f4a2e}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.nav{display:flex;gap:10px;justify-content:center;margin-top:4px}
+.nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:var(--card);color:var(--accent);font-size:1.3rem;cursor:pointer}
+/* rough list */
+.rough{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.r{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--text)}
+.r.sel{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,91,214,.35);background:#F1ECFF}
+.r b{display:block}
+.tag{display:inline-block;font-size:.75rem;border-radius:20px;padding:1px 8px;margin-top:4px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.tag.lab{background:#E7E1FA;border-color:#9D94E8}
+.r small{display:block;color:var(--muted);margin-top:4px}
+/* form */
+form{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-weight:bold;margin:12px 0 4px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--text)}
+textarea{min-height:90px}
+.sum{background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}
+.hp{position:absolute;left:-9999px}
+#msg{margin-top:12px;font-weight:bold}
+.note{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="top"><a href="/">← Craft Cut Carat</a><a href="/process.html">My Process</a></div>
+<main>
+<h1>Custom Cuts</h1>
+<p class="sub">Flip through the cuts I'm confident cutting, choose your rough, and send me a request. I'll reply by email with a quote. No payment is taken here.</p>
+
+<h2><span class="step">1</span>Pick a cut from my diagram book</h2>
+<p class="sub">Swipe or use the arrows. Tap "Choose this cut" on the one you like.</p>
+<div class="book">
+  <div class="track" id="track"></div>
+  <div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><button type="button" id="next" aria-label="Next">›</button></div>
+</div>
+
+<h2><span class="step">2</span>Choose your rough</h2>
+<p class="sub">Tap the material you want. Pick more than one if you are undecided. Lab means lab-grown, Natural means mined.</p>
+<div class="rough" id="rough"></div>
+
+<h2><span class="step">3</span>Send your request</h2>
+<form id="f">
+  <div class="sum" id="sum">Nothing chosen yet.</div>
+  <label for="name">Your name</label>
+  <input id="name" required maxlength="100" autocomplete="name">
+  <label for="email">Your email</label>
+  <input id="email" type="email" required maxlength="150" autocomplete="email">
+  <label for="size">Finished size you'd like (optional)</label>
+  <input id="size" maxlength="100" placeholder="e.g. around 8mm, or about 3 carats">
+  <label for="notes">Anything else? (optional)</label>
+  <textarea id="notes" maxlength="1500" placeholder="Setting, ring size, gift date, questions..."></textarea>
+  <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="note">This is a request for a quote. No payment is taken on this page.</p>
+  <button class="btn" type="submit" id="go">Send my request</button>
+  <div id="msg" role="status"></div>
+</form>
+</main>
+
+<script>
+/* EDIT HERE: add a diagram by adding a line. Put the image file in the /diagrams/ folder. */
+const DIAGRAMS=[
+  {name:"Brilliant 93",img:"/diagrams/brilliant-93.jpg",note:"Classic brilliant"},
+  {name:"Round Brilliant",img:"/diagrams/round-brilliant.jpg",note:"Traditional round"},
+  {name:"Honeycomb 96",img:"/diagrams/honeycomb-96.jpg",note:"Honeycomb pattern"}
+];
+/* EDIT HERE: species, colour, type (Natural or Lab), size. No prices. */
+const ROUGH=[
+  {name:"Pink Sapphire",colour:"Pink",type:"Lab",size:"Many sizes"},
+  {name:"Pigeon Blood Ruby",colour:"Deep red",type:"Lab",size:"Many sizes"},
+  {name:"White Sapphire (laser rod)",colour:"Colourless",type:"Lab",size:"Many sizes"},
+  {name:"Paraiba-Blue Crystal",colour:"Neon blue",type:"Lab",size:"Small to medium"},
+  {name:"Moissanite D VVS",colour:"Colourless",type:"Lab",size:"Small to medium"},
+  {name:"Olive Green CZ",colour:"Olive green",type:"Lab",size:"Many sizes"},
+  {name:"Aquamarine Blue CZ",colour:"Aqua blue",type:"Lab",size:"Many sizes"},
+  {name:"Citrine",colour:"Golden orange",type:"Natural",size:"Many sizes"},
+  {name:"Amethyst",colour:"Purple",type:"Natural",size:"Many sizes"},
+  {name:"Rhodolite Garnet",colour:"Raspberry red",type:"Natural",size:"Small to medium"},
+  {name:"Imperial Topaz",colour:"Orange-pink",type:"Natural",size:"Medium to large"},
+  {name:"White Topaz",colour:"Colourless",type:"Natural",size:"Medium"},
+  {name:"Ametrine",colour:"Purple and gold",type:"Natural",size:"Medium"},
+  {name:"Peridot",colour:"Green",type:"Natural",size:"Small"}
+];
+let cut=null,picks=new Set();
+const track=document.getElementById('track'),rough=document.getElementById('rough');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function drawBook(){
+  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}"><div class="img"><img src="${esc(d.img)}" alt="${esc(d.name)} cut diagram" onerror="this.parentNode.textContent='Diagram coming soon'"></div><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
+}
+function drawRough(){
+  rough.innerHTML=ROUGH.map((r,i)=>`<button type="button" class="r${picks.has(r.name)?' sel':''}" data-i="${i}"><b>${esc(r.name)}</b>${esc(r.colour)}<br><span class="tag${r.type==='Lab'?' lab':''}">${esc(r.type)}</span><small>Size: ${esc(r.size)}</small></button>`).join('');
+}
+function sum(){
+  const p=[...picks];
+  document.getElementById('sum').innerHTML=(cut||p.length)?`<b>Cut:</b> ${cut?esc(cut):'not chosen yet'}<br><b>Rough:</b> ${p.length?esc(p.join(', ')):'not chosen yet'}`:'Nothing chosen yet.';
+}
+track.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;cut=DIAGRAMS[b.dataset.i].name;drawBook();sum()});
+rough.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const n=ROUGH[b.dataset.i].name;picks.has(n)?picks.delete(n):picks.add(n);drawRough();sum()});
+document.getElementById('prev').onclick=()=>track.scrollBy({left:-280,behavior:'smooth'});
+document.getElementById('next').onclick=()=>track.scrollBy({left:280,behavior:'smooth'});
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=document.getElementById('msg'),go=document.getElementById('go');
+  if(!cut||!picks.size){msg.textContent='Please choose a cut and at least one rough first.';return}
+  go.disabled=true;msg.textContent='Sending...';
+  try{
+    const r=await fetch('/.netlify/functions/custom-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      name:name.value,email:email.value,size:size.value,notes:notes.value,website:website.value,cut:cut,rough:[...picks]})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){msg.textContent='Thank you! I got your request and will email you a quote soon.';document.getElementById('f').reset();cut=null;picks.clear();drawBook();drawRough();sum()}
+    else{msg.textContent=j.error||'Something went wrong. Please try again.';go.disabled=false}
+  }catch(err){msg.textContent='Network problem. Please try again.';go.disabled=false}
+});
+drawBook();drawRough();sum();
+</script>
+</body>
+</html>
