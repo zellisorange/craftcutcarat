@@ -1,5 +1,3 @@
-const nodemailer = require('nodemailer');
-
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -12,6 +10,7 @@ async function sendMail({ to, subject, text, html }) {
     return false;
   }
   try {
+    const nodemailer = require('nodemailer');
     const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
     await transporter.sendMail({
       from: '"Craft Cut Carat" <hello@craftcutcarat.com>',
