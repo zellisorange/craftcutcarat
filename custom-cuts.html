@@ -89,9 +89,20 @@ textarea{min-height:90px}
 <script>
 /* EDIT HERE: add a diagram by adding a line. Put the image file in the /diagrams/ folder. */
 const DIAGRAMS=[
-  {name:"Brilliant 93",img:"/diagrams/brilliant-93.jpg",note:"Classic brilliant"},
-  {name:"Round Brilliant",img:"/diagrams/round-brilliant.jpg",note:"Traditional round"},
-  {name:"Honeycomb 96",img:"/diagrams/honeycomb-96.jpg",note:"Honeycomb pattern"}
+  {name:"Brilliant 93",shape:"round",facets:31,by:"Andrew Brown",note:"Simple, lively round"},
+  {name:"Six Star Brilliant",shape:"round",facets:67,by:"Andrew Brown",note:"Excellent round brilliant"},
+  {name:"Alpha Brilliant",shape:"round",facets:57,by:"Jeff Ford",note:"Classic 8-fold round"},
+  {name:"Beginner Honeycomb",shape:"round",facets:79,by:"Michiko Huynh",note:"Honeycomb pattern round"},
+  {name:"Sirus Alt",shape:"round",facets:66,by:"Wayne Emery, from Paul C. Smith",note:"Round for lower RI stones"},
+  {name:"Squilliant",shape:"square",facets:53,by:"Marco Voltolini",note:"Sparkling square"},
+  {name:"Little Princess",shape:"square",facets:49,by:"Andrew Brown",note:"Simplified princess cut"},
+  {name:"Five Steps",shape:"pentagon",facets:21,by:"Andrew Brown",note:"Stepped crown pentagon"},
+  {name:"DecaCheck Two",shape:"decagon",facets:36,by:"Andrew Brown",note:"Checker crown decagon"},
+  {name:"Frost Star Hex",shape:"hexagon",facets:79,by:"Andrew Brown",note:"Frosted star pattern hexagon"},
+  {name:"Trioptic Blast",shape:"trillion",facets:37,by:"Andrew Brown",note:"Trillion with cut corners"},
+  {name:"Easy Cut Marquise",shape:"marquise",facets:33,by:"Andrew Brown",note:"Long, elegant marquise"},
+  {name:"Shield of the Heart",shape:"heart",facets:31,by:"Andrew Brown",note:"Shield / heart shape"},
+  {name:"150 Emerald",shape:"emerald",facets:37,by:"Andrew Brown",note:"Classic emerald cut"}
 ];
 /* EDIT HERE: species, colour, type (Natural or Lab), size. No prices. */
 const ROUGH=[
@@ -121,8 +132,21 @@ const ROUGH=[
 let cut=null,picks=new Set();
 const track=document.getElementById('track'),rough=document.getElementById('rough');
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function poly(n,r,rot){let p=[];for(let i=0;i<n;i++){const a=(rot+i*360/n)*Math.PI/180;p.push((50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1))}return '<polygon points="'+p.join(' ')+'"/>'}
+const SHAPES={
+  round:'<circle cx="50" cy="50" r="40"/>',
+  square:'<rect x="14" y="14" width="72" height="72"/>',
+  pentagon:poly(5,42,-90),
+  decagon:poly(10,42,-90),
+  hexagon:poly(6,42,-90),
+  trillion:poly(3,46,-90),
+  marquise:'<path d="M6 50 Q50 2 94 50 Q50 98 6 50 Z"/>',
+  heart:'<path d="M50 90 L14 50 Q4 24 28 16 Q45 13 50 30 Q55 13 72 16 Q96 24 86 50 Z"/>',
+  emerald:'<polygon points="32,8 68,8 78,18 78,82 68,92 32,92 22,82 22,18"/>'
+};
+function shapeSvg(k){const s=SHAPES[k]||SHAPES.round;return '<svg viewBox="0 0 100 100" width="150" height="150" fill="#E7E1FA" stroke="#8B5E3C" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">'+s+'<g transform="translate(50 50) scale(.5) translate(-50 -50)" fill="#F6EEDD">'+s+'</g></svg>'}
 function drawBook(){
-  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}"><div class="img"><img src="${esc(d.img)}" alt="${esc(d.name)} cut diagram" onerror="this.parentNode.textContent='Diagram coming soon'"></div><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
+  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}"><div class="img">${shapeSvg(d.shape)}</div><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><p class="note">${esc(d.facets)} facets · by ${esc(d.by)}</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
 }
 function drawRough(){
   rough.innerHTML=ROUGH.map((r,i)=>`<button type="button" class="r${picks.has(r.name)?' sel':''}" data-i="${i}"><b>${esc(r.name)}</b>${esc(r.colour)}<br><span class="tag${r.type==='Lab'?' lab':''}">${esc(r.type)}</span><small>Size: ${esc(r.size)}</small></button>`).join('');
