@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/zellisorange/craftcutcarat#readme",
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "nodemailer": "^10.6.3",
     "stripe": "^23.1.0"
   }

@@ -2732,6 +2732,7 @@
       <button class="admin-sidebar-btn" onclick="adminShowDept('jewelry',this)">💍 Jewellery</button>
       <div class="admin-sidebar-label" style="margin-top:1rem;">Moderation</div>
             <button class="admin-sidebar-btn" onclick="adminShowReviews(this)">✍️ Reviews</button>
+      <button class="admin-sidebar-btn" onclick="adminShowSubscribers(this)">📧 Email Subscribers</button>
       <button class="admin-sidebar-btn" onclick="adminShowWarranties(this)">🛡️ Customer Warranties</button>
       <button class="admin-sidebar-btn" onclick="adminShowReceipts(this)">🧾 Sales Receipts</button>
       <div class="admin-sidebar-label" style="margin-top:1rem;">Tools</div>
@@ -5296,6 +5297,58 @@ function adminRvToken(force) {
   }
   return t;
 }
+function adminShowSubscribers(btn) {
+  document.querySelectorAll('.admin-sidebar-btn').forEach(function (b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  var main = document.getElementById('adminMain');
+  var token = adminRvToken(false);
+  var title = '<div class="admin-section-title">📧 Email Subscribers</div>';
+  if (!token) {
+    main.innerHTML = title + '<p style="color:var(--text-muted);font-size:13px;margin:12px 0;">A token is needed to view subscribers.</p><button class="admin-add-btn" onclick="adminShowSubscribers(null)">Enter token</button>';
+    return;
+  }
+  main.innerHTML = title + '<p style="color:var(--text-muted);font-size:13px;">Loading…</p>';
+  fetch('/.netlify/functions/subscribers-admin', { headers: { 'x-admin-token': token } })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status === 401) {
+        sessionStorage.removeItem('ccc_rv_token');
+        main.innerHTML = title + '<p style="color:#F09595;font-size:13px;margin:12px 0;">That token was not accepted.</p><button class="admin-add-btn" onclick="adminRvToken(true);adminShowSubscribers(null)">Try again</button>';
+        return;
+      }
+      if (!res.d || !res.d.ok) {
+        main.innerHTML = title + '<p style="color:#F09595;font-size:13px;margin:12px 0;">Could not load subscribers.</p>';
+        return;
+      }
+      var items = res.d.items || [];
+      window._adminSubs = items;
+      if (!items.length) {
+        main.innerHTML = title + '<p style="color:var(--text-muted);font-size:13px;margin:12px 0;">No subscribers yet.</p>';
+        return;
+      }
+      var rows = items.map(function (s) {
+        return '<tr><td style="padding:6px 8px;">' + acctEsc(s.email) + '</td><td style="padding:6px 8px;color:var(--text-muted);">' + acctEsc(String(s.subscribedAt || '').slice(0, 10)) + '</td><td style="padding:6px 8px;"><button class="admin-add-btn" style="padding:3px 10px;font-size:11px;" data-email="' + acctEsc(s.email) + '" onclick="adminSubRemove(this.dataset.email)">Remove</button></td></tr>';
+      }).join('');
+      main.innerHTML = title + '<p style="color:var(--text-muted);font-size:13px;margin:8px 0;">' + items.length + ' subscriber' + (items.length === 1 ? '' : 's') + '</p><button class="admin-add-btn" onclick="adminSubCopy(this)">Copy all emails</button><table style="width:100%;margin-top:12px;font-size:13px;border-collapse:collapse;"><tr style="text-align:left;color:var(--text-muted);"><th style="padding:6px 8px;">Email</th><th style="padding:6px 8px;">Joined</th><th></th></tr>' + rows + '</table>';
+    })
+    .catch(function () {
+      main.innerHTML = title + '<p style="color:#F09595;font-size:13px;">Could not load subscribers.</p>';
+    });
+}
+function adminSubCopy(btn) {
+  var list = (window._adminSubs || []).map(function (s) { return s.email; }).join(', ');
+  navigator.clipboard.writeText(list).then(function () {
+    if (btn) { btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = 'Copy all emails'; }, 1500); }
+  });
+}
+function adminSubRemove(email) {
+  if (!email || !confirm('Remove ' + email + ' from the list?')) return;
+  fetch('/.netlify/functions/subscribers-admin', {
+    method: 'POST',
+    headers: { 'x-admin-token': adminRvToken(false), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email })
+  }).then(function () { adminShowSubscribers(null); });
+}
 function adminShowReviews(btn) {
   document.querySelectorAll('.admin-sidebar-btn').forEach(function (b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
@@ -6162,5 +6215,68 @@ function closeGemCutter(){
 </script>
 
 <script src="gem-info.js"></script>
+<!-- CCC email signup popup -->
+<style>
+#cccSubOverlay{position:fixed;inset:0;background:rgba(20,16,50,.65);display:none;align-items:center;justify-content:center;z-index:99999;padding:16px}
+#cccSubOverlay.open{display:flex}
+#cccSubBox{background:#fff;color:#2a2540;max-width:420px;width:100%;border-radius:16px;padding:30px 24px 24px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+#cccSubBox h2{margin:0 0 8px;font-size:24px;color:#534AB7}
+#cccSubBox p{margin:0 0 14px;font-size:15px;line-height:1.5}
+#cccSubX{position:absolute;top:8px;right:12px;background:none;border:none;font-size:26px;color:#777;cursor:pointer;line-height:1}
+#cccSubEmail{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1.5px solid #b9b3e6;border-radius:8px;margin-bottom:10px;background:#fff;color:#2a2540}
+#cccSubBox label{display:flex;gap:8px;text-align:left;font-size:13px;color:#555;margin-bottom:12px;align-items:flex-start}
+#cccSubBtn{width:100%;padding:13px;font-size:16px;font-weight:600;background:#534AB7;color:#fff;border:none;border-radius:8px;cursor:pointer}
+#cccSubBtn:disabled{opacity:.6;cursor:default}
+#cccSubMsg{font-size:13px;margin-top:10px;min-height:16px;color:#b3261e}
+#cccSubNo{background:none;border:none;color:#777;font-size:13px;margin-top:8px;cursor:pointer;text-decoration:underline}
+#cccSubDone{display:none}
+#cccSubCode{font-size:26px;font-weight:bold;letter-spacing:2px;color:#534AB7;border:2px dashed #534AB7;display:inline-block;padding:10px 22px;border-radius:8px;margin:6px 0 14px}
+</style>
+<div id="cccSubOverlay">
+  <div id="cccSubBox">
+    <button id="cccSubX" onclick="cccSubClose()" aria-label="Close">&times;</button>
+    <div id="cccSubForm">
+      <h2>Get 10% off your first order</h2>
+      <p>Join the Craft Cut Carat list for new stones, restocks and sales.</p>
+      <input id="cccSubEmail" type="email" placeholder="Your email" autocomplete="email">
+      <input id="cccSubTrap" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0">
+      <label><input id="cccSubOk" type="checkbox"> <span>Yes, email me about new stones, restocks and sales. I can unsubscribe any time.</span></label>
+      <button id="cccSubBtn" onclick="cccSubSubmit()">Send me my 10% code</button>
+      <div id="cccSubMsg"></div>
+      <button id="cccSubNo" onclick="cccSubClose()">No thanks</button>
+    </div>
+    <div id="cccSubDone">
+      <h2>You're in!</h2>
+      <p>Here is your 10% off your first order. We also emailed it to you.</p>
+      <div id="cccSubCode">WELCOME10</div>
+      <p style="font-size:13px;color:#555">Enter it in the promo code box at checkout.</p>
+      <button id="cccSubBtn2" onclick="cccSubClose()" style="width:100%;padding:13px;font-size:16px;font-weight:600;background:#534AB7;color:#fff;border:none;border-radius:8px;cursor:pointer">Start shopping</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='ccc_signup_seen';
+  function seen(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+  function mark(){try{localStorage.setItem(KEY,'1');}catch(e){}}
+  window.cccSubClose=function(){document.getElementById('cccSubOverlay').classList.remove('open');mark();};
+  window.cccSubSubmit=async function(){
+    var msg=document.getElementById('cccSubMsg');
+    var btn=document.getElementById('cccSubBtn');
+    var email=document.getElementById('cccSubEmail').value.trim();
+    msg.textContent='';
+    if(!document.getElementById('cccSubOk').checked){msg.textContent='Please tick the box to agree to receive emails.';return;}
+    if(!email){msg.textContent='Please enter your email.';return;}
+    btn.disabled=true;btn.textContent='Sending...';
+    try{
+      var r=await fetch('/.netlify/functions/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,consent:true,website:document.getElementById('cccSubTrap').value})});
+      var d=await r.json();
+      if(d.ok){document.getElementById('cccSubForm').style.display='none';document.getElementById('cccSubDone').style.display='block';mark();}
+      else{msg.textContent=d.error||'Something went wrong. Please try again.';btn.disabled=false;btn.textContent='Send me my 10% code';}
+    }catch(e){msg.textContent='Something went wrong. Please try again.';btn.disabled=false;btn.textContent='Send me my 10% code';}
+  };
+  if(!seen()){setTimeout(function(){var o=document.getElementById('cccSubOverlay');if(o)o.classList.add('open');},4000);}
+})();
+</script>
 </body>
 </html>
