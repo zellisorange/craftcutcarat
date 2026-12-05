@@ -1898,6 +1898,11 @@
 .hero .hero-sub { color:#2A2160 !important; }
 .hero .hero-stat-label { color:#2A2160 !important; }
 .hero .btn-hero.ghost { color:#2A2160 !important; border-color:#3C3489 !important; }
+/* STOP CARD HOVER FLICKER: grow outward instead of lifting */
+.gs-fp-card:hover, body.light .gs-fp-card:hover { transform: scale(1.03) !important; }
+.featured-card:hover, body.light .featured-card:hover { transform: scale(1.03) !important; }
+.gs-card:hover { transform: scale(1.02) !important; }
+.prev-card:hover { transform: scale(1.03) !important; }
 </style>
 </head>
 <body>
@@ -2551,9 +2556,9 @@
     <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Call or email any time. We'll get back to you as soon as we can.</div>
   </div>
   <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap;">
-    <a href="https://www.instagram.com/craft_cut_carat" target="_blank" style="font-size:12px;color:var(--text-muted);padding:6px 14px;border:0.5px solid var(--border);border-radius:99px;transition:all 0.15s;" onmouseover="this.style.color='var(--tz-bright)';this.style.borderColor='var(--tz-bright)'" onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='var(--border)'">📸 Instagram</a>
-    <a href="https://www.tiktok.com/@craft_cut_carat" target="_blank" style="font-size:12px;color:var(--text-muted);padding:6px 14px;border:0.5px solid var(--border);border-radius:99px;transition:all 0.15s;" onmouseover="this.style.color='var(--tz-bright)';this.style.borderColor='var(--tz-bright)'" onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='var(--border)'">🎵 TikTok</a>
-    <a href="https://www.youtube.com/channel/UCjKf-wlUe9VeXxeM-uW2CUw" target="_blank" style="font-size:12px;color:var(--text-muted);padding:6px 14px;border:0.5px solid var(--border);border-radius:99px;transition:all 0.15s;" onmouseover="this.style.color='var(--tz-bright)';this.style.borderColor='var(--tz-bright)'" onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='var(--border)'">▶️ YouTube</a>
+        <a href="https://www.instagram.com/craft_cut_carat" target="_blank" rel="noopener" aria-label="Follow Craft Cut Carat on Instagram" style="display:inline-block;line-height:0;"><img src="instagram-button.png" alt="Follow Craft Cut Carat on Instagram" style="height:44px;width:auto;display:block;"></a>
+    <a href="https://www.tiktok.com/@ellis.st.croix" target="_blank" rel="noopener" aria-label="Follow Craft Cut Carat on TikTok" style="display:inline-block;line-height:0;"><img src="tiktok-button.png" alt="Follow Craft Cut Carat on TikTok" style="height:44px;width:auto;display:block;"></a>
+    <a href="https://www.youtube.com/channel/UCjKf-wlUe9VeXxeM-uW2CUw" target="_blank" rel="noopener" aria-label="Watch Craft Cut Carat on YouTube" style="display:inline-block;line-height:0;"><img src="youtube-button.png" alt="Watch Craft Cut Carat on YouTube" style="height:44px;width:auto;display:block;"></a>
   </div>
   <div style="max-width:720px;margin:1.75rem auto 0;padding-top:1rem;border-top:0.5px solid var(--border);text-align:center;font-size:10px;line-height:1.6;color:var(--text-muted);opacity:0.8;">
     Shipping disclosure: Our faceted gemstones are cut and polished by hand in Cambridge, Ontario, Canada. Some other shop items (such as certain supplies, merchandise and accessories) are sourced from third-party suppliers and may be drop shipped directly from the supplier, including from suppliers in China, rather than from our Cambridge studio. Items drop shipped this way can have longer delivery times and may arrive in separate packages. Each product page shows where the item ships from. Questions? Email gemsgalaxie@gmail.com.
