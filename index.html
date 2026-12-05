@@ -4370,7 +4370,7 @@ function openStorePage(dept) {
       ${allItems.map((item, idx) => {
         const vidId = item.video ? getYtId(item.video) : null;
         return `
-        <div class="gs-fp-card" onclick="openProductModal(${JSON.stringify(item).replace(/"/g,'&quot;')})">
+        <div class="gs-fp-card" onclick="openProductModal(${JSON.stringify({...item, dept}).replace(/"/g,'&quot;')})">
           <button class="fav-btn" aria-label="Save to favorites" onclick="event.stopPropagation();toggleFavorite(${JSON.stringify(item).replace(/"/g,'&quot;')}, this)">${isFavorite(item.name) ? '⭐' : '☆'}</button>
           <button class="fav-btn wish-btn" aria-label="Add to wishlist" onclick="event.stopPropagation();openWishPicker(${JSON.stringify(item).replace(/"/g,'&quot;')})">🎁</button>
           ${vidId
@@ -4388,7 +4388,8 @@ function openStorePage(dept) {
             <div class="gs-fp-card-name" style="margin-bottom:0;">${item.name}${!item.aliId ? ' 🍁' : ''}</div>
             <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#6fcf97;background:rgba(80,200,120,0.12);border:0.5px solid rgba(80,200,120,0.35);border-radius:20px;padding:2px 7px;white-space:nowrap;flex-shrink:0;">● IN STOCK</div>
           </div>
-            <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
+            <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'').replace(/\s*·\s*$/,'')}</div>
+            <div style="align-self:center;text-align:center;font-size:10px;font-weight:700;letter-spacing:0.06em;padding:3px 11px;border-radius:20px;${(dept==='finished'||item.handmade) ? 'background:#FFB627;color:#1A1640;' : 'background:#534AB7;color:#F0EFF8;'}">${(dept==='finished'||item.handmade) ? '✦ HANDCRAFTED BY ELLIS · CAMBRIDGE, ON' : 'HANDPICKED TREASURE · DROP SHIPPED'}</div>
           <div class="gs-fp-card-price">${item.price}</div>
           <button class="gs-fp-card-btn" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${(item.sub||'').replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
          ${isAdmin && item.custom ? `<button onclick="event.stopPropagation();deleteGem('${item.id}','${dept}')" style="width:100%;padding:6px;background:rgba(226,75,74,0.15);border:0.5px solid rgba(226,75,74,0.4);border-radius:var(--radius-sm);color:#F09595;font-size:11px;cursor:pointer;margin-top:4px;">🗑 Delete</button>` : ''}
@@ -4694,7 +4695,7 @@ async function openProductModalBase(item){
     weight   ? specChip('Weight', weight) : '',
     material ? specChip('Material', material) : '',
     cut      ? specChip('Form', cut) : '',
-    specChip('Seller', 'Cambridge, ON')
+    specChip('Seller', (item.dept==='finished'||item.handmade) ? 'Ellis · Cambridge, ON' : 'Drop shipped')
   ].filter(Boolean).join('');
   const specRows = specChips ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.25rem;">${specChips}</div>` : '';
   m.innerHTML = `
@@ -4705,7 +4706,8 @@ async function openProductModalBase(item){
       </div>
       <div style="padding:1.75rem;">
         <div style="font-family:var(--font-display);font-size:28px;color:var(--tz-bright);margin-bottom:4px;">${item.name}</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${(item.sub||'').replace(/AliExpress Dropship/gi,'').replace(/\s*·\s*$/,'')}</div>
+        <div style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.06em;padding:4px 13px;border-radius:20px;margin-bottom:16px;${(item.dept==='finished'||item.handmade) ? 'background:#FFB627;color:#1A1640;' : 'background:#534AB7;color:#F0EFF8;'}">${(item.dept==='finished'||item.handmade) ? '✦ HANDCRAFTED BY ELLIS · CAMBRIDGE, ON' : 'HANDPICKED TREASURE · DROP SHIPPED'}</div>
         ${item.desc ? `<p style="font-size:14px;color:var(--text-dim);line-height:1.75;margin-bottom:16px;">${item.desc}</p>` : ''}
                 ${specRows}
           <div id="pmOptions"></div>
