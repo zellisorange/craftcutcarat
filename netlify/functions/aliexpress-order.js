@@ -69,8 +69,8 @@ exports.handler = async (event) => {
     console.log('AliExpress response:', JSON.stringify(data));
     const result = data?.aliexpress_ds_order_create_response?.result;
     if (result?.is_success) {
-      console.log('Order success:', result.order_id);
-      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, orderId: result.order_id }) };
+      console.log('Order success:', [].concat(result.order_list?.number ?? result.order_list ?? result.order_id ?? [])[0]);
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, orderId: [].concat(result.order_list?.number ?? result.order_list ?? result.order_id ?? [])[0] }) };
     } else {
       console.log('Order failed:', result?.error_msg, result?.error_code);
       return { statusCode: 200, headers, body: JSON.stringify({ ok: false, error: result?.error_msg || 'Order failed', data }) };
