@@ -145,8 +145,9 @@ const SHAPES={
   emerald:'<polygon points="32,8 68,8 78,18 78,82 68,92 32,92 22,82 22,18"/>'
 };
 function shapeSvg(k){const s=SHAPES[k]||SHAPES.round;return '<svg viewBox="0 0 100 100" width="150" height="150" fill="#E7E1FA" stroke="#8B5E3C" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">'+s+'<g transform="translate(50 50) scale(.5) translate(-50 -50)" fill="#F6EEDD">'+s+'</g></svg>'}
+function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function drawBook(){
-  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}"><div class="img">${shapeSvg(d.shape)}</div><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><p class="note">${esc(d.facets)} facets · by ${esc(d.by)}</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
+  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}" style="flex-basis:min(88%,420px)"><a href="/diagrams/${slug(d.name)}.jpg" target="_blank" rel="noopener" title="Tap to enlarge"><div class="img" style="height:auto;min-height:260px"><img src="/diagrams/${slug(d.name)}.jpg" alt="${esc(d.name)} cut diagram" loading="lazy" style="width:100%;height:auto"></div></a><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><p class="note">${esc(d.facets)} facets · by ${esc(d.by)} · tap picture to enlarge</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
 }
 function drawRough(){
   rough.innerHTML=ROUGH.map((r,i)=>`<button type="button" class="r${picks.has(r.name)?' sel':''}" data-i="${i}"><b>${esc(r.name)}</b>${esc(r.colour)}<br><span class="tag${r.type==='Lab'?' lab':''}">${esc(r.type)}</span><small>Size: ${esc(r.size)}</small></button>`).join('');
