@@ -1888,6 +1888,17 @@
       --border-light: #3D367A;
     }
   </style>
+<style>
+/* HERO: dimmed banner on top, purple-to-sand below */
+  .hero { background-image: linear-gradient(180deg,#1A1440 0%,#1A1440 38%,#352E80 58%,#7A72BA 78%,#EADBC0 100%) !important; }
+.hero > div[style*="rgba(10,8,30,0.45)"] { display:none !important; }
+.hero::before { content:''; position:absolute; inset:0; background:url('banner.jpg') center top / 100% auto no-repeat; filter:brightness(0.55); z-index:0; pointer-events:none; }
+.hero .eyebrow { color:#E8E0FF !important; }
+.hero .hero-title { color:#F3EEFF !important; }
+.hero .hero-sub { color:#2A2160 !important; }
+.hero .hero-stat-label { color:#2A2160 !important; }
+.hero .btn-hero.ghost { color:#2A2160 !important; border-color:#3C3489 !important; }
+</style>
 </head>
 <body>
 
