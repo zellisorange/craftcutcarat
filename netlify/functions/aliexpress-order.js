@@ -25,16 +25,21 @@ exports.handler = async (event) => {
     const timestamp = new Date().toISOString().replace('T',' ').slice(0,19);
     const method = 'aliexpress.ds.order.create';
 
+    const PROVINCES = { AB:'Alberta', BC:'British Columbia', MB:'Manitoba', NB:'New Brunswick', NL:'Newfoundland and Labrador', NS:'Nova Scotia', NT:'Northwest Territories', NU:'Nunavut', ON:'Ontario', PE:'Prince Edward Island', QC:'Quebec', SK:'Saskatchewan', YT:'Yukon' };
+    const provinceName = PROVINCES[String(province || '').toUpperCase()] || province;
+    const phoneDigits = String(phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+
     const orderInfo = JSON.stringify({
       logistics_address: {
+        contact_person: customerName,
         full_name: customerName,
         address: addressLine1,
         city,
-        province,
+        province: provinceName,
         country,
         zip,
         phone_country: '+1',
-        mobile_no: phone
+        mobile_no: phoneDigits
       },
       product_items: [{
         product_id: productId,

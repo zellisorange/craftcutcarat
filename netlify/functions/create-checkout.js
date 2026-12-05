@@ -56,6 +56,7 @@ exports.handler = async (event) => {
       ].slice(0, canadaOnly ? 1 : 3),
       success_url: 'https://craftcutcarat.com/?payment=success',
       cancel_url: 'https://craftcutcarat.com/?payment=cancelled',
+      phone_number_collection: { enabled: true },
       shipping_address_collection: {
         allowed_countries: canadaOnly ? ['CA'] : ['CA', 'US', 'GB', 'AU'],
       },
