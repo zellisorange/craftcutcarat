@@ -317,6 +317,32 @@
     }
     .gs-panel.open { transform: translateX(0); }
 
+    /* ══ HANDPICKED TREASURES SIDE DRAWER ══ */
+    .gs-treasures {
+      position: fixed;
+      top: 0; bottom: 0;
+      left: min(300px, 88vw);
+      width: min(300px, 80vw);
+      background: linear-gradient(160deg, #1A1640 0%, #12103A 100%);
+      border-right: 1px solid #3C3489;
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-110%);
+      visibility: hidden;
+      transition: transform 0.32s cubic-bezier(0.22,1,0.36,1), visibility 0s linear 0.32s;
+      overflow: hidden;
+    }
+    .gs-treasures.open {
+      transform: translateX(0);
+      visibility: visible;
+      transition: transform 0.32s cubic-bezier(0.22,1,0.36,1);
+    }
+    .gs-treasures-head { padding: 1.25rem 1.25rem 0.75rem; border-bottom: 0.5px solid rgba(175,169,236,0.25); flex-shrink: 0; }
+    .gs-treasures-title { font-family: var(--font-display); font-size: 20px; color: #F0EFF8; letter-spacing: 0.04em; }
+    .gs-treasures-sub { font-size: 11px; color: #AFA9EC; margin-top: 4px; line-height: 1.5; }
+    @media (max-width: 700px) { .gs-treasures { left: 0; width: min(300px, 88vw); z-index: 602; } }
+
     .gs-panel-head {
       display: flex;
       align-items: center;
@@ -2074,53 +2100,13 @@
       </div>
       <div class="gs-tab-arrow" style="color:#1A1640;opacity:1;">→</div>
     </div>
-    <div class="gs-tab-row" onclick="openStorePage('rough')">
-      <div class="gs-tab-icon">🪨</div>
+    <div class="gs-tab-row" id="gsTreasuresBtn" onclick="openTreasures()" style="background:linear-gradient(145deg,#2A2470 0%,#1A1640 100%);border:1px solid #534AB7;box-shadow:6px 6px 14px rgba(160,152,210,0.35);">
+      <div class="gs-tab-icon">✨</div>
       <div class="gs-tab-info">
-        <div class="gs-tab-name">Rough</div>
-        <div class="gs-tab-desc">Raw gem rough — sapphire, ruby, tanzanite, topaz & more</div>
+        <div class="gs-tab-name" style="color:#F0EFF8;">Handpicked Treasures</div>
+        <div class="gs-tab-desc" style="color:#C9C4FF;">Curated finds, drop shipped from trusted suppliers</div>
       </div>
-      <div class="gs-tab-arrow">→</div>
-    </div>
-    <div class="gs-tab-row" onclick="openStorePage('cabbing')">
-      <div class="gs-tab-icon">💠</div>
-      <div class="gs-tab-info">
-        <div class="gs-tab-name">Cabbing</div>
-        <div class="gs-tab-desc">Cab-grade rough & pre-forms ready for the wheel</div>
-      </div>
-      <div class="gs-tab-arrow">→</div>
-    </div>
-    <div class="gs-tab-row" onclick="openStorePage('crystals')">
-      <div class="gs-tab-icon">🔮</div>
-      <div class="gs-tab-info">
-        <div class="gs-tab-name">Healing Crystals</div>
-        <div class="gs-tab-desc">Clusters, points, tumbles & mineral specimens</div>
-      </div>
-      <div class="gs-tab-arrow">→</div>
-    </div>
-    <div class="gs-tab-row" onclick="openStorePage('supplies')">
-      <div class="gs-tab-icon">⚙️</div>
-      <div class="gs-tab-info">
-        <div class="gs-tab-name">Supplies</div>
-        <div class="gs-tab-desc">Laps, dop wax, polishing powder, gem oil & tools</div>
-      </div>
-      <div class="gs-tab-arrow">→</div>
-    </div>
-    <div class="gs-tab-row" onclick="openStorePage('merch')">
-      <div class="gs-tab-icon">👕</div>
-      <div class="gs-tab-info">
-        <div class="gs-tab-name">Merch</div>
-        <div class="gs-tab-desc">Craft Cut Carat apparel, mugs, stickers & collectibles</div>
-      </div>
-      <div class="gs-tab-arrow">→</div>
-    </div>
-    <div class="gs-tab-row" onclick="openStorePage('jewelry')">
-      <div class="gs-tab-icon">💍</div>
-      <div class="gs-tab-info">
-        <div class="gs-tab-name">Jewellery</div>
-        <div class="gs-tab-desc">Finished pieces — settings, pendants, rings & custom work</div>
-      </div>
-      <div class="gs-tab-arrow">→</div>
+      <div class="gs-tab-arrow" style="color:#F0EFF8;opacity:1;">→</div>
     </div>
   </div>
   <div style="margin:1.5rem 1rem 0.5rem;border-top:0.5px solid var(--border-light);padding-top:1.25rem;">
@@ -2130,6 +2116,67 @@
       <div class="gs-tab-info">
         <div class="gs-tab-name">GemCutter Pro</div>
         <div class="gs-tab-desc">3D facet design tool — plan your cuts before you lap</div>
+      </div>
+      <div class="gs-tab-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HANDPICKED TREASURES SIDE DRAWER ══ -->
+<div class="gs-treasures" id="gsTreasures">
+  <div class="gs-treasures-head">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div class="gs-treasures-title">✨ Handpicked Treasures</div>
+      <button class="gs-panel-close" onclick="closeTreasures()" style="color:#AFA9EC;border-color:rgba(175,169,236,0.4);">✕</button>
+    </div>
+    <div class="gs-treasures-sub">Curated finds from trusted suppliers, drop shipped straight to your door.</div>
+  </div>
+  <div class="gs-tab-list">
+    <div class="gs-tab-row" onclick="openStorePage('rough')">
+      <div class="gs-tab-icon">🪨</div>
+      <div class="gs-tab-info">
+        <div class="gs-tab-name">Rough</div>
+        <div class="gs-tab-desc">Raw gem rough — sapphire, ruby, tanzanite, topaz &amp; more</div>
+      </div>
+      <div class="gs-tab-arrow">→</div>
+    </div>
+    <div class="gs-tab-row" onclick="openStorePage('cabbing')">
+      <div class="gs-tab-icon">💠</div>
+      <div class="gs-tab-info">
+        <div class="gs-tab-name">Cabbing</div>
+        <div class="gs-tab-desc">Cab-grade rough &amp; pre-forms ready for the wheel</div>
+      </div>
+      <div class="gs-tab-arrow">→</div>
+    </div>
+    <div class="gs-tab-row" onclick="openStorePage('crystals')">
+      <div class="gs-tab-icon">🔮</div>
+      <div class="gs-tab-info">
+        <div class="gs-tab-name">Healing Crystals</div>
+        <div class="gs-tab-desc">Clusters, points, tumbles &amp; mineral specimens</div>
+      </div>
+      <div class="gs-tab-arrow">→</div>
+    </div>
+    <div class="gs-tab-row" onclick="openStorePage('supplies')">
+      <div class="gs-tab-icon">⚙️</div>
+      <div class="gs-tab-info">
+        <div class="gs-tab-name">Supplies</div>
+        <div class="gs-tab-desc">Laps, dop wax, polishing powder, gem oil &amp; tools</div>
+      </div>
+      <div class="gs-tab-arrow">→</div>
+    </div>
+    <div class="gs-tab-row" onclick="openStorePage('merch')">
+      <div class="gs-tab-icon">👕</div>
+      <div class="gs-tab-info">
+        <div class="gs-tab-name">Merch</div>
+        <div class="gs-tab-desc">Craft Cut Carat apparel, mugs, stickers &amp; collectibles</div>
+      </div>
+      <div class="gs-tab-arrow">→</div>
+    </div>
+    <div class="gs-tab-row" onclick="openStorePage('jewelry')">
+      <div class="gs-tab-icon">💍</div>
+      <div class="gs-tab-info">
+        <div class="gs-tab-name">Jewellery</div>
+        <div class="gs-tab-desc">Finished pieces — settings, pendants, rings &amp; more</div>
       </div>
       <div class="gs-tab-arrow">→</div>
     </div>
@@ -4221,7 +4268,14 @@ function closeStoreMenu() {
   if (document.getElementById('gsFullpage').classList.contains('open')) return;
   document.getElementById('gsOverlay').classList.remove('open');
   document.getElementById('gsPanel').classList.remove('open');
+  document.getElementById('gsTreasures').classList.remove('open');
   document.body.style.overflow = '';
+}
+function openTreasures() {
+  document.getElementById('gsTreasures').classList.add('open');
+}
+function closeTreasures() {
+  document.getElementById('gsTreasures').classList.remove('open');
 }
 function getCustomItems(dept){
   const saved = localStorage.getItem('ccc_products');
