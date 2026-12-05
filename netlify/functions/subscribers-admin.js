@@ -15,7 +15,7 @@ exports.handler = async (event) => {
   const sent = event.headers['x-admin-token'] || '';
   if (!real || !sent || !same(sent, real)) return reply(401, { ok: false });
 
-  const store = (connectLambda(event), getStore({ name: 'email-subscribers', consistency: 'strong' }));
+  const store = (connectLambda(event), getStore({ name: 'email-subscribers' }));
 
   try {
     if (event.httpMethod === 'POST') {

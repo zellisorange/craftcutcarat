@@ -21,7 +21,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const store = (connectLambda(event), getStore({ name: 'email-subscribers', consistency: 'strong' }));
+    const store = (connectLambda(event), getStore({ name: 'email-subscribers' }));
     const existing = await store.get(email);
     if (existing) return reply(200, { ok: true, already: true });
     await store.setJSON(email, { email, subscribedAt: new Date().toISOString(), source: 'welcome-popup', consent: true });
