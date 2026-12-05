@@ -1,7 +1,7 @@
 const notify = require('./lib/notify');
 const sendMail = notify.sendMail || notify;
 
-const OWNER = 'zellisorange@outlook.com';
+const OWNER = 'gemsgalaxie@gmail.com, hello@craftcutcarat.com';
 
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clip = (s, n) => String(s || '').slice(0, n);
