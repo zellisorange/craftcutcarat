@@ -4526,6 +4526,77 @@ function pmMediaHTML(item){
   }
   return html;
 }
+var _pmItem = null, _pmSkus = [], _pmChosen = {};
+
+async function pmLoadOptions(item){
+  _pmItem = item; _pmSkus = []; _pmChosen = {};
+  var box = document.getElementById('pmOptions');
+  if(!box) return;
+  var prods = [];
+  try { prods = JSON.parse(localStorage.getItem('ccc_products') || '[]'); } catch(e){}
+  var m = prods.find(function(p){ return p.name === item.name || p.id === item.id; });
+  var aliId = String(item.aliId || (m && m.aliId) || '');
+  if(!/^\d{6,20}$/.test(aliId)) return;
+  box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Loading options…</div>';
+  try {
+    var r = await fetch('/.netlify/functions/aliexpress-product?id=' + aliId);
+    var d = await r.json();
+    _pmSkus = (d && d.ok && d.skus) ? d.skus : [];
+  } catch(e){ _pmSkus = []; }
+  pmRenderOptions();
+}
+
+function pmRenderOptions(){
+  var box = document.getElementById('pmOptions');
+  if(!box) return;
+  if(!_pmSkus.length){ box.innerHTML = ''; return; }
+  var names = [];
+  _pmSkus.forEach(function(s){ s.options.forEach(function(o){ if(names.indexOf(o.name) < 0) names.push(o.name); }); });
+  var html = '';
+  names.forEach(function(n){
+    var labels = [];
+    _pmSkus.forEach(function(s){ s.options.forEach(function(o){ if(o.name === n && labels.indexOf(o.label) < 0) labels.push(o.label); }); });
+    html += '<div style="margin-bottom:14px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:6px;">' + n + '</div><div style="display:flex;flex-wrap:wrap;gap:8px;">';
+    labels.forEach(function(l){
+      var ok = _pmSkus.some(function(s){
+        return s.stock > 0 && s.options.some(function(o){ return o.name === n && o.label === l; }) &&
+          Object.keys(_pmChosen).every(function(k){ return k === n || s.options.some(function(o){ return o.name === k && o.label === _pmChosen[k]; }); });
+      });
+      var on = _pmChosen[n] === l;
+      html += '<button type="button" ' + (ok ? '' : 'disabled ') + 'data-n="' + encodeURIComponent(n) + '" data-l="' + encodeURIComponent(l) + '" onclick="pmPick(this)" style="padding:8px 12px;border-radius:10px;font-size:12px;cursor:' + (ok ? 'pointer' : 'not-allowed') + ';border:1px solid ' + (on ? 'var(--tz-bright)' : 'var(--border-light)') + ';background:' + (on ? 'var(--tz-mid)' : 'var(--card)') + ';color:' + (on ? '#fff' : 'var(--text-dim)') + ';' + (ok ? '' : 'opacity:.35;text-decoration:line-through;') + '">' + l + '</button>';
+    });
+    html += '</div></div>';
+  });
+  box.innerHTML = html;
+}
+
+function pmPick(btn){
+  var n = decodeURIComponent(btn.dataset.n), l = decodeURIComponent(btn.dataset.l);
+  if(_pmChosen[n] === l) delete _pmChosen[n]; else _pmChosen[n] = l;
+  pmRenderOptions();
+}
+
+function pmAddFromModal(){
+  var item = _pmItem; if(!item) return;
+  var sku = '', label = '';
+  if(_pmSkus.length){
+    var names = [];
+    _pmSkus[0].options.forEach(function(o){ if(names.indexOf(o.name) < 0) names.push(o.name); });
+    var missing = names.filter(function(n){ return !_pmChosen[n]; });
+    if(missing.length){ toast('Please choose: ' + missing.join(' & ')); return; }
+    var hit = _pmSkus.find(function(s){
+      return s.stock > 0 && s.options.every(function(o){ return _pmChosen[o.name] === o.label; });
+    });
+    if(!hit){ toast('That combination is sold out'); return; }
+    sku = hit.sku;
+    label = names.map(function(n){ return _pmChosen[n]; }).join(', ');
+  }
+  var p = parseFloat(String(item.price).replace(/[^0-9.]/g,'')) || 0;
+  addToCart(item.name, p, item.sub, item.id || '', sku, label);
+  document.getElementById('productModal').remove();
+  toast('Added to cart ✦');
+}
+
 async function openProductModal(item){
   await openProductModalBase(item);
   pmAddReviews(item);
@@ -4570,15 +4641,17 @@ async function openProductModalBase(item){
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">${(item.sub||'').replace(/AliExpress Dropship/gi,'Cambridge, ON · Canada')}</div>
         ${item.desc ? `<p style="font-size:14px;color:var(--text-dim);line-height:1.75;margin-bottom:16px;">${item.desc}</p>` : ''}
                 ${specRows}
+          <div id="pmOptions"></div>
         <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.price}</div>
         <div style="display:flex;gap:10px;">
-          <button onclick="(function(){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;addToCart('${item.name}',p,'${item.sub}','${item.id||''}');document.getElementById('productModal').remove();toast('Added to cart ✦');})()" style="flex:1;padding:13px;background:var(--tz-mid);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;">🛒 Add to Cart</button>
+          <button onclick="pmAddFromModal()" style="flex:1;padding:13px;background:var(--tz-mid);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;">🛒 Add to Cart</button>
           ${item.etsy ? `<a href="${item.etsy}" target="_blank" style="padding:13px 18px;background:rgba(239,159,39,0.15);border:0.5px solid rgba(239,159,39,0.4);border-radius:var(--radius-sm);color:var(--gold);font-size:13px;text-decoration:none;display:flex;align-items:center;">Buy on Etsy →</a>` : ''}
         </div>
       </div>
     </div>
   `;
   document.body.appendChild(m);
+  pmLoadOptions(item);
 }
 function closeStorePage() {
   document.getElementById('gsFullpage').classList.remove('open');
@@ -4721,17 +4794,18 @@ function flyToCart(icon, startEl) {
 }
 
 
-function addToCart(name, price, description, id) {
-  const existing = cart.find(i => i.name === name);
+function addToCart(name, price, description, id, sku, label) {
+  const cartName = label ? name + ' — ' + label : name;
+  const existing = cart.find(i => i.name === cartName);
   if (existing) {
     existing.quantity++;
   } else {
     var products = JSON.parse(localStorage.getItem('ccc_products') || '[]');
     var matched = products.find(function(p){ return p.name === name || p.id === id; });
-    cart.push({ name, price, description, id: id || '', aliId: (matched && matched.aliId) || id || '', quantity: 1 });
+    cart.push({ name: cartName, price, description, id: id || '', aliId: (matched && matched.aliId) || id || '', sku: sku || '', quantity: 1 });
   }
   updateCartCount();
-  toast(`✅ ${name} added to cart`);
+  toast(`✅ ${cartName} added to cart`);
 }
 
 function removeFromCart(name) {
@@ -4835,7 +4909,7 @@ async function stripeCheckout() {
     const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '' })) })
+      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })) })
     });
     const data = await res.json();
     if (data.url) {
