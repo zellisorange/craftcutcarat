@@ -4,8 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Craft Cut Carat — Precision Gem Faceting Studio</title>
-    <meta name="description" content="Precision faceted gemstones hand-cut in Canada. Shop loose sapphire, ruby, topaz and more — every stone cut by Ellis St.Croix at Craft Cut Carat.">
-  <meta name="theme-color" content="#3C3489">
+    <meta name="description" content="Precision faceted gemstones hand-cut in Canada. Shop loose sapphire, ruby, topaz and more — every stone cut by Ellis St. Croix at Craft Cut Carat.">
+<meta name="theme-color" content="#3C3489">
+  <link rel="canonical" href="https://craftcutcarat.com/">
+
+  <!-- Social share preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Craft Cut Carat">
+  <meta property="og:title" content="Craft Cut Carat — Precision Gem Faceting Studio">
+  <meta property="og:description" content="Precision faceted gemstones hand-cut in Cambridge, Ontario, Canada. Loose sapphire, ruby, topaz and more, shipped worldwide.">
+  <meta property="og:url" content="https://craftcutcarat.com/">
+  <meta property="og:image" content="https://craftcutcarat.com/icons/icon-512.png">
+  <meta property="og:image:alt" content="Craft Cut Carat logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Craft Cut Carat — Precision Gem Faceting Studio">
+  <meta name="twitter:description" content="Precision faceted gemstones hand-cut in Cambridge, Ontario, Canada.">
+  <meta name="twitter:image" content="https://craftcutcarat.com/icons/icon-512.png">
+
+  <!-- Structured data for Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "Craft Cut Carat",
+    "url": "https://craftcutcarat.com/",
+    "logo": "https://craftcutcarat.com/icons/icon-512.png",
+    "image": "https://craftcutcarat.com/icons/icon-512.png",
+    "description": "Precision faceted gemstones hand-cut in Cambridge, Ontario, Canada. Loose sapphire, ruby, topaz and more.",
+    "founder": { "@type": "Person", "name": "Ellis St. Croix" },
+    "email": "gemsgalaxie@gmail.com",
+    "telephone": "+1-519-827-7782",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Cambridge",
+      "addressRegion": "ON",
+      "addressCountry": "CA"
+    },
+    "sameAs": [
+      "https://www.instagram.com/craft_cut_carat",
+      "https://www.tiktok.com/@ellis.st.croix",
+      "https://www.youtube.com/channel/UCjKf-wlUe9VeXxeM-uW2CUw",
+      "https://www.etsy.com/shop/CraftCutCarat"
+    ]
+  }
+  </script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=2">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
@@ -2316,7 +2358,7 @@
         </tbody>
       </table>
     </div>
-    <p class="ppc-source">Market range sources: GemSelect · Pala International · multicolour.com Price Index · farmonaut.com (Nov 2026). All CCC prices in CAD.</p>
+        <p class="ppc-source">Market range sources: GemSelect · Pala International · multicolour.com Price Index (Nov 2026). All CCC prices in CAD.</p>
   </div>
 </div>
 
@@ -2538,7 +2580,7 @@
 
 <footer>
   <div class="footer-logo">Craft Cut Carat</div>
-  <div class="footer-sub">Precision faceted gemstones &nbsp;·&nbsp; Hand cut in Cambridge, Ontario, Canada &nbsp;·&nbsp; ♦ by Ellis St.Croix</div>
+  <div class="footer-sub">Precision faceted gemstones &nbsp;·&nbsp; Hand cut in Cambridge, Ontario, Canada &nbsp;·&nbsp; ♦ by Ellis St. Croix</div>
   <div class="footer-links">
     <button class="footer-link" onclick="openStorePage('finished')">Finished Gems</button>
     <button class="footer-link" onclick="openStorePage('rough')">Rough Stones</button>
@@ -2910,7 +2952,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 
 document.getElementById('previewGrid').innerHTML = PREVIEW_GEMS.map(g => `
-  <div class="prev-card" onclick="openStorePage('finished')">
+  <div class="prev-card" role="button" tabindex="0" onclick="openGem('${g.name}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGem('${g.name}')}">
     <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
       <polygon points="19,2 36,13 30,36 8,36 2,13" fill="${g.hex}" opacity="0.88"/>
       <polygon points="19,2 36,13 19,11" fill="white" opacity="0.22"/>
@@ -6036,5 +6078,6 @@ function closeGemCutter(){
 
 </script>
 
+<script src="gem-info.js"></script>
 </body>
 </html>
