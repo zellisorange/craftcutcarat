@@ -1,3 +1,4 @@
+const { sendMail, esc } = require('./lib/notify');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 exports.handler = async (event) => {
@@ -22,7 +23,7 @@ exports.handler = async (event) => {
 
     for (const item of aliItems) {
       try {
-        await fetch('https://craftcutcarat.com/.netlify/functions/aliexpress-order', {
+          const aliRes = await fetch('https://craftcutcarat.com/.netlify/functions/aliexpress-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -37,8 +38,25 @@ exports.handler = async (event) => {
             quantity: item.quantity || 1, skuAttr: item.sku || ''
           })
         });
+        const aliOut = await aliRes.json().catch(() => ({}));
+        const total = ((session.amount_total || 0) / 100).toFixed(2);
+        const who = `${shipName}, ${shipping.line1 || ''}, ${shipping.city || ''} ${shipping.state || ''} ${shipping.postal_code || ''} ${shipping.country || ''}, phone ${session.customer_details?.phone || '(none)'}`;
+        if (aliOut.ok) {
+          await sendMail({
+            to: process.env.GMAIL_USER,
+            subject: '✅ AliExpress order placed #' + aliOut.orderId + ' - pay it now',
+            html: `<p>Order placed on AliExpress.</p><p><b>AliExpress order:</b> ${esc(aliOut.orderId)}<br><b>Product:</b> ${esc(item.aliId)}<br><b>Option:</b> ${esc(item.sku || '(none)')}<br><b>Qty:</b> ${esc(item.quantity || 1)}<br><b>Customer paid:</b> $${esc(total)}<br><b>Ship to:</b> ${esc(who)}</p><p>Next: open AliExpress, My Orders, Awaiting payment, and pay it.</p>`
+          });
+        } else {
+          await sendMail({
+            to: process.env.GMAIL_USER,
+            subject: '❌ AliExpress order FAILED - needs your attention',
+            html: `<p>A customer paid, but the AliExpress order did not go through.</p><p><b>Reason:</b> ${esc(aliOut.error || 'unknown')}<br><b>Product:</b> ${esc(item.aliId)}<br><b>Option:</b> ${esc(item.sku || '(none)')}<br><b>Qty:</b> ${esc(item.quantity || 1)}<br><b>Customer paid:</b> $${esc(total)}<br><b>Customer email:</b> ${esc(session.customer_details?.email || '')}<br><b>Ship to:</b> ${esc(who)}</p><p>Full response:</p><pre>${esc(JSON.stringify(aliOut.data || aliOut).slice(0, 1500))}</pre><p>Either order it by hand on AliExpress or refund the customer in Stripe.</p>`
+          });
+        }
       } catch(e) {
         console.error('AliExpress order failed for', item.aliId, e.message);
+        await sendMail({ to: process.env.GMAIL_USER, subject: '❌ AliExpress order ERROR - needs your attention', html: `<p>Error: ${esc(e.message)}<br>Product: ${esc(item.aliId)}</p>` });
       }
     }
 
