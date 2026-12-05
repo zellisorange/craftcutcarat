@@ -2652,7 +2652,8 @@
       <label class="field-label">Email</label>
       <input class="field-input" type="email" id="loginEmail" placeholder="you@example.com">
       <label class="field-label">Password</label>
-      <input class="field-input" type="password" id="loginPass" placeholder="••••••••">
+      <input class="field-input" type="password" id="loginPass" placeholder="••••••••" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" onclick="var p=document.getElementById('loginPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁 Show password':'🙈 Hide password';" style="background:none;border:none;color:#534AB7;font-size:13px;cursor:pointer;margin-top:6px;padding:0;">👁 Show password</button>
       <button class="auth-submit" onclick="doLogin()">Sign in</button>
     </div>
     <div id="signupForm" class="hidden">
