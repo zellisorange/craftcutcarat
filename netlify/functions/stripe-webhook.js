@@ -18,8 +18,8 @@ exports.handler = async (event) => {
     const session = stripeEvent.data.object;
     const aliItems = JSON.parse(session.metadata?.ali_items || '[]');
     const printfulItems = JSON.parse(session.metadata?.printful_items || '[]');
-    const shipping = session.shipping_details?.address || {};
-    const shipName = session.shipping_details?.name || 'Customer';
+    const shipping = (session.shipping_details || session.collected_information?.shipping_details)?.address || {};
+    const shipName = (session.shipping_details || session.collected_information?.shipping_details)?.name || 'Customer';
 
     for (const item of aliItems) {
       try {
