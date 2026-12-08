@@ -4477,12 +4477,12 @@ function openStorePage(dept) {
           }
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;">
             <div class="gs-fp-card-name" style="margin-bottom:0;">${item.name}${!item.aliId ? ' 🍁' : ''}</div>
-            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#6fcf97;background:rgba(80,200,120,0.12);border:0.5px solid rgba(80,200,120,0.35);border-radius:20px;padding:2px 7px;white-space:nowrap;flex-shrink:0;">● IN STOCK</div>
+            <div class="ccc-stock-badge" data-aliid="${item.aliId||''}" style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#6fcf97;background:rgba(80,200,120,0.12);border:0.5px solid rgba(80,200,120,0.35);border-radius:20px;padding:2px 7px;white-space:nowrap;flex-shrink:0;">● IN STOCK</div>
           </div>
             <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'').replace(/\s*·\s*$/,'')}</div>
             <div style="align-self:center;text-align:center;font-size:10px;font-weight:700;letter-spacing:0.06em;padding:3px 11px;border-radius:20px;${(dept==='finished'||item.handmade) ? 'background:#FFB627;color:#1A1640;' : 'background:#534AB7;color:#F0EFF8;'}">${(dept==='finished'||item.handmade) ? '✦ HANDCRAFTED BY ELLIS · CAMBRIDGE, ON' : 'HANDPICKED TREASURE · DROP SHIPPED'}</div>
           <div class="gs-fp-card-price">${item.price}</div>
-          <button class="gs-fp-card-btn" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${(item.sub||'').replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
+          <button class="gs-fp-card-btn ccc-stock-btn" data-aliid="${item.aliId||''}" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${(item.sub||'').replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
          ${isAdmin && item.custom ? `<button onclick="event.stopPropagation();deleteGem('${item.id}','${dept}')" style="width:100%;padding:6px;background:rgba(226,75,74,0.15);border:0.5px solid rgba(226,75,74,0.4);border-radius:var(--radius-sm);color:#F09595;font-size:11px;cursor:pointer;margin-top:4px;">🗑 Delete</button>` : ''}
         </div>`;
       }).join('')}
@@ -6426,6 +6426,74 @@ function closeGemCutter(){
     }catch(e){msg.textContent='Something went wrong. Please try again.';btn.disabled=false;btn.textContent='Send me my 10% code';}
   };
   if(!seen()){setTimeout(function(){var o=document.getElementById('cccSubOverlay');if(o)o.classList.add('open');},4000);}
+})();
+</script>
+<script>
+/* CCC live stock: marks AliExpress products Sold out / Only N left using the supplier's real stock */
+(function(){
+  var stockCache = {};
+  var TTL = 5*60*1000;
+  var timer = null;
+
+  function total(r){ var n=0; if(r && r.skus){ Object.keys(r.skus).forEach(function(k){ n += Number(r.skus[k])||0; }); } return n; }
+
+  function paint(id, c){
+    var status = c.status, n = c.total;
+    document.querySelectorAll('.ccc-stock-badge[data-aliid="'+id+'"]').forEach(function(b){
+      var txt = null;
+      if(status==='out'){ txt='● SOLD OUT'; }
+      else if(status==='in' && n>0 && n<=5){ txt='● ONLY '+n+' LEFT'; }
+      if(txt && b.textContent!==txt){
+        b.textContent = txt;
+        if(status==='out'){ b.style.color='#F09595'; b.style.background='rgba(226,75,74,0.15)'; b.style.borderColor='rgba(226,75,74,0.4)'; }
+        else { b.style.color='#FFB627'; b.style.background='rgba(255,182,39,0.14)'; b.style.borderColor='rgba(255,182,39,0.4)'; }
+      }
+    });
+    if(status==='out'){
+      document.querySelectorAll('.ccc-stock-btn[data-aliid="'+id+'"]').forEach(function(btn){
+        if(!btn.disabled){
+          btn.disabled = true;
+          btn.textContent = 'Sold out';
+          btn.style.opacity = '.5';
+          btn.style.cursor = 'not-allowed';
+          btn.onclick = function(e){ e.stopPropagation(); return false; };
+        }
+      });
+    }
+  }
+
+  function fetchChunk(chunk){
+    fetch('/.netlify/functions/aliexpress-stock?ids='+chunk.join(','))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(!d || !d.ok) return;
+        Object.keys(d.results||{}).forEach(function(id){
+          var r = d.results[id];
+          var c = { status:r.status, total:total(r), skus:r.skus||{}, t:Date.now() };
+          stockCache[id] = c;
+          paint(id, c);
+        });
+      }).catch(function(){});
+  }
+
+  function scan(){
+    var ids = {};
+    document.querySelectorAll('.ccc-stock-badge[data-aliid]').forEach(function(b){
+      var id = b.getAttribute('data-aliid');
+      if(/^\d{6,20}$/.test(id)) ids[id] = 1;
+    });
+    var need = [];
+    Object.keys(ids).forEach(function(id){
+      var c = stockCache[id];
+      if(c && Date.now()-c.t < TTL){ paint(id, c); } else { need.push(id); }
+    });
+    for(var i=0;i<need.length;i+=30){ fetchChunk(need.slice(i,i+30)); }
+  }
+
+  function schedule(){ clearTimeout(timer); timer = setTimeout(scan, 400); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.cccStock = stockCache;
+  schedule();
 })();
 </script>
 </body>
