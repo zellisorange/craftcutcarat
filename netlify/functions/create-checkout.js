@@ -7,6 +7,32 @@ exports.handler = async (event) => {
 
   try {
     const { items } = JSON.parse(event.body);
+
+    // Live stock check for AliExpress items (fails open if the check itself can't run)
+    const stockIds = [...new Set(items.filter(i => i.aliId).map(i => String(i.aliId)))];
+    if (stockIds.length) {
+      try {
+        const base = process.env.URL || 'https://craftcutcarat.com';
+        const sr = await fetch(base + '/.netlify/functions/aliexpress-stock?ids=' + stockIds.join(','));
+        const sd = await sr.json();
+        if (sd && sd.ok && sd.results) {
+          const problems = [];
+          items.filter(i => i.aliId).forEach(i => {
+            const r = sd.results[String(i.aliId)];
+            if (!r || r.status === 'unknown') return;
+            const qty = i.quantity || 1;
+            const skus = r.skus || {};
+            const total = Object.keys(skus).reduce((a, k) => a + (Number(skus[k]) || 0), 0);
+            const avail = (i.sku && skus[i.sku] !== undefined) ? Number(skus[i.sku]) : total;
+            if (r.status === 'out' || avail <= 0) problems.push(i.name + ' is sold out');
+            else if (qty > avail) problems.push(i.name + ': only ' + avail + ' left (you asked for ' + qty + ')');
+          });
+          if (problems.length) {
+            return { statusCode: 409, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Sorry, ' + problems.join('; ') + '. Please update your cart.' }) };
+          }
+        }
+      } catch (e) { /* stock check failed; do not block the sale */ }
+    }
     const canadaOnly = items.some(item => /^CAONL/i.test(String(item.id || '')));
     const goodsTotal = items.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
     const insuredShipCents = goodsTotal > 100 ? 2400 + Math.round(goodsTotal * 2.25) : null;
