@@ -6490,7 +6490,8 @@ function closeGemCutter(){
     for(var i=0;i<need.length;i+=30){ fetchChunk(need.slice(i,i+30)); }
   }
 
-  function schedule(){ clearTimeout(timer); timer = setTimeout(scan, 400); }
+  function paintCached(){ Object.keys(stockCache).forEach(function(id){ paint(id, stockCache[id]); }); }
+  function schedule(){ paintCached(); if(!timer){ timer = setTimeout(function(){ timer = null; scan(); }, 400); } }
   new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
   window.cccStock = stockCache;
   schedule();
