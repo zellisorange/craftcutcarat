@@ -5075,7 +5075,7 @@ async function stripeCheckout() {
     if (data.url) {
       window.location.href = data.url;
     } else {
-      showToast('❌ Checkout error — please try again');
+      if (data.error && res.status === 409) { alert(data.error); } else { showToast('❌ Checkout error — please try again'); }
       btn.textContent = '💳 Checkout with Stripe';
       btn.disabled = false;
     }
