@@ -4689,6 +4689,7 @@ var _pmItem = null, _pmSkus = [], _pmChosen = {};
 
 async function pmLoadOptions(item){
   _pmItem = item; _pmSkus = []; _pmChosen = {};
+  window._pmAliId = '';
   var box = document.getElementById('pmOptions');
   if(!box) return;
   var prods = [];
@@ -4696,6 +4697,12 @@ async function pmLoadOptions(item){
   var m = prods.find(function(p){ return p.name === item.name || p.id === item.id; });
   var aliId = String(item.aliId || (m && m.aliId) || '');
   if(!/^\d{6,20}$/.test(aliId)) return;
+  window._pmAliId = aliId;
+  var _s0 = window.cccStock && window.cccStock[aliId];
+  if(_s0 && _s0.status === 'out'){
+    var _ab = document.querySelector('#productModal button[onclick*="pmAddFromModal"]');
+    if(_ab){ _ab.disabled = true; _ab.textContent = 'Sold out'; _ab.style.opacity = '.5'; _ab.style.cursor = 'not-allowed'; }
+  }
   box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Loading options…</div>';
   try {
     var r = await fetch('/.netlify/functions/aliexpress-product?id=' + aliId);
@@ -4737,6 +4744,8 @@ function pmPick(btn){
 
 function pmAddFromModal(){
   var item = _pmItem; if(!item) return;
+  var _st = (window.cccStock && window._pmAliId) ? window.cccStock[window._pmAliId] : null;
+  if(_st && _st.status === 'out'){ toast('Sorry, this item is sold out'); return; }
   var sku = '', label = '';
   if(_pmSkus.length){
     var names = [];
