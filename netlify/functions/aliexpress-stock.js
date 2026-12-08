@@ -39,7 +39,7 @@ async function checkOne(id, appKey, appSecret, token) {
     const offline = /offline|delete|down/i.test(String(base.product_status_type || ''));
 
     const rawSkus = (result.ae_item_sku_info_dtos || {}).ae_item_sku_info_d_t_o || [];
-    const list = (Array.isArray(rawSkus) ? rawSkus : [rawSkus]).filter(s => s && s.sku_attr);
+    const list = (Array.isArray(rawSkus) ? rawSkus : [rawSkus]).filter(s => s);
     if (!list.length && !offline) {
       return { status: 'unknown', note: 'no sku data' };
     }
@@ -48,7 +48,7 @@ async function checkOne(id, appKey, appSecret, token) {
     let total = 0;
     list.forEach(s => {
       const n = Number(s.sku_available_stock) || 0;
-      skus[s.sku_attr] = n;
+      skus[s.sku_attr || s.sku_id || 'default'] = n;
       total += n;
     });
 
