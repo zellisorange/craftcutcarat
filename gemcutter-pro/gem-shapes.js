@@ -56,13 +56,16 @@
   (function outlines() {
     var i, t, pts;
     // Marquise: two circular arcs meeting at points (long axis = index 1 / 49)
-    var a = 1.4, b = 0.62, Rc = (a * a + b * b) / (2 * b), d = Rc - b;
-    pts = [];
-    for (i = 0; i < 720; i++) {
-      var ph = i * TAU / 720, s = Math.sin(ph), c = Math.cos(ph), sa = Math.abs(s), r = -d * sa + Math.sqrt(d * d * sa * sa - d * d + Rc * Rc);
-      pts.push([r * c, r * s]);
+    function lens(a, b) {
+      var Rc = (a * a + b * b) / (2 * b), d = Rc - b, o = [];
+      for (var i = 0; i < 720; i++) {
+        var ph = i * TAU / 720, s = Math.sin(ph), c = Math.cos(ph), sa = Math.abs(s), r = -d * sa + Math.sqrt(d * d * sa * sa - d * d + Rc * Rc);
+        o.push([r * c, r * s]);
+      }
+      return o;
     }
-    build('marquise', 'Marquise', 'd2', pts);
+    build('marquise', 'Marquise', 'd2', lens(1.4, 0.62));
+    build('eye', 'Eye', 'd2', lens(1.0, 0.708));
     // Pear: teardrop, point toward index 1
     pts = [];
     for (i = 0; i < 360; i++) { t = i * Math.PI / 360; pts.push([1.25 * Math.cos(t), 0.95 * Math.sin(t) * Math.sin(t / 2)]); }
@@ -99,7 +102,7 @@
   };
 
   /* ---------- shape buttons ---------- */
-  var EXTRA = ['marquise', 'pear', 'heart', 'triangle', 'radiant'];
+  var EXTRA = ['marquise', 'eye', 'pear', 'heart', 'triangle', 'radiant'];
   window.setShape = function (s) {
     gemShape = s;
     gemRatio = (s === 'oval') ? 1.3 : 1.0;
