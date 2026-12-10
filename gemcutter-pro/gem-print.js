@@ -190,13 +190,57 @@
     up.pop(); lo.pop(); return lo.concat(up);
   }
 
+  /* ---------- facet counts + girdle check ---------- */
+  function counts(faces) {
+    var c = { crown: 0, girdle: 0, pav: 0, total: faces.length };
+    faces.forEach(function (f) {
+      if (f.g === 100) c.girdle++;
+      else if (f.g === 101 || f.g === 102) c.pav++;
+      else c.crown++;
+    });
+    return c;
+  }
+  function girdleCheck(faces) {
+    var w = wheelSize, row = girdleRow(), formed = {}, list = [], k;
+    faces.forEach(function (f) {
+      if (f.g !== 100 || f.v.length < 3) return;
+      var a = f.v[0], b = f.v[1], c = f.v[2], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      var nx = uy * vz - uz * vy, nz = ux * vy - uy * vx, cx = 0, cz = 0;
+      f.v.forEach(function (p) { cx += p[0]; cz += p[2]; });
+      if (nx * cx + nz * cz < 0) { nx = -nx; nz = -nz; }
+      var ph = Math.atan2(nz, nx); if (ph < 0) ph += 2 * Math.PI;
+      var i = Math.round(ph / (2 * Math.PI) * w) % w + 1;
+      formed[i] = true;
+    });
+    Object.keys(formed).forEach(function (i) { list.push(+i); });
+    list.sort(function (x, y) { return x - y; });
+    var missing = [];
+    if (row) row.indexes.forEach(function (i) { if (!formed[i]) missing.push(i); });
+    var gap = 0;
+    for (k = 0; k < list.length; k++) gap = Math.max(gap, ((list[(k + 1) % list.length] - list[k]) + w) % w || w);
+    var res = { row: !!row, n: list.length, gap: gap, gapDeg: Math.round(gap / w * 360), missing: missing, level: 'ok', text: '' };
+    if (!list.length || gap * 2 >= w) {
+      res.level = 'bad';
+      res.text = '⚠ GIRDLE CANNOT BE CUT: the girdle facets do not go all the way around the stone (a gap of ' + res.gapDeg + '°). Add girdle indexes so no two are more than ' + Math.floor(w / 3) + ' index steps apart.';
+    } else if (missing.length) {
+      res.level = 'bad';
+      res.text = '⚠ Girdle index ' + missing.join(', ') + ' makes no facet (covered by its neighbours) — leave ' + (missing.length > 1 ? 'those' : 'it') + ' out of G1.';
+    } else if (gap > w / 3) {
+      res.level = 'warn';
+      res.text = '⚠ Girdle has only ' + res.n + ' facets, ' + res.gapDeg + '° between the widest pair — sharp corners; add more girdle indexes for a rounder outline.';
+    } else {
+      res.text = '✓ Girdle OK: ' + res.n + ' vertical facets, every index forms a facet, largest gap ' + res.gapDeg + '°.' + (row ? '' : ' (no G1 step — standard 64-sided girdle shown)');
+    }
+    return res;
+  }
+
   /* ---------- the print sheet ---------- */
   function printDiagram2() {
     var name = (document.getElementById('dname').value || '').trim() || 'My Design';
     var seq = plan();
-    var A = analyse(), faces = A.faces;
+    var A = analyse(), faces = A.faces, CNT = counts(faces), GC = girdleCheck(faces);
 
-    var W = 820, H = Math.max(1060, 600 + seq.length * 26 + 190);
+    var W = 820, H = Math.max(1060, 600 + seq.length * 26 + 250);
     var cv = document.createElement('canvas');
     cv.width = W * 2; cv.height = H * 2;
     var ctx = cv.getContext('2d');
@@ -210,7 +254,7 @@
     // title
     tx(name, W / 2, 20, 'center', 'top', 'bold 17px Arial,sans-serif');
     tx('GemCutter Pro  ·  craftcutcarat.com', W / 2, 40, 'center', 'top', '11px Arial,sans-serif', '#444');
-    tx(new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }) + '  ·  ' + facets.length + ' facets  ·  ' + wheelSize + '-index', W / 2, 54, 'center', 'top', '10px Arial,sans-serif', '#666');
+    tx(new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }) + '  ·  ' + CNT.total + ' facets  ·  ' + wheelSize + '-index', W / 2, 54, 'center', 'top', '10px Arial,sans-serif', '#666');
     ln(20, 68, W - 20, 68, 1);
 
     // tier name per step id
@@ -265,7 +309,7 @@
         var a = az2(i) - Math.PI / 2;
         tx(String(Math.round(i)), CX + (R + 14) * Math.cos(a), CY + (R + 14) * Math.sin(a), 'center', 'middle', '9px Arial,sans-serif');
       }
-      tx(title, CX, CY + R + 24, 'center', 'top', 'bold 11px Arial,sans-serif');
+      tx(title + '  ·  ' + mine.length + ' facets' + (groups.indexOf(0) >= 0 ? ' (incl. table)' : ''), CX, CY + R + 24, 'center', 'top', 'bold 11px Arial,sans-serif');
     }
     topView(CX1, CY1, [0, 1, 2, 3], 'Crown');
     topView(CX2, CY2, [101, 102], 'Pavilion');
@@ -305,6 +349,8 @@
     var pct = function (v) { return (100 * v / wUnits).toFixed(1) + '%'; };
     tx('Profile', PX, yB + 20, 'center', 'top', 'bold 11px Arial,sans-serif');
     tx('Depth ' + pct(ymax - ymin) + '  ·  Table ' + (tHalf ? pct(2 * tHalf) : '—'), PX, yB + 35, 'center', 'top', '9px Arial,sans-serif', '#555');
+    tx('Facets: crown ' + CNT.crown + ' + girdle ' + CNT.girdle + ' + pavilion ' + CNT.pav, PX, yB + 50, 'center', 'top', '9px Arial,sans-serif', '#555');
+    tx('TOTAL ' + CNT.total + ' facets', PX, yB + 63, 'center', 'top', 'bold 11px Arial,sans-serif', '#000');
 
     // ---- separator ----
     var sepY = CY1 + R + 42;
@@ -361,6 +407,13 @@
     });
     ty += 4;
 
+    // ---- girdle check ----
+    tx('GIRDLE CHECK', c0, ty, 'left', 'top', 'bold 12px Arial,sans-serif'); ty += 16;
+    wrap(GC.text, W - 60, 11).forEach(function (L) {
+      tx(L, c0, ty, 'left', 'top', 'bold 11px Arial,sans-serif', GC.level === 'ok' ? '#1a6b2a' : '#b00020'); ty += 14;
+    });
+    ty += 4;
+
     // ---- gemstone critical-angle block (only when the design was made for a gemstone) ----
     var _gem = (window.GemRandomizer && GemRandomizer.currentGem) ? GemRandomizer.currentGem() : null;
     if (_gem) {
@@ -389,5 +442,5 @@
   }
 
   window.printDiagram = printDiagram2;
-  window.GemFlow = { plan: plan, analyse: analyse };
+  window.GemFlow = { plan: plan, analyse: analyse, counts: counts, girdleCheck: girdleCheck };
 })();

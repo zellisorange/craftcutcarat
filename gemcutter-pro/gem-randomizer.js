@@ -368,6 +368,11 @@
       applyDesign(buildDesign(n, s, crownTiers || 0, pavTiers || 0).list);
     },
     folds: validFolds,
-    undo: undo
+    undo: undo,
+    apply: applyDesign,
+    setGem: function (g) { lastGem = g || null; lastSig = sig(); },
+    gemByName: gemByName,
+    gemCrownAngle: gemCrownAngle,
+    refreshFolds: refreshFolds
   };
 })();
