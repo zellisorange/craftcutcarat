@@ -1338,6 +1338,32 @@ function _t3Hide(){
   if(cv)cv.style.visibility='visible';
 }
 
+function _t3Tubes(E,r){
+  const P=[];
+  for(let i=0;i+1<E.length;i+=2){
+    const a=E[i],b=E[i+1];
+    let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+    const L=Math.hypot(dx,dy,dz); if(L<1e-6)continue;
+    dx/=L;dy/=L;dz/=L;
+    let ux,uy,uz;
+    if(Math.abs(dy)<0.9){ux=-dz;uy=0;uz=dx;}else{ux=1;uy=0;uz=0;}
+    const ul=Math.hypot(ux,uy,uz);ux/=ul;uy/=ul;uz/=ul;
+    const vx=dy*uz-dz*uy, vy=dz*ux-dx*uz, vz=dx*uy-dy*ux;
+    const k=r*0.7071;
+    const c=[[ux+vx,uy+vy,uz+vz],[ux-vx,uy-vy,uz-vz],[-ux-vx,-uy-vy,-uz-vz],[-ux+vx,-uy+vy,-uz+vz]]
+      .map(o=>[o[0]*k,o[1]*k,o[2]*k]);
+    for(let q=0;q<4;q++){
+      const n=(q+1)%4;
+      const A0=[a[0]+c[q][0],a[1]+c[q][1],a[2]+c[q][2]],A1=[a[0]+c[n][0],a[1]+c[n][1],a[2]+c[n][2]];
+      const B0=[b[0]+c[q][0],b[1]+c[q][1],b[2]+c[q][2]],B1=[b[0]+c[n][0],b[1]+c[n][1],b[2]+c[n][2]];
+      P.push(...A0,...A1,...B1, ...A0,...B1,...B0);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  return g;
+}
+
 function _t3RebuildGem(){
   if(!_t3s)return;
   if(_t3gem){
@@ -1392,9 +1418,9 @@ function _t3RebuildGem(){
       clearcoat:1.0,clearcoatRoughness:0.1
     });
     const mesh=new THREE.Mesh(geom,mat);
-    const edgeGeo=new THREE.EdgesGeometry(geom,1);
-        const edgeMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:grp===100?1.0:0.6,linewidth:1});
-    const edgeMesh=new THREE.LineSegments(edgeGeo,edgeMat);
+    const edgeGeo=_t3Tubes(geom.userData.edges||[],0.006);
+        const edgeMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,side:THREE.DoubleSide});
+    const edgeMesh=new THREE.Mesh(edgeGeo,edgeMat);
     _t3gem.add(mesh);
     _t3gem.add(edgeMesh);
   });
@@ -1427,7 +1453,7 @@ function _t3BuildGeomForGroup(targetGrp){
   // Detect symmetry from steps — count unique indexes on main crown/pav step
   const mainStep=steps.find(s=>STYPE[s.type]&&(STYPE[s.type].grp===1||STYPE[s.type].grp===101));
   const SYM=mainStep?mainStep.indexes.length:8;
-  const GSEGS=128; // high segment count for smooth shape outline
+  const GSEGS=Math.ceil(128/(2*SYM))*2*SYM; // high segment count for smooth shape outline
 
   const gTop=[],gBot=[],tableVerts=[],starVerts=[],pavVerts=[];
   for(let i=0;i<GSEGS;i++){
@@ -1449,10 +1475,10 @@ function _t3BuildGeomForGroup(targetGrp){
     pavVerts.push([px,hPavBreak,pz]);
   }
 
-  let tris=[];
-  if(targetGrp===0){for(let i=1;i<SYM-1;i++)tris.push([tableVerts[0],tableVerts[i],tableVerts[i+1]]);}
-  else if(targetGrp===100){for(let i=0;i<GSEGS;i++){const n=(i+1)%GSEGS;tris.push([gTop[i],gBot[i],gTop[n]]);tris.push([gTop[n],gBot[i],gBot[n]]);}}
-  else if(targetGrp===3){for(let k=0;k<SYM;k++)tris.push([tableVerts[(k+SYM-1)%SYM],tableVerts[k],starVerts[k]]);}
+  let tris=[];const EDG=[];const E=(a,b)=>EDG.push(a,b);const arc=(ring,i0,n)=>{for(let j=0;j<n;j++)E(ring[(i0+j)%GSEGS],ring[(i0+j+1)%GSEGS]);};
+  if(targetGrp===0){for(let i=1;i<SYM-1;i++)tris.push([tableVerts[0],tableVerts[i],tableVerts[i+1]]);for(let i=0;i<SYM;i++)E(tableVerts[i],tableVerts[(i+1)%SYM]);}
+  else if(targetGrp===100){for(let i=0;i<GSEGS;i++){const n=(i+1)%GSEGS;tris.push([gTop[i],gBot[i],gTop[n]]);tris.push([gTop[n],gBot[i],gBot[n]]);}arc(gTop,0,GSEGS);arc(gBot,0,GSEGS);for(let j=0;j<2*SYM;j++){const gi=j*GSEGS/(2*SYM);E(gTop[gi],gBot[gi]);}}
+  else if(targetGrp===3){for(let k=0;k<SYM;k++){tris.push([tableVerts[(k+SYM-1)%SYM],tableVerts[k],starVerts[k]]);const tp=tableVerts[(k+SYM-1)%SYM];E(tp,tableVerts[k]);E(tableVerts[k],starVerts[k]);E(starVerts[k],tp);}}
   else if(targetGrp===1){
     for(let k=0;k<SYM;k++){
       const top=tableVerts[k];
@@ -1461,7 +1487,7 @@ function _t3BuildGeomForGroup(targetGrp){
       const i0=Math.round(k*GSEGS/SYM),i1=Math.round((k+1)*GSEGS/SYM);
       for(let i=i0;i<i1;i++)tris.push([top,gTop[i%GSEGS],gTop[(i+1)%GSEGS]]);
       tris.push([top,left,gTop[i0%GSEGS]]);
-      tris.push([top,gTop[(i1-1)%GSEGS],right]);
+      tris.push([top,gTop[(i1-1)%GSEGS],right]);E(top,left);E(left,gTop[i0%GSEGS]);arc(gTop,i0,i1-i0);E(gTop[i1%GSEGS],right);E(right,top);
     }
   }
   else if(targetGrp===2){
@@ -1470,14 +1496,14 @@ function _t3BuildGeomForGroup(targetGrp){
       const i0=Math.round((k-0.5)*GSEGS/SYM+GSEGS)%GSEGS;
       const i1=Math.round(k*GSEGS/SYM)%GSEGS;
       const cnt=((i1-i0)+GSEGS)%GSEGS||1;
-      for(let i=0;i<cnt;i++)tris.push([s,gTop[(i0+i)%GSEGS],gTop[(i0+i+1)%GSEGS]]);
+      for(let i=0;i<cnt;i++)tris.push([s,gTop[(i0+i)%GSEGS],gTop[(i0+i+1)%GSEGS]]);E(s,gTop[i0]);arc(gTop,i0,cnt);E(gTop[(i0+cnt)%GSEGS],s);
     }
   }
   else if(targetGrp===101){
     for(let k=0;k<SYM;k++){
       const bot=pavVerts[k];
       const i0=Math.round(k*GSEGS/SYM),i1=Math.round((k+1)*GSEGS/SYM);
-      for(let i=i0;i<i1;i++)tris.push([gBot[i%GSEGS],vCulet,gBot[(i+1)%GSEGS]]);
+      for(let i=i0;i<i1;i++)tris.push([gBot[i%GSEGS],vCulet,gBot[(i+1)%GSEGS]]);E(vCulet,gBot[i0%GSEGS]);arc(gBot,i0,i1-i0);E(gBot[i1%GSEGS],vCulet);
     }
   }
   else if(targetGrp===102){
@@ -1486,7 +1512,7 @@ function _t3BuildGeomForGroup(targetGrp){
       const i0=Math.round((k-0.5)*GSEGS/SYM+GSEGS)%GSEGS;
       const i1=Math.round(k*GSEGS/SYM)%GSEGS;
       const cnt=((i1-i0)+GSEGS)%GSEGS||1;
-      for(let i=0;i<cnt;i++)tris.push([p,gBot[(i0+i+1)%GSEGS],gBot[(i0+i)%GSEGS]]);
+      for(let i=0;i<cnt;i++)tris.push([p,gBot[(i0+i+1)%GSEGS],gBot[(i0+i)%GSEGS]]);E(p,gBot[i0]);arc(gBot,i0,cnt);E(gBot[(i0+cnt)%GSEGS],p);
     }
   }
   else if(targetGrp===103){
@@ -1495,7 +1521,7 @@ function _t3BuildGeomForGroup(targetGrp){
       const[bx,bz]=girdlePoint(a0,rGirdle,0,0,1);const bot=[bx,hGirdleBot,bz];
       const aSeg=GSEGS/SYM;
       const i0=Math.round(k*aSeg)%GSEGS,i1=Math.round((k+0.5)*aSeg)%GSEGS,i2=Math.round((k+1)*aSeg)%GSEGS;
-      tris.push([bot,gBot[i1],gBot[i0]]);tris.push([bot,gBot[i2],gBot[i1]]);
+      tris.push([bot,gBot[i1],gBot[i0]]);tris.push([bot,gBot[i2],gBot[i1]]);E(bot,gBot[i0]);arc(gBot,i0,((i2-i0)+GSEGS)%GSEGS);E(gBot[i2],bot);
     }
   }
   if(!tris.length)return null;
@@ -1504,6 +1530,7 @@ function _t3BuildGeomForGroup(targetGrp){
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   g.computeVertexNormals();
+  g.userData.edges=EDG;
   return g;
 }
 
@@ -2479,5 +2506,7 @@ boot();
 })();
 </script>
 
+<script src="gem-randomizer.js"></script>
+<script src="gem-solid.js"></script>
 </body>
 </html>
