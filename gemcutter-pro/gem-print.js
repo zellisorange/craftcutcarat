@@ -240,7 +240,8 @@
     var seq = plan();
     var A = analyse(), faces = A.faces, CNT = counts(faces), GC = girdleCheck(faces);
 
-    var W = 820, H = Math.max(1060, 600 + seq.length * 26 + 250);
+    var CPX = CNT.total > 110;     // complex design: bigger sheet, shaded tiers, repeated labels
+    var W = CPX ? 1100 : 820, H = Math.max(1060, 600 + seq.length * 26 + 250 + seq.reduce(function (t, r) { return t + Math.max(0, Math.ceil((r.s.indexes || []).join('-').length * 5.6 / (CPX ? 460 : 230)) - 1) * 12; }, 0));
     var cv = document.createElement('canvas');
     cv.width = W * 2; cv.height = H * 2;
     var ctx = cv.getContext('2d');
@@ -262,7 +263,10 @@
     seq.forEach(function (r) { if (r.s.isGirdle) r.s.ids.forEach(function (id) { nameOf[id] = 'G1'; }); else nameOf[r.s.id] = r.name; });
 
     // ---- top views, drawn from the real solid ----
-    var R = 112, CX1 = 148, CY1 = 215, CX2 = 420, CY2 = 215;
+    var R = CPX ? 185 : 112, CX1 = CPX ? 235 : 148, CY1 = CPX ? 290 : 215, CX2 = CPX ? 665 : 420, CY2 = CY1;
+    var SHADE = { S1: '#f2f2f2', C3: '#e4e4e4', C2: '#d6d6d6', C1: '#c8c8c8', UG: '#b8b8b8', P1: '#f2f2f2', P2: '#e4e4e4', P3: '#d6d6d6', P4: '#c8c8c8', P5: '#b8b8b8' };
+    var typeOf = {};
+    steps.forEach(function (s) { typeOf[s.id] = s.type; });
 
     // scale so the widest corner of the real girdle outline fits
     var ext = 1;
@@ -274,7 +278,9 @@
       mine.forEach(function (f) {
         ctx.beginPath();
         f.v.forEach(function (p, i) { var X = CX + RS * p[2], Y = CY + RS * (-p[0]); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
-        ctx.closePath(); ctx.strokeStyle = '#000'; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.closePath();
+        if (CPX && SHADE[typeOf[f.tid]]) { ctx.fillStyle = SHADE[typeOf[f.tid]]; ctx.fill(); }
+        ctx.strokeStyle = '#000'; ctx.lineWidth = CPX ? 0.7 : 0.9; ctx.stroke();
       });
       // (no extra circle: the outer edge of these facets IS the one girdle line)
 
@@ -297,6 +303,32 @@
         if (b.area * RS * RS < 45) return;
         tx(nm, CX + RS * b.cz, CY + RS * (-b.cx), 'center', 'middle', 'bold 8px Arial,sans-serif', '#333');
       });
+      if (CPX) {      // repeat each tier's name round the stone so any part of a complex pattern can be read
+        var per = {};
+        mine.forEach(function (f) {
+          if (f.tid < 0 || !nameOf[f.tid]) return;
+          var cx = 0, cz = 0, ar = 0, i;
+          f.v.forEach(function (p) { cx += p[0]; cz += p[2]; });
+          cx /= f.v.length; cz /= f.v.length;
+          for (i = 0; i < f.v.length; i++) { var p1 = f.v[i], p2 = f.v[(i + 1) % f.v.length]; ar += p1[0] * p2[2] - p2[0] * p1[2]; }
+          var an = Math.atan2(cz, cx); if (an < 0) an += 2 * Math.PI;
+          (per[f.tid] = per[f.tid] || []).push({ an: an, cx: cx, cz: cz, ar: Math.abs(ar) / 2 });
+        });
+        Object.keys(per).forEach(function (t) {
+          var arr = per[t], used = {};
+          for (var k = 0; k < 6; k++) {
+            var target = k * Math.PI / 3, bi = -1, bd = 9;
+            arr.forEach(function (o, j) {
+              if (used[j] || o.ar * RS * RS < 30) return;
+              var d = Math.abs(o.an - target); d = Math.min(d, 2 * Math.PI - d);
+              if (d < bd) { bd = d; bi = j; }
+            });
+            if (bi < 0 || bd > 0.5) continue;
+            used[bi] = true;
+            tx(nameOf[t], CX + RS * arr[bi].cz, CY + RS * (-arr[bi].cx), 'center', 'middle', 'bold 7px Arial,sans-serif', '#222');
+          }
+        });
+      }
       if (groups.indexOf(0) >= 0) {
         var tf = faces.filter(function (f) { return f.tid === -1; })[0];
         if (tf) {
@@ -305,7 +337,7 @@
         }
       }
       // index labels
-      for (var i = 1; i <= wheelSize; i += wheelSize / 8) {
+      for (var i = 1; i <= wheelSize; i += wheelSize / (CPX ? 16 : 8)) {
         var a = az2(i) - Math.PI / 2;
         tx(String(Math.round(i)), CX + (R + 14) * Math.cos(a), CY + (R + 14) * Math.sin(a), 'center', 'middle', '9px Arial,sans-serif');
       }
@@ -317,7 +349,7 @@
     // ---- side profile from the real solid ----
     var pts = [];
     faces.forEach(function (f) { f.v.forEach(function (p) { pts.push([p[0], p[1]]); }); });
-    var PX = 690, PY = 190, S = 80, hullPts = pts.length ? hull(pts) : [];
+    var PX = CPX ? 985 : 690, PY = CPX ? 250 : 190, S = CPX ? 68 : 80, hullPts = pts.length ? hull(pts) : [];
     var xmax = 1, ymax = GT, ymin = GB;
     pts.forEach(function (p) { xmax = Math.max(xmax, Math.abs(p[0])); ymax = Math.max(ymax, p[1]); ymin = Math.min(ymin, p[1]); });
     var wUnits = 2 * xmax;
@@ -358,7 +390,7 @@
 
     // ---- cutting order table ----
     var ty = sepY + 8;
-    var c0 = 26, c1 = 52, c2 = 100, c3 = 168, c4 = 410;
+    var c0 = 26, c1 = 52, c2 = 100, c3 = 168, c4 = CPX ? 640 : 410;
     tx('ORDER OF WORK:  pavilion  →  girdle (after the last pavilion tier that reaches it)  →  crown  →  table last',
       c0, ty, 'left', 'top', '9px Arial,sans-serif', '#666');
     ty += 14;
@@ -370,6 +402,16 @@
     tx('Cut Instruction', c4, ty, 'left', 'top', 'bold 10px Arial,sans-serif', '#555');
     ty += 14; ln(20, ty, W - 20, ty, 0.5); ty += 8;
 
+    function wrapIdx(text, maxW, px) {
+      ctx.font = px + 'px Arial,sans-serif';
+      var parts = text.split('-'), lines = [], cur = '';
+      parts.forEach(function (p, i) {
+        var piece = p + (i < parts.length - 1 ? '-' : '');
+        if (cur && ctx.measureText(cur + piece).width > maxW) { lines.push(cur); cur = piece; } else cur += piece;
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
     function fit(text, maxW) {
       for (var px = 11; px >= 6; px -= 0.25) { ctx.font = px + 'px Arial,sans-serif'; if (ctx.measureText(text).width <= maxW) return { t: text, px: px }; }
       ctx.font = '6px Arial,sans-serif'; var t = text;
@@ -396,12 +438,12 @@
       var s = r.s;
       var idxStr = s.type === 'T' ? '(table)' : (s.indexes || []).join('-');
       var lines = wrap(r.text, W - 20 - c4, 10);
-      var rowH = Math.max(17, lines.length * 12 + 5);
+      var il = wrapIdx(idxStr, c4 - c3 - 12, 10);
+      var rowH = Math.max(17, lines.length * 12 + 5, il.length * 12 + 5);
       tx(String(r.order), c0, ty, 'left', 'top', '11px Arial,sans-serif', '#555');
       tx(r.name, c1, ty, 'left', 'top', 'bold 11px Arial,sans-serif');
       tx(s.type === 'T' ? '—' : s.angle.toFixed(2) + '°', c2, ty, 'left', 'top', '11px Arial,sans-serif');
-      var fi = fit(idxStr, c4 - c3 - 12);
-      tx(fi.t, c3, ty + (11 - fi.px) / 2, 'left', 'top', fi.px + 'px Arial,sans-serif');
+      il.forEach(function (L, i) { tx(L, c3, ty + i * 12, 'left', 'top', '10px Arial,sans-serif'); });
       lines.forEach(function (L, i) { tx(L, c4, ty + i * 12, 'left', 'top', '10px Arial,sans-serif', r.text.indexOf('⚠') === 0 ? '#b00020' : '#222'); });
       ty += rowH;
     });

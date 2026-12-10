@@ -79,7 +79,11 @@
     { id: 'c-dspiral', name: 'Double Spiral', desc: 'one arm turns right, one turns left',
       f: function (c) { return { UG: [c.M + 2 * c.u, c.M - 2 * c.u], C1: [0, c.M], C2: [c.u, c.M - c.u], S1: [0] }; } },
     { id: 'c-whirl', name: 'Whirlpool', desc: 'spiral that gains facets as it grows',
-      f: function (c) { return { C1: [0], C2: [0, c.u], C3: [c.u, 2 * c.u], UG: [0, c.u, 2 * c.u] }; } }
+      f: function (c) { return { C1: [0], C2: [0, c.u], C3: [c.u, 2 * c.u], UG: [0, c.u, 2 * c.u] }; } },
+    { id: 'c-fol', name: 'Flower of Life', desc: 'rings of overlapping petals — best at 6 or 12-fold',
+      f: function (c) { return { S1: [c.e, -c.e], C2: [c.M + c.e, c.M - c.e], C1: [0, c.M], UG: [c.q, -c.q, c.M + c.q, c.M - c.q] }; } },
+    { id: 'c-fol2', name: 'Flower of Life (dense)', desc: 'five rings of petals — best at 6 or 12-fold',
+      f: function (c) { return { S1: [0], C2: [c.M], C3: [c.e, -c.e, c.M + c.e, c.M - c.e], C1: [0, c.M], UG: [c.q, -c.q, c.M + c.q, c.M - c.q] }; } }
   ];
 
   var PAV = [
@@ -128,7 +132,11 @@
     { id: 'p-sunflower', name: 'Sunflower', desc: 'dense rings of rays',
       f: function (c) { return [[0, c.M], [c.e, -c.e, c.M + c.e, c.M - c.e], [2 * c.e, -2 * c.e, c.M + 2 * c.e, c.M - 2 * c.e], [c.h, -c.h]]; } },
     { id: 'p-triangles', name: 'Triangles', desc: 'three kites per fold',
-      f: function (c) { return [[0, c.t, 2 * c.t], [c.t / 2, c.t / 2 + c.t, c.t / 2 + 2 * c.t], [c.t / 4, c.t / 4 + c.t, c.t / 4 + 2 * c.t]]; } }
+      f: function (c) { return [[0, c.t, 2 * c.t], [c.t / 2, c.t / 2 + c.t, c.t / 2 + 2 * c.t], [c.t / 4, c.t / 4 + c.t, c.t / 4 + 2 * c.t]]; } },
+    { id: 'p-fol', name: 'Flower of Life', desc: 'rings of overlapping petals — best at 6 or 12-fold',
+      f: function (c) { return [[c.e, -c.e], [c.M + c.e, c.M - c.e], [0, c.M], [c.q, -c.q, c.M + c.q, c.M - c.q]]; } },
+    { id: 'p-fol2', name: 'Flower of Life (dense)', desc: 'petal rings to the culet — best at 6 or 12-fold',
+      f: function (c) { return [[0], [c.M], [c.e, -c.e, c.M + c.e, c.M - c.e], [0, c.M]]; } }
   ];
 
   var DEF_CROWN = { C1: 34, C2: 29, C3: 25, S1: 21, UG: 42 };
@@ -183,6 +191,7 @@
 
   function apply(crownId, pavId, n, tw, gem) {
     var sec = function (s) { return STYPE[s.type] && STYPE[s.type].section; };
+    if (W() % n || (W() / n) % 2) return { error: n + '-fold does not divide the ' + W() + '-index wheel evenly — pick another fold.' };
     var keepCrown = !crownId, keepPav = !pavId;
     var made = build(crownId, pavId, n, tw, gem);
     var curCrown = steps.filter(function (s) { return sec(s) === 'Crown' && s.type !== 'T'; });
