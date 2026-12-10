@@ -18,7 +18,12 @@
   var SIZE = 0.045;
 
   function key(r) { return r.side + ':' + r.tier.id; }
-  function shape(phi) { try { var p = girdlePoint(phi, 1, 0, 0, 1); return Math.hypot(p[0], p[1]) || 1; } catch (e) { return 1; } }
+  function shape(phi) {
+    try {
+      if (window.GemSolid && GemSolid.scale) return GemSolid.scale(phi);
+      var p = girdlePoint(phi, 1, 0, 0, 1); return Math.hypot(p[0], p[1]) || 1;
+    } catch (e) { return 1; }
+  }
   function lab(t) { return (STYPE[t.type] && STYPE[t.type].label) || t.type; }
 
   function ensureOverlay() {
@@ -86,7 +91,8 @@
         m.userData.phi = phi;
       }
       var rr = shape(phi);
-      m.position.set(r.r * rr * Math.cos(phi), r.y, r.r * rr * Math.sin(phi));
+      var dd = (window.GemSolid && GemSolid.dist) ? GemSolid.dist(r.r, phi) : r.r * rr;
+      m.position.set(dd * Math.cos(phi), r.y, dd * Math.sin(phi));
       m.scale.setScalar(drag && drag.mesh === m ? 1.5 : (hoverKey === m.userData.key ? 1.35 : 1));
       m.material.color.setHex(drag && drag.mesh === m ? 0xffffff : (hoverKey === m.userData.key ? 0xfff0a0 : 0xffd34d));
     });
@@ -137,7 +143,8 @@
     ray.setFromCamera(ndc(e), _t3cam);
     var plane = new THREE.Plane(new THREE.Vector3(-Math.sin(phi), 0, Math.cos(phi)), 0), P = new THREE.Vector3();
     if (!ray.ray.intersectPlane(plane, P)) return;
-    var rho = (P.x * Math.cos(phi) + P.z * Math.sin(phi)) / shape(phi);
+    var along = P.x * Math.cos(phi) + P.z * Math.sin(phi);
+    var rho = (window.GemSolid && GemSolid.invDist) ? GemSolid.invDist(along, phi) : along / shape(phi);
     drag.tier.rIn = Math.max(0.05, Math.min(0.97, Math.round(rho * 1000) / 1000));
     _t3ren.domElement.style.cursor = 'grabbing';
     rebuildSoon();

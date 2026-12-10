@@ -312,6 +312,7 @@ body.light .toggle::after{transform:translateX(13px);background:var(--accent)}
     <button id="btnOval" onclick="setShape('oval')">Oval</button>
     <button id="btnCushion" onclick="setShape('cushion')">Cushion</button>
     <button id="btnSquare" onclick="setShape('square')">Square</button>
+    <button id="btnEmerald" onclick="setShape('emerald')">Emerald</button>
   </div>
   <div class="sep"></div>
   <button class="btn" onclick="exportJSON()">⬇ Export</button>
@@ -736,6 +737,13 @@ function clearAll(){if(!confirm('Clear all steps?'))return;steps=[];facets=[];se
 // ── Azimuth helper ────────────────────────────────────────────
 function az(idx){return((idx-1)/wheelSize)*2*Math.PI;}
 
+// Emerald outline: a 3 : 2 rectangle with the four corners cut off (long side along index 1 / 49)
+function emeraldDims(){ return { L: 1.2, W: 0.8, c: 0.28 }; }
+// distance from the centre to the flat edge whose normal points along phi (what a cutting plane needs)
+function emeraldSupport(phi){
+  const e = emeraldDims(), ac = Math.abs(Math.cos(phi)), as = Math.abs(Math.sin(phi));
+  return Math.max(ac * e.L + as * (e.W - e.c), ac * (e.L - e.c) + as * e.W);
+}
 function girdlePoint(phi, r, CX, CY, R){
   const shape = gemShape || 'round';
   const ratio = gemRatio || 1.0;
@@ -756,6 +764,10 @@ function girdlePoint(phi, r, CX, CY, R){
     const c = Math.cos(phi), s = Math.sin(phi), n = 3;
     const denom = Math.pow(Math.pow(Math.abs(c), n) + Math.pow(Math.abs(s), n), 1/n);
     px = c / denom; py = s / denom;
+  }else if(shape === 'emerald'){
+    const e = emeraldDims(), ac = Math.abs(Math.cos(phi)), as = Math.abs(Math.sin(phi));
+    const rad = Math.min(ac > 1e-9 ? e.L / ac : 1e9, as > 1e-9 ? e.W / as : 1e9, (e.L + e.W - e.c) / (ac + as));
+    px = Math.cos(phi) * rad; py = Math.sin(phi) * rad;
   }
   return [CX + px * r * R, CY + py * r * R];
 }
@@ -1872,6 +1884,38 @@ const PRESETS={
     {type:'P1',angle:44, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion mains'},
     {type:'P2',angle:48, indexes:[7,19,31,43,55,67,79,91],note:'Pavilion break'},
   ],
+  // ── EMERALD (step cut, 8 flats: 4 sides + 4 cut corners) ──
+  emerald_classic:[
+    {type:'T', angle:0,  indexes:[1],note:'Table'},
+    {type:'UG',angle:42, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 1 (at girdle)'},
+    {type:'C1',angle:35, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 2'},
+    {type:'C2',angle:28, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 3 (at table)'},
+    {type:'G1',angle:90, indexes:[1,13,25,37,49,61,73,85],note:'Girdle'},
+    {type:'P1',angle:41, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 3 (to keel)'},
+    {type:'P2',angle:44, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 2'},
+    {type:'P3',angle:48, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 1 (at girdle)'},
+  ],
+  emerald_four:[
+    {type:'T', angle:0,  indexes:[1],note:'Table'},
+    {type:'UG',angle:44, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 1 (at girdle)'},
+    {type:'C1',angle:38, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 2'},
+    {type:'C2',angle:32, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 3'},
+    {type:'C3',angle:26, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 4 (at table)'},
+    {type:'G1',angle:90, indexes:[1,13,25,37,49,61,73,85],note:'Girdle'},
+    {type:'P1',angle:40, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 4 (to keel)'},
+    {type:'P2',angle:43, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 3'},
+    {type:'P3',angle:46, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 2'},
+    {type:'P4',angle:49, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 1 (at girdle)'},
+  ],
+  emerald_barion:[
+    {type:'T', angle:0,  indexes:[1],note:'Table'},
+    {type:'UG',angle:44, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 1 (at girdle)'},
+    {type:'C1',angle:36, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 2'},
+    {type:'C2',angle:29, indexes:[1,13,25,37,49,61,73,85],note:'Crown step 3 (at table)'},
+    {type:'G1',angle:90, indexes:[1,13,25,37,49,61,73,85],note:'Girdle'},
+    {type:'P1',angle:43, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 2 (to keel)'},
+    {type:'P2',angle:49, indexes:[1,13,25,37,49,61,73,85],note:'Pavilion step 1 (at girdle)'},
+  ],
   // ── SQUARE ──
   step:[
     {type:'T', angle:0,  indexes:[1],note:'Table'},
@@ -2197,11 +2241,13 @@ const PRESET_NAMES={
   oval_classic:'Oval Classic',oval_deep:'Oval Deep',oval_port:'Oval Portuguese',oval_step:'Oval Step',
   cushion_classic:'Cushion Classic',cushion_modified:'Cushion Modified',cushion_deep:'Cushion Deep',cushion_port:'Cushion Portuguese',
   step:'Step Cut',princess:'Princess',asscher:'Asscher',radiant:'Radiant',
+  emerald_classic:'Emerald Classic',emerald_four:'Emerald 4-Step',emerald_barion:'Emerald Short Pavilion',
 };
 const SHAPE_PRESETS={
   round: [{k:'srb',sub:'57f · 8-fold'},{k:'b93',sub:'Ultra Tec classic'},{k:'port',sub:'Complex crown'},{k:'sunburst',sub:'Double row · 8-fold'}],
   oval:  [{k:'oval_classic',sub:'8-fold stretched'},{k:'oval_deep',sub:'Deep fire'},{k:'oval_port',sub:'16-fold complex'},{k:'oval_step',sub:'Step cut'}],
   cushion:[{k:'cushion_classic',sub:'Soft 8-fold'},{k:'cushion_modified',sub:'Extra row'},{k:'cushion_deep',sub:'Deep fire'},{k:'cushion_port',sub:'16-fold complex'}],
+  emerald:[{k:'emerald_classic',sub:'3 steps each side'},{k:'emerald_four',sub:'4 steps each side'},{k:'emerald_barion',sub:'2-step pavilion'}],
   square:[{k:'step',sub:'Emerald · 4-fold'},{k:'princess',sub:'Flat crown · steep pav'},{k:'asscher',sub:'3 step rows each'},{k:'radiant',sub:'Brilliant + step hybrid'}],
 };
 function loadPreset(k){
@@ -2408,7 +2454,7 @@ function handleImport(e){
 function setShape(s){
   gemShape=s;
   gemRatio=(s==='oval')?1.3:1.0;
-  ['Round','Oval','Cushion','Square'].forEach(n=>
+  ['Round','Oval','Cushion','Square','Emerald'].forEach(n=>
     document.getElementById('btn'+n).classList.toggle('active', s===n.toLowerCase())
   );
   render();renderOrtho(view==='crown');

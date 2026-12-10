@@ -27,8 +27,24 @@
   function norm(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
   function girdleScale(phi) {            // 1 for round stones; shape-aware otherwise
-    try { var p = girdlePoint(phi, 1, 0, 0, 1); return Math.hypot(p[0], p[1]) || 1; }
+    try {
+      if (typeof gemShape !== 'undefined' && gemShape === 'emerald' && typeof emeraldSupport === 'function') return emeraldSupport(phi);
+      var p = girdlePoint(phi, 1, 0, 0, 1); return Math.hypot(p[0], p[1]) || 1;
+    }
     catch (e) { return 1; }
+  }
+
+  // Emerald: step rows keep the SAME width all round the stone (not a fraction of each side),
+  // so tier edges are measured inward from the edge by an absolute amount.
+  function emeraldMode() { return typeof gemShape !== 'undefined' && gemShape === 'emerald' && typeof emeraldDims === 'function'; }
+  function unitW() { return emeraldMode() ? emeraldDims().W : 1; }
+  function dist(r, phi) {               // distance from the centre of a tier edge, along direction phi
+    var rr = girdleScale(phi);
+    return emeraldMode() ? Math.max(0, rr - (1 - r) * unitW()) : r * rr;
+  }
+  function invDist(d, phi) {            // the opposite: distance -> tier radius fraction
+    var rr = girdleScale(phi);
+    return emeraldMode() ? 1 - (rr - d) / unitW() : d / rr;
   }
 
   /* ---------- where each tier ends (its inner edge radius) ----------
@@ -79,9 +95,10 @@
         var r0 = cb[k], t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
         tier.indexes.forEach(function (idx) {
           var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi), rr = girdleScale(phi);
-          addPlane([t * c, 1, t * sn], [r0 * rr * c, y, r0 * rr * sn], grp, tier.id);
+          var dd = dist(r0, phi);
+          addPlane([t * c, 1, t * sn], [dd * c, y, dd * sn], grp, tier.id);
         });
-        y += (cb[k] - cb[k + 1]) * t;
+        y += (cb[k] - cb[k + 1]) * t * unitW();
         RINGS.push({ side: 'crown', tier: tier, r: cb[k + 1], y: y, last: k === crown.length - 1,
                      next: k < crown.length - 1 ? crown[k + 1] : null });
       });
@@ -98,9 +115,10 @@
         var rp = pb[k], t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
         tier.indexes.forEach(function (idx) {
           var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi), rr = girdleScale(phi);
-          addPlane([t * c, -1, t * sn], [rp * rr * c, yp, rp * rr * sn], grp, tier.id);
+          var dp = dist(rp, phi);
+          addPlane([t * c, -1, t * sn], [dp * c, yp, dp * sn], grp, tier.id);
         });
-        yp -= (pb[k] - pb[k + 1]) * t;
+        yp -= (pb[k] - pb[k + 1]) * t * unitW();
         if (k < pav.length - 1) RINGS.push({ side: 'pav', tier: tier, r: pb[k + 1], y: yp, last: false, next: pav[k + 1] });
       });
     } else { addPlane([0, -1, 0], [0, -0.45, 0], 101, -2); }
@@ -232,5 +250,5 @@
   }
 
   window._t3BuildGeomForGroup = buildGroup;
-  window.GemSolid = { faces: solid, planes: planesFromSteps, rings: function () { solid(); return RINGS.slice(); } };
+  window.GemSolid = { scale: girdleScale, dist: dist, invDist: invDist, faces: solid, planes: planesFromSteps, rings: function () { solid(); return RINGS.slice(); } };
 })();
