@@ -2119,8 +2119,12 @@ function printDiagram(){
   ln(20,sepY,W-20,sepY,1);
 
   // ── STEP TABLE ───────────────────────────────────────────────
-  const pavSteps=steps.filter(s=>STYPE[s.type]&&(STYPE[s.type].grp===100||STYPE[s.type].grp>=101));
-  const crnSteps=steps.filter(s=>STYPE[s.type]&&STYPE[s.type].grp<100&&STYPE[s.type].grp>=0);
+  const TIER_ORDER=['P1','P2','P3','P4','P5','G1','G2','G3','C1','C2','C3','S1','UG'];
+  const _ord=s=>{const i=TIER_ORDER.indexOf(s.type);return i<0?99:i;};
+  const _sorted=steps.slice().sort((a,b)=>_ord(a)-_ord(b));
+  const pavSteps=_sorted.filter(s=>STYPE[s.type]&&STYPE[s.type].section==='Pavilion');
+  const girSteps=_sorted.filter(s=>STYPE[s.type]&&STYPE[s.type].section==='Girdle');
+  const crnSteps=_sorted.filter(s=>STYPE[s.type]&&STYPE[s.type].section==='Crown'&&s.type!=='T');
   const tableSteps=steps.filter(s=>s.type==='T');
   const otherSteps=steps.filter(s=>!STYPE[s.type]);
 
@@ -2131,9 +2135,16 @@ function printDiagram(){
     const idxStr=s.type==='T'?'(table)':(s.indexes||[]).join('-');
     tx(label,lx,ty,'left','top','bold 11px Arial,sans-serif');
     tx(s.angle.toFixed(2)+'°',lx+col1,ty,'left','top','11px Arial,sans-serif');
-    const idxDisplay=idxStr.length>60?idxStr.slice(0,60)+'…':idxStr;
-    tx(idxDisplay,lx+col2,ty,'left','top','11px Arial,sans-serif');
-    tx(s.note||'',lx+col3,ty,'left','top','11px Arial,sans-serif','#444');
+    function fitText(text,maxW){
+      for(let px=11;px>=6;px-=0.25){ctx.font=px+'px Arial,sans-serif';if(ctx.measureText(text).width<=maxW)return{t:text,px:px};}
+      ctx.font='6px Arial,sans-serif';let t=text;
+      while(t.length>4&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);
+      return{t:t+'…',px:6};
+    }
+    const fi=fitText(idxStr,col3-col2-12);
+    tx(fi.t,lx+col2,ty+(11-fi.px)/2,'left','top',fi.px+'px Arial,sans-serif');
+    const fn=fitText(s.note||'',W-20-(lx+col3));
+    tx(fn.t,lx+col3,ty+(11-fn.px)/2,'left','top',fn.px+'px Arial,sans-serif','#444');
     ty+=17;
   }
 
@@ -2154,6 +2165,7 @@ function printDiagram(){
   ty+=14;ln(20,ty,W-20,ty,.5);ty+=8;
 
   drawSection('PAVILION',pavSteps);
+  drawSection('GIRDLE',girSteps);
   drawSection('CROWN',crnSteps);
   if(tableSteps.length)drawSection('TABLE',tableSteps);
   if(otherSteps.length)drawSection('OTHER',otherSteps);

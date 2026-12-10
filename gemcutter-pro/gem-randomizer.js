@@ -25,6 +25,62 @@
   function W() { return (typeof wheelSize === 'number') ? wheelSize : 96; }
   var previous = null;
 
+  /* ---------- gemstone critical-angle cuts ----------
+     Source: International Gem Society, "Faceting Made Easy" (Trevor Hannam),
+     table "Gemstone Properties and Cutting Angles of Common Faceting Materials".
+     [name, RI, critical angle, pavilion main, pavilion break, crown main, crown break, crown star] */
+  var GEMS = [
+    ['Alexandrite (Chrysoberyl)', '1.74', 34.5, 42, 44, 39, 44, 24],
+    ['Almandine Garnet', '1.76/1.83', 33.5, 41, 43, 38, 43, 23],
+    ['Amethyst (Quartz)', '1.54/1.553', 40, 42, 44, 41, 46, 26],
+    ['Apatite', '1.63', 37, 42, 44, 39, 44, 24],
+    ['Aquamarine (Beryl)', '1.56', 39, 43, 45, 42, 47, 27],
+    ['Chrysoberyl', '1.74', 34.5, 42, 44, 39, 44, 24],
+    ['Citrine (Quartz)', '1.54/1.553', 40, 42, 44, 41, 46, 26],
+    ['Cubic Zirconia', '2.16', 27.4, 41, 43, 35, 40, 20],
+    ['Emerald (Beryl)', '1.56', 39, 43, 45, 42, 47, 27],
+    ['Feldspar (Moonstone, Labradorite)', '1.56/1.57', 41, 43, 45, 42, 47, 27],
+    ['Fluorite', '1.43', 44, 45, 47, 43, 48, 28],
+    ['Grossular Garnet (Tsavorite, Hessonite)', '1.742/1.748', 35.5, 41, 43, 38, 43, 23],
+    ['Iolite', '1.53/1.54', 40.4, 43, 45, 42, 47, 27],
+    ['Kunzite / Hiddenite (Spodumene)', '1.66', 37, 41, 43, 39, 44, 24],
+    ['Lab Ruby / Lab Sapphire (Synthetic Corundum)', '1.76', 34, 40, 42, 38, 43, 23],
+    ['Lab YAG', '1.83', 33, 40, 42, 37, 42, 22],
+    ['Lazulite', '1.61', 38, 41, 43, 39, 42, 24],
+    ['Morganite (Beryl)', '1.56', 39, 43, 45, 42, 47, 27],
+    ['Opal', '1.44/1.47', 43, 45, 47, 41, 46, 26],
+    ['Peridot', '1.65/1.69', 37, 42, 44, 39, 44, 24],
+    ['Pyrope Garnet', '1.74/1.75', 35, 41, 43, 38, 43, 23],
+    ['Quartz', '1.54/1.553', 40, 42, 44, 41, 46, 26],
+    ['Rhodolite Garnet', '1.75/1.76', 31.5, 39, 41, 35, 40, 20],
+    ['Ruby (Corundum)', '1.76', 34, 42, 44, 38, 43, 23],
+    ['Sapphire (Corundum)', '1.76', 34, 42, 44, 38, 43, 23],
+    ['Spinel', '1.71/1.736', 35, 41, 43, 40, 45, 25],
+    ['Strontium Titanate', '2.41', 24.5, 41, 43, 35, 40, 24],
+    ['Topaz', '1.61/1.62', 37, 41, 43, 39, 44, 24],
+    ['Tourmaline', '1.63/1.65', 38, 42, 44, 39, 44, 24],
+    ['Zircon (High)', '1.99', 31, 41, 43, 35, 40, 20]
+  ];
+  function gemByName(n) {
+    for (var i = 0; i < GEMS.length; i++) if (GEMS[i][0] === n) return GEMS[i];
+    return null;
+  }
+  function r2(x) { return Math.round(x * 2) / 2; }
+  function gemCrownAngle(g, type) {      // crown main / break / star from the table
+    if (type === 'C1') return g[5];
+    if (type === 'UG') return g[6];
+    if (type === 'S1') return g[7];
+    if (type === 'C2') return r2((g[5] + g[7]) / 2);
+    return r2((g[5] + 2 * g[7]) / 3);    // C3
+  }
+  function gemPavAngle(g, i) {           // never below the pavilion main angle (no windowing)
+    return [g[3], g[4], g[3] + 1, g[4] + 1, g[4] + 2][i];
+  }
+  function gemLine(g) {
+    return '<b>' + g[0] + '</b> · RI ' + g[1] + ' · critical angle ' + g[2] + '°<br>pavilion main ' + g[3] +
+      '° / break ' + g[4] + '° · crown main ' + g[5] + '° / break ' + g[6] + '° / star ' + g[7] + '°';
+  }
+
   /* ---------- seeded random (mulberry32) ---------- */
   function makeRng(seed) {
     var a = seed >>> 0;
@@ -122,7 +178,7 @@
   }
 
   /* ---------- the design builder ---------- */
-  function buildDesign(n, seed, wantCrown, wantPav) {
+  function buildDesign(n, seed, wantCrown, wantPav, gem) {
     var rng = makeRng(seed);
     var cStyle = pick(rng, ['brilliant', 'step', 'hybrid']);
     var pStyle = pick(rng, ['brilliant', 'step', 'spiral', 'deep']);
@@ -138,7 +194,7 @@
       var rg = CROWN_RANGES[st][type];
       var lay = freshLayout(rng, n, CROWN_KINDS[type], usedC);
       var row = {
-        type: type, angle: angleIn(rng, rg[0], rg[1]), indexes: lay.indexes,
+        type: type, angle: gem ? gemCrownAngle(gem, type) : angleIn(rng, rg[0], rg[1]), indexes: lay.indexes,
         note: 'Crown ' + type + ' — ' + lay.indexes.length + ' (' + lay.label + ')'
       };
       row.angle = distinctAngle(crown, row.angle);
@@ -150,7 +206,8 @@
     for (var i = 0; i < pCount; i++) {
       var lay2 = freshLayout(rng, n, PAV_KINDS[i], usedP);
       var a;
-      if (pStyle === 'brilliant') a = (i === 0) ? angleIn(rng, 40, 45) : angleIn(rng, 37, 48);
+      if (gem) a = gemPavAngle(gem, i);
+      else if (pStyle === 'brilliant') a = (i === 0) ? angleIn(rng, 40, 45) : angleIn(rng, 37, 48);
       else if (pStyle === 'deep') a = (i === 0) ? angleIn(rng, 44, 48) : angleIn(rng, 42, 50);
       else if (pStyle === 'step') a = (i === 0) ? angleIn(rng, 36, 42) : Math.min(62, prev + rint(rng, 3, 6));
       else a = (i === 0) ? angleIn(rng, 41, 44) : Math.min(58, prev + rint(rng, 2, 4)); // spiral
@@ -246,18 +303,19 @@
     var n = (foldSel === 'any') ? folds[Math.floor(makeRng(seed + 7)() * folds.length)] : parseInt(foldSel, 10);
     var wantCrown = parseInt(document.getElementById('grCrown').value, 10) || 0;
     var wantPav = parseInt(document.getElementById('grPav').value, 10) || 0;
+    var gem = gemByName(document.getElementById('grGem').value);
 
-    var res = buildDesign(n, seed, wantCrown, wantPav);
+    var res = buildDesign(n, seed, wantCrown, wantPav, gem);
     applyDesign(res.list);
 
     var i = res.info;
     var nameBox = document.getElementById('dname');
-    if (nameBox) nameBox.value = 'Random ' + i.n + '-fold #' + seed;
+    if (nameBox) nameBox.value = (gem ? gem[0].split(' (')[0] + ' ' : '') + 'Random ' + i.n + '-fold #' + seed;
     seedBox.value = '';
     seedBox.placeholder = '#' + seed;
     document.getElementById('grInfo').innerHTML =
       '<b>' + i.n + '-fold</b> · crown ' + i.crownRows + ' tiers (' + i.cStyle + ') · pavilion ' +
-      i.pavRows + ' tiers (' + i.pStyle + ')<br>' + i.facets + ' facets · seed ' + seed;
+      i.pavRows + ' tiers (' + i.pStyle + ')<br>' + i.facets + ' facets · seed ' + seed + (gem ? '<br>' + gemLine(gem) : '');
     say('🎲 New ' + i.n + '-fold design · ' + i.facets + ' facets · seed ' + seed);
   }
 
@@ -276,6 +334,7 @@
     sect.innerHTML =
       '<div class="rlabel">Auto Design — new gem from scratch</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px">' +
+        '<div class="ai-field" style="grid-column:1/3"><label>Gemstone (critical-angle cut)</label><select id="grGem" style="' + fieldCss + '"></select></div>' +
         '<div class="ai-field"><label>Symmetry</label><select id="grFold" style="' + fieldCss + '"></select></div>' +
         '<div class="ai-field"><label>Seed (optional)</label><input id="grSeed" placeholder="blank = new" style="' + fieldCss + 'text-align:center"></div>' +
         '<div class="ai-field"><label>Crown tiers</label><select id="grCrown" style="' + fieldCss + '">' + rows + '</select></div>' +
@@ -288,6 +347,13 @@
       '<div id="grInfo" style="font-size:10px;color:var(--muted);margin-top:6px;min-height:26px;line-height:1.5"></div>';
     col.insertBefore(sect, col.firstChild);
 
+    var gsel = document.getElementById('grGem'), gh = '<option value="">Any gem (free design)</option>';
+    GEMS.forEach(function (g) { gh += '<option value="' + g[0] + '">' + g[0] + '</option>'; });
+    gsel.innerHTML = gh;
+    gsel.addEventListener('change', function () {
+      var g = gemByName(gsel.value);
+      document.getElementById('grInfo').innerHTML = g ? gemLine(g) : '';
+    });
     refreshFolds();
     document.getElementById('grFold').addEventListener('mousedown', refreshFolds);
     document.getElementById('grGo').addEventListener('click', randomize);
