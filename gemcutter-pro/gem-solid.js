@@ -31,6 +31,23 @@
     catch (e) { return 1; }
   }
 
+  /* ---------- where each tier ends (its inner edge radius) ----------
+     Default = even steps (as before). A step may carry  rIn  (0..1 of the
+     girdle radius) = where its inner edge sits; that is what the grab
+     handles in the 3D view change. */
+  var RINGS = [];
+  function bounds(list, rStart, rEnd, fixedEnd) {
+    var n = list.length, GAP = 0.03, r = [rStart], k;
+    for (k = 1; k <= n; k++) {
+      var def = rStart + (rEnd - rStart) * k / n, o = list[k - 1].rIn;
+      r.push((k === n && fixedEnd) ? rEnd : (typeof o === 'number' ? o : def));
+    }
+    if (!fixedEnd) r[n] = Math.max(0.15, Math.min(r[n], rStart - n * GAP));
+    for (k = 1; k <= n; k++) r[k] = Math.min(r[k], r[k - 1] - GAP);
+    for (k = n - 1; k >= 1; k--) r[k] = Math.max(r[k], r[k + 1] + GAP);
+    return r;
+  }
+
   /* ---------- collect the planes from the steps ---------- */
   function planesFromSteps() {
     var crown = [], pav = [], gird = [];
@@ -54,16 +71,19 @@
     // ----- crown tiers: tier 1 meets the girdle, each next tier meets the one before,
     //       the last tier meets the table edge and the table cut closes it -----
     var yT;
+    RINGS = [];
     if (crown.length) {
-      var dr = (1 - RT) / crown.length;
-      var y = GT, r0 = 1;
-      crown.forEach(function (tier) {
-        var t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
+      var cb = bounds(crown, 1, RT, false);
+      var y = GT;
+      crown.forEach(function (tier, k) {
+        var r0 = cb[k], t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
         tier.indexes.forEach(function (idx) {
           var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi), rr = girdleScale(phi);
           addPlane([t * c, 1, t * sn], [r0 * rr * c, y, r0 * rr * sn], grp, tier.id);
         });
-        y += dr * t; r0 -= dr;
+        y += (cb[k] - cb[k + 1]) * t;
+        RINGS.push({ side: 'crown', tier: tier, r: cb[k + 1], y: y, last: k === crown.length - 1,
+                     next: k < crown.length - 1 ? crown[k + 1] : null });
       });
       yT = y;
     } else { yT = GT + 0.35; }
@@ -72,15 +92,16 @@
     // ----- pavilion tiers: tier 1 meets the girdle, each next tier meets the one
     //       before, the last tier ends exactly at the culet tip -----
     if (pav.length) {
-      var dp = 1 / pav.length;
-      var yp = GB, rp = 1;
-      pav.forEach(function (tier) {
-        var t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
+      var pb = bounds(pav, 1, 0, true);
+      var yp = GB;
+      pav.forEach(function (tier, k) {
+        var rp = pb[k], t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
         tier.indexes.forEach(function (idx) {
           var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi), rr = girdleScale(phi);
           addPlane([t * c, -1, t * sn], [rp * rr * c, yp, rp * rr * sn], grp, tier.id);
         });
-        yp -= dp * t; rp -= dp;
+        yp -= (pb[k] - pb[k + 1]) * t;
+        if (k < pav.length - 1) RINGS.push({ side: 'pav', tier: tier, r: pb[k + 1], y: yp, last: false, next: pav[k + 1] });
       });
     } else { addPlane([0, -1, 0], [0, -0.45, 0], 101, -2); }
 
@@ -182,7 +203,7 @@
 
   var cacheKey = '', cacheFaces = null;
   function solid() {
-    var key = JSON.stringify([steps.map(function (s) { return [s.type, s.angle, s.indexes]; }),
+    var key = JSON.stringify([steps.map(function (s) { return [s.type, s.angle, s.indexes, s.rIn]; }),
       wheelSize, (typeof gemShape !== 'undefined' ? gemShape : ''), (typeof gemRatio !== 'undefined' ? gemRatio : '')]);
     if (key === cacheKey && cacheFaces) return cacheFaces;
     var faces = cube(4);
@@ -211,5 +232,5 @@
   }
 
   window._t3BuildGeomForGroup = buildGroup;
-  window.GemSolid = { faces: solid, planes: planesFromSteps };
+  window.GemSolid = { faces: solid, planes: planesFromSteps, rings: function () { solid(); return RINGS.slice(); } };
 })();
