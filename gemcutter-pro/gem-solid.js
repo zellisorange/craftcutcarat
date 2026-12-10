@@ -29,6 +29,7 @@
   function girdleScale(phi) {            // 1 for round stones; shape-aware otherwise
     try {
       if (typeof gemShape !== 'undefined' && gemShape === 'emerald' && typeof emeraldSupport === 'function') return emeraldSupport(phi);
+      if (window.GemShapes && GemShapes.has && GemShapes.has(gemShape)) return GemShapes.support(phi);
       var p = girdlePoint(phi, 1, 0, 0, 1); return Math.hypot(p[0], p[1]) || 1;
     }
     catch (e) { return 1; }
