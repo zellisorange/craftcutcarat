@@ -66,6 +66,7 @@
     }
     build('marquise', 'Marquise', 'd2', lens(1.4, 0.62));
     build('eye', 'Eye', 'd2', lens(1.0, 0.708));
+    build('eyev', 'Eye (points at 25/73)', 'd2', lens(1.0, 0.708).map(function (q) { return [q[1], q[0]]; }));
     // Pear: teardrop, point toward index 1
     pts = [];
     for (i = 0; i < 360; i++) { t = i * Math.PI / 360; pts.push([1.25 * Math.cos(t), 0.95 * Math.sin(t) * Math.sin(t / 2)]); }
@@ -102,7 +103,7 @@
   };
 
   /* ---------- shape buttons ---------- */
-  var EXTRA = ['marquise', 'eye', 'pear', 'heart', 'triangle', 'radiant'];
+  var EXTRA = ['marquise', 'eye', 'eyev', 'pear', 'heart', 'triangle', 'radiant'];
   window.setShape = function (s) {
     gemShape = s;
     gemRatio = (s === 'oval') ? 1.3 : 1.0;

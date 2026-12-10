@@ -89,9 +89,23 @@
     //       the last tier meets the table edge and the table cut closes it -----
     var yT;
     RINGS = [];
+    // imported "meet the girdle" designs: steep girdle-kite tiers (belt) all start at the girdle together
+    var beltC = crown.filter(function (s) { return s.belt; }), rbC = 1, yC = GT;
+    if (beltC.length && beltC.length < crown.length) {
+      crown = crown.filter(function (s) { return !s.belt; });
+      rbC = 0.72; var tb = 0;
+      beltC.forEach(function (tier) {
+        var t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp; tb += t;
+        tier.indexes.forEach(function (idx) {
+          var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi), dd = dist(1, phi);
+          addPlane([t * c, 1, t * sn], [dd * c, GT, dd * sn], grp, tier.id);
+        });
+      });
+      yC = GT + (1 - rbC) * (tb / beltC.length) * unitW();
+    }
     if (crown.length) {
-      var cb = bounds(crown, 1, RT, false);
-      var y = GT;
+      var cb = bounds(crown, rbC, RT, false);
+      var y = yC;
       crown.forEach(function (tier, k) {
         var r0 = cb[k], t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
         tier.indexes.forEach(function (idx) {
@@ -109,7 +123,28 @@
 
     // ----- pavilion tiers: tier 1 meets the girdle, each next tier meets the one
     //       before, the last tier ends exactly at the culet tip -----
-    if (pav.length) {
+    // imported designs with a "form culet point" main tier: that tier is a cone through the culet,
+    // the steeper tiers are cut from the girdle edge (they keep the girdle level)
+    var coneP = pav.filter(function (s) { return s.cone; })[0], pavDone = false;
+    if (coneP) {
+      var Rm = 0; for (var q = 0; q < 360; q++) Rm = Math.max(Rm, girdleScale(q * Math.PI / 180));
+      var tc = Math.tan(rad(coneP.angle)), D = tc * Rm;
+      coneP.indexes.forEach(function (idx) {
+        var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi);
+        addPlane([tc * c, -1, tc * sn], [0, -D, 0], STYPE[coneP.type].grp, coneP.id);
+      });
+      pav.forEach(function (tier) {
+        if (tier === coneP) return;
+        var t = Math.tan(rad(tier.angle)), grp = STYPE[tier.type].grp;
+        tier.indexes.forEach(function (idx) {
+          var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi), dp = dist(1, phi);
+          addPlane([t * c, -1, t * sn], [dp * c, GB, dp * sn], grp, tier.id);
+        });
+      });
+      pavDone = true;
+    }
+    if (pavDone) { /* done above */ }
+    else if (pav.length) {
       var pb = bounds(pav, 1, 0, true);
       var yp = GB;
       pav.forEach(function (tier, k) {
@@ -220,13 +255,88 @@
     return res;
   }
 
+  /* ---------- designs that give "meet" instructions: cut the tiers in order, each plane is
+     set so it touches the vertex where the facets named in its "Meet ..." list come together ---------- */
+  function solveMeet() {
+    var faces = cube(4), byLabel = {}, RINGSX = [];
+    RINGS = [];
+    function vkey(p) { return Math.round(p[0] * 2e4) + ',' + Math.round(p[1] * 2e4) + ',' + Math.round(p[2] * 2e4); }
+    var Rm = 0; for (var q = 0; q < 360; q++) Rm = Math.max(Rm, girdleScale(q * Math.PI / 180));
+    var apexD = null, apexY = null;
+    steps.forEach(function (tier) {
+      var m = STYPE[tier.type]; if (!m || tier.type === 'T') return;
+      byLabel[tier.type] = tier.id;
+      var t = Math.tan(rad(tier.angle)), sec = m.section, grp = m.grp;
+      var i0 = tier.indexes[0], phi0 = az(i0);
+      var N0 = sec === 'Girdle' ? [Math.cos(phi0), 0, Math.sin(phi0)] : [t * Math.cos(phi0), sec === 'Pavilion' ? -1 : 1, t * Math.sin(phi0)];
+      N0 = norm(N0);
+      var d0;
+      if (sec === 'Girdle') { d0 = girdleScale(phi0); }
+      else if (sec === 'Crown' && tier.fcp === 'meet' && apexY !== null) { d0 = dot(N0, [0, apexY, 0]); }
+      else if (sec === 'Pavilion' && tier.cone) {
+        if (apexD === null) apexD = Math.tan(rad(tier.angle)) * Rm;
+        d0 = dot(N0, [0, -apexD, 0]);
+      } else {
+        // vertices of the stone so far, with the tiers that meet there
+        var V = {}, want = {}, nw = 0;
+        (tier.meet || []).forEach(function (lb) { if (byLabel[lb] !== undefined && !want[byLabel[lb]]) { want[byLabel[lb]] = 1; nw++; } });
+        faces.forEach(function (f) { f.v.forEach(function (p) {
+          var k = vkey(p), e = V[k] || (V[k] = { p: p, t: {} }); e.t[f.tid] = 1; }); });
+        var cand = [], bs = -1;
+        Object.keys(V).forEach(function (k) {
+          var e = V[k], p = e.p, sc = 0;
+          if (Math.abs(p[0]) > 3 || Math.abs(p[1]) > 3 || Math.abs(p[2]) > 3) return;
+          Object.keys(want).forEach(function (w) { if (e.t[w]) sc++; });
+          var ang = Math.hypot(p[0], p[2]) < 1e-3 ? 0 : Math.abs(((Math.atan2(p[2], p[0]) - phi0 + Math.PI * 3) % (2 * Math.PI)) - Math.PI);
+          cand.push({ p: p, sc: sc, ang: ang });
+          if (sc > bs) bs = sc;
+        });
+        // try every vertex that meets the most named tiers; keep the one whose plane
+        // makes all of this tier's facets and removes none of the earlier ones
+        var cnt0 = {}; faces.forEach(function (f) { cnt0[f.tid] = (cnt0[f.tid] || 0) + 1; });
+        var best = null, bScore = 1e18, tried = {}, RELAX = 0;
+        for (var pass = 0; pass < 3; pass++) {
+          RELAX = pass; if (best && bScore < 1000) break;
+        cand.filter(function (c) { return c.sc >= Math.max(1, bs - (RELAX || 0)) && bs > 0; }).sort(function (x, y) { return x.ang - y.ang; }).slice(0, 40).forEach(function (c) {
+          var dd = dot(N0, c.p), key = Math.round(dd * 1e5); if (tried[key]) return; tried[key] = 1;
+          var f2 = faces;
+          tier.indexes.forEach(function (idx) {
+            var ph = az(idx), cc = Math.cos(ph), ss = Math.sin(ph);
+            var Ni = norm(sec === 'Girdle' ? [cc, 0, ss] : [t * cc, sec === 'Pavilion' ? -1 : 1, t * ss]);
+            f2 = cut(f2, { n: Ni, d: dd, g: grp, tid: tier.id });
+          });
+          var c1 = {}; f2.forEach(function (f) { c1[f.tid] = (c1[f.tid] || 0) + 1; });
+          var vanished = 0, lost = 0;
+          Object.keys(cnt0).forEach(function (k) { var a0 = cnt0[k], a1 = c1[k] || 0; if (a1 === 0) vanished++; if (a1 < a0) lost += a0 - a1; });
+          var missing = Math.max(0, tier.indexes.length - (c1[tier.id] || 0));
+          var score = vanished * 1000 + missing * 100 + lost + c.ang;
+          if (score < bScore) { bScore = score; best = c.p; }
+        });
+        }
+        if (nw === 0 || !best) {                      // "establish girdle width": through the girdle edge
+          var dd = girdleScale(phi0); best = [dd * Math.cos(phi0), sec === 'Crown' ? GT : GB, dd * Math.sin(phi0)];
+        }
+        d0 = dot(N0, best);
+        if (sec === 'Crown' && tier.fcp === 'form' && Math.abs(N0[1]) > 1e-6) apexY = d0 / N0[1];
+      }
+      tier.indexes.forEach(function (idx) {
+        var phi = az(idx), c = Math.cos(phi), sn = Math.sin(phi);
+        var N = sec === 'Girdle' ? [c, 0, sn] : [t * c, sec === 'Pavilion' ? -1 : 1, t * sn];
+        N = norm(N);
+        faces = cut(faces, { n: N, d: d0, g: grp, tid: tier.id });
+      });
+    });
+    return faces;
+  }
+
   var cacheKey = '', cacheFaces = null;
   function solid() {
-    var key = JSON.stringify([steps.map(function (s) { return [s.type, s.angle, s.indexes, s.rIn]; }),
+    var key = JSON.stringify([steps.map(function (s) { return [s.type, s.angle, s.indexes, s.rIn, s.belt, s.cone, s.meet, s.fcp]; }),
       wheelSize, (typeof gemShape !== 'undefined' ? gemShape : ''), (typeof gemRatio !== 'undefined' ? gemRatio : '')]);
     if (key === cacheKey && cacheFaces) return cacheFaces;
-    var faces = cube(4);
-    planesFromSteps().forEach(function (pl) { faces = cut(faces, pl); });
+    var faces;
+    if (steps.some(function (s) { return s.meet; })) faces = solveMeet();
+    else { faces = cube(4); planesFromSteps().forEach(function (pl) { faces = cut(faces, pl); }); }
     cacheFaces = cleanFaces(faces); cacheKey = key;
     return cacheFaces;
   }
