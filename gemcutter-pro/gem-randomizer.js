@@ -223,12 +223,8 @@
     var ug = crown.filter(function (r) { return r.type === 'UG'; })[0];
     var gIdx = ug ? ug.indexes : layoutFor(rng, n, 'pair').indexes;
     var girdle = [{ type: 'G1', angle: 90, indexes: gIdx, note: 'Girdle — ' + gIdx.length }];
-    if (rng() < 0.25) {
-      var g2 = layoutFor(rng, n, pick(rng, ['both', 'main', 'star']));
-      if (g2.indexes.join(',') !== gIdx.join(',')) {
-        girdle.push({ type: 'G2', angle: 90, indexes: g2.indexes, note: 'Girdle break — ' + g2.indexes.length });
-      }
-    }
+    // the girdle is ONE row only (these draws are kept so the same seed still gives the same design)
+    if (rng() < 0.25) { layoutFor(rng, n, pick(rng, ['both', 'main', 'star'])); }
 
     // ---- keep the facet count sensible for a human to cut ----
     var budget = Math.min(260, 20 * n);
