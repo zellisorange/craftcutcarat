@@ -2887,6 +2887,7 @@
       <button class="admin-sidebar-btn" onclick="adminShowDept('pricecalc',this)">💰 Price Calculator</button>
       <button class="admin-sidebar-btn" onclick="adminShowDept('scout',this)">🔍 AliExpress Scout</button>
       <button class="admin-sidebar-btn" onclick="adminShowDept('invoices',this)">🧾 Invoices</button>
+      <button class="admin-sidebar-btn" onclick="adminShowDept('batch',this)">🪄 Batch Product Tool</button>
     </div>
 
     <!-- MAIN CONTENT -->
@@ -5309,6 +5310,7 @@ function adminShowDept(dept, btn){
   document.querySelectorAll('.admin-sidebar-btn').forEach(b => b.classList.remove('active'));
   if(btn) btn.classList.add('active');
 
+  if(dept==='batch'){ renderBatchTool(); return; }
   if(dept==='scout'){
       document.getElementById('adminMain').innerHTML = `
         <div class="admin-section-header">
@@ -6514,5 +6516,6 @@ function closeGemCutter(){
   schedule();
 })();
 </script>
+<script src="admin-batch.js"></script>
 </body>
 </html>
