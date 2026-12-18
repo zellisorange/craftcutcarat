@@ -28,6 +28,7 @@ exports.handler = async () => {
 
   const items = products.map(p => {
     if (!p || !p.id || !p.name || deleted.includes(p.id) || !(p.dept === 'finished' || p.handmade)) return '';
+    if (/ivory/i.test(String(p.name) + ' ' + String(p.sub || '') + ' ' + String(p.desc || ''))) return '';
     const image = absUrl(p.img);
     const price = parseFloat(String(p.sale || p.price || '').replace(/[^0-9.]/g, ''));
     if (!image || !(price > 0)) return '';
