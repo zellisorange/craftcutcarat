@@ -167,7 +167,17 @@ function ccEditCtl(i){
 function drawBook(){
   track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}" style="flex-basis:min(88%,420px);position:relative">${ccEditCtl(i)}<a href="${dsrc(d)}" target="_blank" rel="noopener" title="Tap to enlarge"><div class="img" style="height:auto;min-height:260px"><img src="${dsrc(d)}" alt="${esc(d.name)} cut diagram" loading="lazy" style="width:100%;height:auto"></div></a><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><p class="note">${esc(d.facets)} facets · by ${esc(d.by)} · tap picture to enlarge</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
 }
+function rsrc(r){return r.src||('/rough/'+slug(r.name)+'.jpg')}
+function rCtl(i,r){
+  if(!window.CCC_EDIT)return '';
+  var b='display:inline-block;border-radius:6px;color:#fff;font-size:13px;line-height:1;padding:5px 8px;cursor:pointer;margin-right:4px';
+  var out=r.stock===false;
+  return '<span style="position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;z-index:5"><span data-ract="stock" data-k="'+i+'" style="'+b+';background:'+(out?'rgba(200,40,40,.9)':'rgba(30,140,70,.9)')+'">'+(out?'Out of stock':'In stock')+' ⇄</span><span data-ract="del" data-k="'+i+'" style="'+b+';background:rgba(200,40,40,.9)">✕</span></span>';
+}
 function drawRough(){
+  rough.innerHTML=ROUGH.map((r,i)=>{const out=r.stock===false;return `<button type="button" class="r${picks.has(r.name)?' sel':''}${out?' out':''}" data-i="${i}" style="position:relative">${rCtl(i,r)}<img src="${rsrc(r)}" alt="${esc(r.name)} rough" loading="lazy" onerror="this.remove()" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block"><b>${esc(r.name)}</b>${esc(r.colour)}<br><span class="tag${r.type==='Lab'?' lab':''}">${esc(r.type)}</span> <span class="tag ${out?'outt':'in'}">${out?'Out of stock':'In stock'}</span><small>Size: ${esc(r.size)}</small></button>`}).join('');
+}
+function drawRoughOld(){
   rough.innerHTML=ROUGH.map((r,i)=>`<button type="button" class="r${picks.has(r.name)?' sel':''}" data-i="${i}"><img src="/rough/${slug(r.name)}.jpg" alt="${esc(r.name)} rough" loading="lazy" onerror="this.remove()" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block"><b>${esc(r.name)}</b>${esc(r.colour)}<br><span class="tag${r.type==='Lab'?' lab':''}">${esc(r.type)}</span><small>Size: ${esc(r.size)}</small></button>`).join('');
 }
 function sum(){
@@ -175,7 +185,7 @@ function sum(){
   document.getElementById('sum').innerHTML=(cut||p.length)?`<b>Cut:</b> ${cut?esc(cut):'not chosen yet'}<br><b>Rough:</b> ${p.length?esc(p.join(', ')):'not chosen yet'}`:'Nothing chosen yet.';
 }
 track.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;cut=DIAGRAMS[b.dataset.i].name;drawBook();sum()});
-rough.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const n=ROUGH[b.dataset.i].name;picks.has(n)?picks.delete(n):picks.add(n);drawRough();sum()});
+rough.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;if(ROUGH[b.dataset.i].stock===false||window.CCC_EDIT)return;const n=ROUGH[b.dataset.i].name;picks.has(n)?picks.delete(n):picks.add(n);drawRough();sum()});
 document.getElementById('prev').onclick=()=>track.scrollBy({left:-280,behavior:'smooth'});
 document.getElementById('next').onclick=()=>track.scrollBy({left:280,behavior:'smooth'});
 document.getElementById('f').addEventListener('submit',async e=>{
@@ -324,6 +334,108 @@ drawBook();drawRough();sum();
     doSave().then(function(r){
       if(r.ok)say('Saved ✓');
       else{DIAGRAMS.splice.apply(DIAGRAMS,[0,DIAGRAMS.length].concat(backup));drawBook();say('Not saved: '+r.msg,true);}
+    });
+  },true);
+})();
+</script>
+<script>
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.r.out{opacity:.55}.r.out img{filter:grayscale(.6)}.tag.in{background:#E3F4E6;border-color:#7cc58a;color:#1d6b35}.tag.outt{background:#FBE3E3;border-color:#e58a8a;color:#a02828}';
+  document.head.appendChild(st);
+
+  // Load saved rough list (falls back to the built-in list if none saved)
+  fetch('/.netlify/functions/get-rough').then(function(r){return r.json()}).then(function(j){
+    if(j&&Array.isArray(j.list)){ROUGH.splice.apply(ROUGH,[0,ROUGH.length].concat(j.list));drawRough();}
+  }).catch(function(){});
+
+  var isAdmin=false;
+  try{var u=JSON.parse(localStorage.getItem('gg_user')||'null');isAdmin=!!(u&&u.isAdmin);}catch(e){}
+  if(!isAdmin)return;
+  var editBtn=document.getElementById('cccEdit');
+  if(!editBtn)return;
+
+  function token(){
+    var t=sessionStorage.getItem('ccc_rv_token')||'';
+    if(!t){t=(prompt('Enter your review admin token:')||'').trim();if(t)sessionStorage.setItem('ccc_rv_token',t);}
+    return t;
+  }
+  function doSave(extra){
+    var t=token();
+    if(!t)return Promise.resolve({ok:false,msg:'No token entered'});
+    return fetch('/.netlify/functions/save-rough',{method:'POST',headers:{'Content-Type':'application/json','x-admin-token':t},body:JSON.stringify(Object.assign({list:ROUGH},extra||{}))})
+      .then(function(r){
+        if(r.status===401){sessionStorage.removeItem('ccc_rv_token');return {ok:false,msg:'Wrong token'};}
+        return r.json().then(function(j){return r.ok?{ok:true,list:j.list}:{ok:false,msg:(j&&j.error)||('Error '+r.status)}});
+      }).catch(function(e){return {ok:false,msg:e.message}});
+  }
+  function imageToJpeg(file){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onload=function(){var im=new Image();im.onload=function(){
+        var sc=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+        var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',0.85));
+      };im.onerror=rej;im.src=fr.result;};
+      fr.onerror=rej;fr.readAsDataURL(file);
+    });
+  }
+
+  var panel=document.createElement('div');
+  panel.style.cssText='display:none;margin:12px 0;max-width:460px';
+  panel.innerHTML='<button type="button" id="rAddBtn" style="padding:8px 18px;border-radius:8px;border:0;background:#c9a24a;color:#1a1640;font-weight:600;cursor:pointer">＋ Add rough</button> <span id="rStatus" style="margin-left:8px;font-size:13px"></span>'+
+    '<div id="rForm" style="display:none;margin-top:10px;padding:12px;border:1px solid #8884;border-radius:10px">'+
+      '<input id="rN" placeholder="Name (e.g. Mystic Topaz)" style="width:100%;margin-bottom:6px;padding:7px">'+
+      '<input id="rC" placeholder="Colour" style="width:100%;margin-bottom:6px;padding:7px">'+
+      '<select id="rT" style="width:100%;margin-bottom:6px;padding:7px"><option>Natural</option><option>Lab</option></select>'+
+      '<input id="rS" placeholder="Size (e.g. Small to medium)" style="width:100%;margin-bottom:6px;padding:7px">'+
+      '<label style="display:block;font-size:13px;margin-bottom:4px">Photo (optional)</label>'+
+      '<input id="rF" type="file" accept="image/*" style="margin-bottom:6px">'+
+      '<img id="rPrev" style="display:none;width:100%;max-height:200px;object-fit:contain;border-radius:6px;margin-bottom:8px">'+
+      '<button type="button" id="rGo" style="padding:8px 18px;border-radius:8px;border:0;background:#c9a24a;color:#1a1640;font-weight:600;cursor:pointer">Add to rough list</button> '+
+      '<button type="button" id="rCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer">Cancel</button>'+
+    '</div>';
+  rough.parentNode.insertBefore(panel,rough.nextSibling);
+  var status=panel.querySelector('#rStatus'),form=panel.querySelector('#rForm'),pending=null;
+  function say(m,bad){status.textContent=m;status.style.color=bad?'#e66':'#7c7';}
+
+  editBtn.addEventListener('click',function(){
+    panel.style.display=window.CCC_EDIT?'block':'none';
+    if(!window.CCC_EDIT)form.style.display='none';
+    drawRough();
+  });
+  panel.querySelector('#rAddBtn').onclick=function(){pending=null;panel.querySelector('#rPrev').style.display='none';panel.querySelector('#rF').value='';form.style.display='block';};
+  panel.querySelector('#rCancel').onclick=function(){form.style.display='none';pending=null;say('');};
+  panel.querySelector('#rF').onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    imageToJpeg(f).then(function(d){pending=d;var im=panel.querySelector('#rPrev');im.src=d;im.style.display='block';}).catch(function(){say('Could not read that photo',true);});
+  };
+  panel.querySelector('#rGo').onclick=function(){
+    var name=panel.querySelector('#rN').value.trim();
+    if(!name){say('Add a name first',true);return;}
+    var id='r'+Date.now();
+    var entry={id:id,name:name,colour:panel.querySelector('#rC').value.trim()||'—',type:panel.querySelector('#rT').value,size:panel.querySelector('#rS').value.trim()||'Many sizes',stock:true};
+    ROUGH.push(entry);say('Saving…');
+    doSave(pending?{imageId:id,imageData:pending}:{}).then(function(r){
+      if(r.ok){ROUGH.splice.apply(ROUGH,[0,ROUGH.length].concat(r.list));drawRough();form.style.display='none';
+        panel.querySelector('#rN').value='';panel.querySelector('#rC').value='';panel.querySelector('#rS').value='';pending=null;say('Added ✓');}
+      else{ROUGH.pop();drawRough();say('Not saved: '+r.msg,true);}
+    });
+  };
+
+  // stock toggle + delete (capture so the card's own pick-click doesn't fire)
+  rough.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ract]');if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    var k=parseInt(b.dataset.k,10),act=b.dataset.ract,backup=JSON.parse(JSON.stringify(ROUGH));
+    if(act==='stock'){ROUGH[k].stock=(ROUGH[k].stock===false);}
+    else if(act==='del'){if(!confirm('Remove "'+ROUGH[k].name+'" from the rough list?'))return;picks.delete(ROUGH[k].name);ROUGH.splice(k,1);}
+    else return;
+    drawRough();say('Saving…');
+    doSave().then(function(r){
+      if(r.ok)say('Saved ✓');
+      else{ROUGH.splice.apply(ROUGH,[0,ROUGH.length].concat(backup));drawRough();say('Not saved: '+r.msg,true);}
     });
   },true);
 })();
