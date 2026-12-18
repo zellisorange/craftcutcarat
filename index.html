@@ -2764,6 +2764,12 @@
   <div style="max-width:720px;margin:1.75rem auto 0;padding-top:1rem;border-top:0.5px solid var(--border);text-align:center;font-size:13px;line-height:1.7;color:var(--text-muted);opacity:1;">
     Shipping disclosure: Our faceted gemstones are cut and polished by hand in Cambridge, Ontario, Canada. Some other shop items (such as certain supplies, merchandise and accessories) are sourced from third-party suppliers and may be drop shipped directly from the supplier, including from suppliers in China, rather than from our Cambridge studio. Items drop shipped this way can have longer delivery times and may arrive in separate packages. Each product page shows where the item ships from. Questions? Email hello@craftcutcarat.com.
   </div>
+<div style="text-align:center;padding:12px 0 24px;font-size:13px;">
+  <a href="/gems" style="color:var(--text-muted);text-decoration:underline;">All gemstones</a> ·
+  <a href="/custom-cuts" style="color:var(--text-muted);text-decoration:underline;">Custom cuts</a> ·
+  <a href="/process" style="color:var(--text-muted);text-decoration:underline;">Our process</a> ·
+  <a href="/history" style="color:var(--text-muted);text-decoration:underline;">History</a>
+</div>
 </footer>
 
 <!-- ══ CART DRAWER ══ -->
@@ -4821,6 +4827,7 @@ async function openProductModalBase(item){
                 ${specRows}
           <div id="pmOptions"></div>
         <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.price}</div>
+        ${item.id ? `<a href="/gem/${encodeURIComponent(item.id)}" style="display:inline-block;font-size:12px;color:var(--text-muted);margin:-1rem 0 1.25rem;text-decoration:underline;">View full page ↗</a>` : ''}
         <div style="display:flex;gap:10px;">
           <button onclick="pmAddFromModal()" style="flex:1;padding:13px;background:var(--tz-mid);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;">🛒 Add to Cart</button>
           ${item.etsy ? `<a href="${item.etsy}" target="_blank" style="padding:13px 18px;background:rgba(239,159,39,0.15);border:0.5px solid rgba(239,159,39,0.4);border-radius:var(--radius-sm);color:var(--gold);font-size:13px;text-decoration:none;display:flex;align-items:center;">Buy on Etsy →</a>` : ''}

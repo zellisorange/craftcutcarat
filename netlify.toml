@@ -7,3 +7,19 @@
 
 [functions]
   node_bundler = "nft"
+
+[[redirects]]
+  from = "/gem/:id"
+  to = "/.netlify/functions/gem-page?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/gems"
+  to = "/.netlify/functions/gems-index"
+  status = 200
