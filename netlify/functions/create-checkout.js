@@ -35,7 +35,7 @@ exports.handler = async (event) => {
     }
     const canadaOnly = items.some(item => /^CAONL/i.test(String(item.id || '')));
     const goodsTotal = items.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
-    const insuredShipCents = goodsTotal >= 300 ? 0 : (goodsTotal > 100 ? 2400 + Math.round(goodsTotal * 2.25) : null);
+    const insuredShipCents = goodsTotal >= 300 ? 0 : (goodsTotal > 100 ? 2800 : null);
 
     const line_items = items.map(item => ({
       price_data: {
