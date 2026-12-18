@@ -2768,7 +2768,8 @@
   <a href="/gems" style="color:var(--text-muted);text-decoration:underline;">All gemstones</a> ·
   <a href="/custom-cuts" style="color:var(--text-muted);text-decoration:underline;">Custom cuts</a> ·
   <a href="/process" style="color:var(--text-muted);text-decoration:underline;">Our process</a> ·
-  <a href="/history" style="color:var(--text-muted);text-decoration:underline;">History</a>
+  <a href="/history" style="color:var(--text-muted);text-decoration:underline;">History</a> ·
+  <a href="#" onclick="wholesaleEntry();return false;" style="color:var(--text-muted);text-decoration:underline;">Wholesale</a>
 </div>
 </footer>
 
@@ -4092,6 +4093,14 @@ function acctWholesaleSubmit() {
       if (btn) { btn.disabled = false; btn.textContent = 'Send application'; }
       toast('Could not send. Please try again.');
     });
+}
+function wholesaleEntry() {
+  if (!currentUser) {
+    toast('Create a free account or sign in to apply for wholesale');
+    openAuth('signup');
+    return;
+  }
+  openAcctPage('wholesale');
 }
 function openAccount() {
   if (!currentUser) { openAuth('login'); return; }
