@@ -41,7 +41,7 @@ exports.handler = async (event) => {
   }
 
   const p = products.find(x => String(x.id) === String(id));
-  if (!p || deleted.includes(p.id)) return notFound();
+  if (!p || deleted.includes(p.id) || !(p.dept === 'finished' || p.handmade)) return notFound();
 
   const url = SITE + '/gem/' + encodeURIComponent(p.id);
   const name = p.name || 'Faceted gemstone';

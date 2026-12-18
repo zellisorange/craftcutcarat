@@ -4827,7 +4827,7 @@ async function openProductModalBase(item){
                 ${specRows}
           <div id="pmOptions"></div>
         <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.price}</div>
-        ${item.id ? `<a href="/gem/${encodeURIComponent(item.id)}" style="display:inline-block;font-size:12px;color:var(--text-muted);margin:-1rem 0 1.25rem;text-decoration:underline;">View full page ↗</a>` : ''}
+        ${(item.id && (item.dept==='finished'||item.handmade)) ? `<a href="/gem/${encodeURIComponent(item.id)}" style="display:inline-block;font-size:12px;color:var(--text-muted);margin:-1rem 0 1.25rem;text-decoration:underline;">View full page ↗</a>` : ''}
         <div style="display:flex;gap:10px;">
           <button onclick="pmAddFromModal()" style="flex:1;padding:13px;background:var(--tz-mid);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;">🛒 Add to Cart</button>
           ${item.etsy ? `<a href="${item.etsy}" target="_blank" style="padding:13px 18px;background:rgba(239,159,39,0.15);border:0.5px solid rgba(239,159,39,0.4);border-radius:var(--radius-sm);color:var(--gold);font-size:13px;text-decoration:none;display:flex;align-items:center;">Buy on Etsy →</a>` : ''}

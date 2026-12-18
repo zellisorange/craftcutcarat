@@ -26,7 +26,7 @@ exports.handler = async () => {
     try { const d = await store.get('deleted.json', { type: 'text' }); if (d) deleted = JSON.parse(d); } catch (e) {}
   } catch (e) {}
 
-  const live = products.filter(p => p && p.id && p.name && !deleted.includes(p.id));
+  const live = products.filter(p => p && p.id && p.name && !deleted.includes(p.id) && (p.dept === 'finished' || p.handmade));
 
   const cards = live.map(p => {
     const img = absUrl(p.img);

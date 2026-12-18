@@ -27,7 +27,7 @@ exports.handler = async () => {
   } catch (e) {}
 
   const items = products.map(p => {
-    if (!p || !p.id || !p.name || deleted.includes(p.id)) return '';
+    if (!p || !p.id || !p.name || deleted.includes(p.id) || !(p.dept === 'finished' || p.handmade)) return '';
     const image = absUrl(p.img);
     const price = parseFloat(String(p.sale || p.price || '').replace(/[^0-9.]/g, ''));
     if (!image || !(price > 0)) return '';

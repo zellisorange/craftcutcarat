@@ -35,7 +35,7 @@ exports.handler = async () => {
   );
 
   products.forEach(p => {
-    if (!p || !p.id || deleted.includes(p.id)) return;
+    if (!p || !p.id || deleted.includes(p.id) || !(p.dept === 'finished' || p.handmade)) return;
     urls.push('  <url><loc>' + xmlEsc(SITE + '/gem/' + encodeURIComponent(p.id)) + '</loc><lastmod>' + today + '</lastmod><priority>0.9</priority></url>');
   });
 
