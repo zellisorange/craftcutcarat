@@ -46,8 +46,9 @@ exports.handler = async (event) => {
   const url = SITE + '/gem/' + encodeURIComponent(p.id);
   const name = p.name || 'Faceted gemstone';
   const sub = p.sub ? ' - ' + p.sub : '';
+  const handmade = !/aliexpress|drop\s*ship/i.test(String(p.sub || '') + ' ' + String(p.desc || ''));
   const desc = (p.desc && String(p.desc).trim()) ||
-    (name + sub + '. Precision hand-cut in Cambridge, Ontario, Canada by Ellis St. Croix.');
+    (name + sub + (handmade ? '. Precision hand-cut in Cambridge, Ontario, Canada by Ellis St. Croix.' : '. Sold by Craft Cut Carat, Cambridge, Ontario, Canada.'));
   const image = absUrl(p.img);
   const priceNum = parseFloat(String(p.sale || p.price || '').replace(/[^0-9.]/g, ''));
   const inStock = p.status === 'instock';
@@ -102,10 +103,10 @@ exports.handler = async (event) => {
     '<nav><a href="/">Craft Cut Carat</a></nav>\n' +
     '<h1>' + esc(name) + '</h1>\n' +
     (p.sub ? '<p class="sub">' + esc(p.sub) + '</p>\n' : '') +
-    '<img src="' + esc(image) + '" alt="' + esc(name) + ' hand-cut by Craft Cut Carat">\n' +
+    '<img src="' + esc(image) + '" alt="' + esc(name) + '">\n' +
     (priceNum > 0 ? '<div class="price">$' + priceNum.toFixed(2) + ' CAD' + (inStock ? '' : ' (currently unavailable)') + '</div>\n' : '') +
     '<p>' + esc(desc) + '</p>\n' + buyLink +
-    '\n<p style="margin-top:40px;opacity:.6">Hand-cut in Cambridge, Ontario, Canada by Ellis St. Croix. <a href="/">See all stones</a></p>\n' +
+    '\n<p style="margin-top:40px;opacity:.6">' + (handmade ? 'Hand-cut in Cambridge, Ontario, Canada by Ellis St. Croix. ' : 'Sold by Craft Cut Carat, Cambridge, Ontario, Canada. ') + '<a href="/">See all stones</a></p>\n' +
     '</main></body></html>';
 
   return {

@@ -41,7 +41,7 @@ exports.handler = async () => {
   const html = '<!DOCTYPE html>\n<html lang="en"><head>\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
     '<title>All Gemstones | Craft Cut Carat</title>\n' +
-    '<meta name="description" content="Browse every hand-cut faceted gemstone from Craft Cut Carat in Cambridge, Ontario, Canada: sapphire, ruby, topaz and more.">\n' +
+    '<meta name="description" content="Browse gemstones and finished jewelry from Craft Cut Carat in Cambridge, Ontario, Canada: sapphire, ruby, topaz and more.">\n' +
     '<link rel="canonical" href="' + SITE + '/gems">\n' +
     '<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png?v=2">\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">\n' +
@@ -55,7 +55,7 @@ exports.handler = async () => {
     'a.home{color:#c9a24b}</style>\n</head><body><main>\n' +
     '<a class="home" href="/">&larr; Craft Cut Carat</a>\n' +
     '<h1>All Gemstones</h1>\n' +
-    '<p>Precision faceted gemstones, hand-cut in Cambridge, Ontario, Canada by Ellis St. Croix.</p>\n' +
+    '<p>Faceted gemstones and finished jewelry from Craft Cut Carat in Cambridge, Ontario, Canada.</p>\n' +
     '<ul>\n' + cards + '\n</ul>\n</main></body></html>';
 
   return {
