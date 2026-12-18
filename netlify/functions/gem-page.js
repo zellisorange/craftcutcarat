@@ -19,7 +19,10 @@ const notFound = () => ({
 });
 
 exports.handler = async (event) => {
-  const id = (event.queryStringParameters && event.queryStringParameters.id) || '';
+  const qsId = event.queryStringParameters && event.queryStringParameters.id;
+  let pathId = '';
+  try { pathId = decodeURIComponent(String(event.path || '').split('/').filter(Boolean).pop() || ''); } catch (e) {}
+  const id = (qsId && qsId !== ':id') ? qsId : (pathId !== 'gem-page' ? pathId : '');
   if (!id) return notFound();
 
   let products = [];
