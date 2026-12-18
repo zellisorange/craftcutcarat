@@ -158,8 +158,14 @@ const SHAPES={
 };
 function shapeSvg(k){const s=SHAPES[k]||SHAPES.round;return '<svg viewBox="0 0 100 100" width="150" height="150" fill="#E7E1FA" stroke="#8B5E3C" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">'+s+'<g transform="translate(50 50) scale(.5) translate(-50 -50)" fill="#F6EEDD">'+s+'</g></svg>'}
 function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function dsrc(d){return d.src||('/diagrams/'+slug(d.name)+'.jpg')}
+function ccEditCtl(i){
+  if(!window.CCC_EDIT)return '';
+  var b='pointer-events:auto;border:0;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:1;padding:6px 9px;cursor:pointer;margin-right:4px';
+  return '<div style="position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;z-index:5;pointer-events:none"><span><button type="button" data-act="left" data-k="'+i+'" style="'+b+'">◀</button><button type="button" data-act="right" data-k="'+i+'" style="'+b+'">▶</button></span><button type="button" data-act="del" data-k="'+i+'" style="'+b+';background:rgba(200,40,40,.9)">✕</button></div>';
+}
 function drawBook(){
-  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}" style="flex-basis:min(88%,420px)"><a href="/diagrams/${slug(d.name)}.jpg" target="_blank" rel="noopener" title="Tap to enlarge"><div class="img" style="height:auto;min-height:260px"><img src="/diagrams/${slug(d.name)}.jpg" alt="${esc(d.name)} cut diagram" loading="lazy" style="width:100%;height:auto"></div></a><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><p class="note">${esc(d.facets)} facets · by ${esc(d.by)} · tap picture to enlarge</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
+  track.innerHTML=DIAGRAMS.map((d,i)=>`<div class="page${cut===d.name?' sel':''}" style="flex-basis:min(88%,420px);position:relative">${ccEditCtl(i)}<a href="${dsrc(d)}" target="_blank" rel="noopener" title="Tap to enlarge"><div class="img" style="height:auto;min-height:260px"><img src="${dsrc(d)}" alt="${esc(d.name)} cut diagram" loading="lazy" style="width:100%;height:auto"></div></a><h3>${esc(d.name)}</h3><p>${esc(d.note||'')}</p><p class="note">${esc(d.facets)} facets · by ${esc(d.by)} · tap picture to enlarge</p><button type="button" class="btn${cut===d.name?' alt':''}" data-i="${i}">${cut===d.name?'Chosen ✓':'Choose this cut'}</button></div>`).join('');
 }
 function drawRough(){
   rough.innerHTML=ROUGH.map((r,i)=>`<button type="button" class="r${picks.has(r.name)?' sel':''}" data-i="${i}"><img src="/rough/${slug(r.name)}.jpg" alt="${esc(r.name)} rough" loading="lazy" onerror="this.remove()" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block"><b>${esc(r.name)}</b>${esc(r.colour)}<br><span class="tag${r.type==='Lab'?' lab':''}">${esc(r.type)}</span><small>Size: ${esc(r.size)}</small></button>`).join('');
@@ -186,6 +192,141 @@ document.getElementById('f').addEventListener('submit',async e=>{
   }catch(err){msg.textContent='Network problem. Please try again.';go.disabled=false}
 });
 drawBook();drawRough();sum();
+</script>
+<script>
+(function(){
+  var isAdmin=false;
+  try{var u=JSON.parse(localStorage.getItem('gg_user')||'null');isAdmin=!!(u&&u.isAdmin);}catch(e){}
+
+  // 1) Load the saved list from the server (falls back to the built-in list if none saved)
+  fetch('/.netlify/functions/get-diagrams').then(function(r){return r.json()}).then(function(j){
+    if(j&&Array.isArray(j.list)){DIAGRAMS.splice.apply(DIAGRAMS,[0,DIAGRAMS.length].concat(j.list));drawBook();}
+  }).catch(function(){});
+
+  if(!isAdmin)return;
+
+  function token(){
+    var t=sessionStorage.getItem('ccc_rv_token')||'';
+    if(!t){t=(prompt('Enter your review admin token:')||'').trim();if(t)sessionStorage.setItem('ccc_rv_token',t);}
+    return t;
+  }
+  function doSave(extra){
+    var t=token();
+    if(!t)return Promise.resolve({ok:false,msg:'No token entered'});
+    return fetch('/.netlify/functions/save-diagrams',{method:'POST',headers:{'Content-Type':'application/json','x-admin-token':t},body:JSON.stringify(Object.assign({list:DIAGRAMS},extra||{}))})
+      .then(function(r){
+        if(r.status===401){sessionStorage.removeItem('ccc_rv_token');return {ok:false,msg:'Wrong token'};}
+        return r.json().then(function(j){return r.ok?{ok:true,list:j.list}:{ok:false,msg:(j&&j.error)||('Error '+r.status)}});
+      }).catch(function(e){return {ok:false,msg:e.message}});
+  }
+  function say(m,bad){status.textContent=m;status.style.color=bad?'#e66':'#7c7';}
+
+  // 2) The Edit button + panel under the scroller
+  var bar=document.createElement('div');
+  bar.style.cssText='margin:12px 0;text-align:center';
+  bar.innerHTML='<button type="button" id="cccEdit" style="padding:8px 18px;border-radius:8px;border:1px solid #b99;background:transparent;color:inherit;cursor:pointer">✎ Edit</button>'+
+    '<div id="cccPanel" style="display:none;margin-top:12px;text-align:left;max-width:460px;margin-left:auto;margin-right:auto">'+
+      '<button type="button" id="cccAddBtn" style="padding:8px 18px;border-radius:8px;border:0;background:#c9a24a;color:#1a1640;font-weight:600;cursor:pointer">＋ Add file</button> '+
+      '<input type="file" id="cccFile" accept=".pdf,application/pdf,image/*" style="display:none">'+
+      '<span id="cccStatus" style="margin-left:8px;font-size:13px"></span>'+
+      '<div id="cccForm" style="display:none;margin-top:10px;padding:12px;border:1px solid #8884;border-radius:10px">'+
+        '<img id="cccPrev" style="width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:6px;margin-bottom:8px">'+
+        '<input id="cccN" placeholder="Name of the cut" style="width:100%;margin-bottom:6px;padding:7px">'+
+        '<select id="cccS" style="width:100%;margin-bottom:6px;padding:7px"><option>round</option><option>square</option><option>pentagon</option><option>hexagon</option><option>decagon</option><option>trillion</option><option>marquise</option><option>heart</option><option>emerald</option></select>'+
+        '<input id="cccF" type="number" placeholder="Number of facets" style="width:100%;margin-bottom:6px;padding:7px">'+
+        '<input id="cccB" placeholder="Designer (by)" style="width:100%;margin-bottom:6px;padding:7px">'+
+        '<input id="cccT" placeholder="Short note (optional)" style="width:100%;margin-bottom:8px;padding:7px">'+
+        '<button type="button" id="cccGo" style="padding:8px 18px;border-radius:8px;border:0;background:#c9a24a;color:#1a1640;font-weight:600;cursor:pointer">Add to scroller</button> '+
+        '<button type="button" id="cccCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer">Cancel</button>'+
+      '</div>'+
+    '</div>';
+  var book=document.querySelector('.book');
+  book.parentNode.insertBefore(bar,book.nextSibling);
+  var status=bar.querySelector('#cccStatus'),panel=bar.querySelector('#cccPanel'),form=bar.querySelector('#cccForm'),fileIn=bar.querySelector('#cccFile');
+  var pending=null; // data URL of the picked file as JPEG
+
+  bar.querySelector('#cccEdit').onclick=function(){
+    window.CCC_EDIT=!window.CCC_EDIT;
+    panel.style.display=window.CCC_EDIT?'block':'none';
+    this.textContent=window.CCC_EDIT?'✓ Done editing':'✎ Edit';
+    if(!window.CCC_EDIT){form.style.display='none';}
+    drawBook();
+  };
+  bar.querySelector('#cccAddBtn').onclick=function(){fileIn.value='';fileIn.click();};
+
+  function loadPdfJs(){return new Promise(function(res,rej){
+    if(window.pdfjsLib)return res(window.pdfjsLib);
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(window.pdfjsLib)};
+    s.onerror=rej;document.head.appendChild(s);
+  })}
+  function pdfToJpeg(file){
+    return file.arrayBuffer().then(function(buf){
+      return loadPdfJs().then(function(lib){return lib.getDocument({data:buf}).promise}).then(function(pdf){return pdf.getPage(1)}).then(function(page){
+        var v=page.getViewport({scale:1}),sc=Math.min(3,1600/v.width),vp=page.getViewport({scale:sc});
+        var c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+        return page.render({canvasContext:ctx,viewport:vp}).promise.then(function(){return c.toDataURL('image/jpeg',0.85)});
+      });
+    });
+  }
+  function imageToJpeg(file){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onload=function(){var im=new Image();im.onload=function(){
+        var sc=Math.min(1,1600/im.width),c=document.createElement('canvas');
+        c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+        var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',0.85));
+      };im.onerror=rej;im.src=fr.result;};
+      fr.onerror=rej;fr.readAsDataURL(file);
+    });
+  }
+
+  fileIn.onchange=function(){
+    var f=fileIn.files&&fileIn.files[0];if(!f)return;
+    say('Reading file…');
+    var isPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+    (isPdf?pdfToJpeg(f):imageToJpeg(f)).then(function(data){
+      pending=data;
+      bar.querySelector('#cccPrev').src=data;
+      bar.querySelector('#cccN').value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
+      form.style.display='block';say('');
+    }).catch(function(){say('Could not read that file',true);});
+  };
+  bar.querySelector('#cccCancel').onclick=function(){form.style.display='none';pending=null;say('');};
+
+  bar.querySelector('#cccGo').onclick=function(){
+    var name=bar.querySelector('#cccN').value.trim();
+    if(!pending||!name){say('Add a name first',true);return;}
+    var id='d'+Date.now();
+    var entry={id:id,name:name,shape:bar.querySelector('#cccS').value,facets:bar.querySelector('#cccF').value||'',by:bar.querySelector('#cccB').value.trim()||'Unknown',note:bar.querySelector('#cccT').value.trim()};
+    DIAGRAMS.push(entry);
+    say('Saving…');
+    doSave({imageId:id,imageData:pending}).then(function(r){
+      if(r.ok){DIAGRAMS.splice.apply(DIAGRAMS,[0,DIAGRAMS.length].concat(r.list));drawBook();form.style.display='none';pending=null;say('Added ✓');
+        var t=document.getElementById('track');t.scrollTo({left:t.scrollWidth,behavior:'smooth'});}
+      else{DIAGRAMS.pop();drawBook();say('Not saved: '+r.msg,true);}
+    });
+  };
+
+  // 3) Delete / reorder buttons on each diagram
+  document.getElementById('track').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]');if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    var k=parseInt(b.dataset.k,10),act=b.dataset.act,backup=DIAGRAMS.slice();
+    if(act==='del'){if(!confirm('Remove "'+DIAGRAMS[k].name+'" from the scroller?'))return;DIAGRAMS.splice(k,1);}
+    else if(act==='left'&&k>0){var a=DIAGRAMS[k-1];DIAGRAMS[k-1]=DIAGRAMS[k];DIAGRAMS[k]=a;}
+    else if(act==='right'&&k<DIAGRAMS.length-1){var c=DIAGRAMS[k+1];DIAGRAMS[k+1]=DIAGRAMS[k];DIAGRAMS[k]=c;}
+    else return;
+    drawBook();say('Saving…');
+    doSave().then(function(r){
+      if(r.ok)say('Saved ✓');
+      else{DIAGRAMS.splice.apply(DIAGRAMS,[0,DIAGRAMS.length].concat(backup));drawBook();say('Not saved: '+r.msg,true);}
+    });
+  },true);
+})();
 </script>
 </body>
 </html>
