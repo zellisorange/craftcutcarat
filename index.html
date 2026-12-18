@@ -2071,6 +2071,7 @@
     <button class="nav-link" onclick="location.href='#ourstory'">Our Story</button>
     <button class="nav-link" onclick="window.scrollTo({top: document.getElementById('ccc-sourcing').getBoundingClientRect().top + window.scrollY - document.getElementById('nav').offsetHeight, behavior:'smooth'})">🌍 Sourcing</button>
     <button class="nav-link" onclick="openPricePage()" style="color:var(--gold);border:0.5px solid rgba(239,159,39,0.3);">💰 Price Guide</button>
+    <button class="nav-link" onclick="location.href='/wholesale'">🤝 Wholesale</button>
   </div>
 
 <div class="nav-right">
@@ -2297,6 +2298,7 @@
   <button class="nav-link" onclick="openStoreMenu();toggleDrawer()">🛒 All Departments</button>
   <button class="nav-link" onclick="location.href='#ourstory'">Our Story</button>
   <button class="nav-link" onclick="openPricePage();toggleDrawer();" style="color:var(--gold);">💰 Price Guide</button>
+  <button class="nav-link" onclick="location.href='/wholesale'">🤝 Wholesale</button>
   <button class="nav-link" onclick="openSourcingPanel();toggleDrawer()">🌍 Our Sourcing</button>
   <div style="height:0.5px;background:var(--border);margin:8px 0;"></div>
   <a href="https://www.etsy.com/shop/craftcutcarat" target="_blank" style="display:block;padding:7px 13px;background:var(--gold);color:#1A1640;border-radius:var(--radius-sm);font-size:13px;font-weight:600;text-align:center;text-decoration:none;margin-bottom:6px;">🛒 Buy on Etsy</a>
@@ -2769,7 +2771,7 @@
   <a href="/custom-cuts" style="color:var(--text-muted);text-decoration:underline;">Custom cuts</a> ·
   <a href="/process" style="color:var(--text-muted);text-decoration:underline;">Our process</a> ·
   <a href="/history" style="color:var(--text-muted);text-decoration:underline;">History</a> ·
-  <a href="#" onclick="wholesaleEntry();return false;" style="color:var(--text-muted);text-decoration:underline;">Wholesale</a>
+  <a href="/wholesale" style="color:var(--text-muted);text-decoration:underline;">Wholesale</a>
 </div>
 </footer>
 
@@ -4102,6 +4104,13 @@ function wholesaleEntry() {
   }
   openAcctPage('wholesale');
 }
+(function () {
+  try {
+    if (new URLSearchParams(location.search).get('apply') === 'wholesale') {
+      window.addEventListener('load', function () { setTimeout(wholesaleEntry, 500); });
+    }
+  } catch (e) {}
+})();
 function openAccount() {
   if (!currentUser) { openAuth('login'); return; }
   openAcctPage();
