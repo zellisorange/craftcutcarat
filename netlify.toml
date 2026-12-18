@@ -23,3 +23,8 @@
   from = "/gems"
   to = "/.netlify/functions/gems-index"
   status = 200
+
+[[redirects]]
+  from = "/merchant-feed.xml"
+  to = "/.netlify/functions/merchant-feed"
+  status = 200
