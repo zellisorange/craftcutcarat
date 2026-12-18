@@ -3307,6 +3307,12 @@ ACCT_TABS.profile = function () {
       <label class="acct-label">Email (your sign-in)</label>
       <input class="acct-input" value="${acctEsc(u.email)}" disabled style="background:#F5F4FF;">
     </div>
+    <div class="acct-card" id="acctWholesaleCard">
+      <div style="font-size:14px;font-weight:600;">Wholesale account for jewelers</div>
+      ${p.wholesaleStatus === 'applied'
+        ? '<div style="font-size:13px;color:#6B6499;margin-top:6px;">✓ Application received. We will review it and contact you by email.</div>'
+        : '<div style="font-size:13px;color:#6B6499;margin:6px 0 10px;">Jeweler, retailer or reseller? Apply for a wholesale account.</div><button class="acct-btn" type="button" onclick="acctWholesaleOpen()">Apply for wholesale account</button>'}
+    </div>
     <div class="acct-card">
       <div style="font-size:14px;font-weight:600;">Email communications</div>
       <label class="acct-check"><input type="checkbox" id="pf_optin" ${p.emailOptIn ? 'checked' : ''}> Yes, email me about new stones, restocks and sales. You can change this any time.</label>
@@ -4021,6 +4027,71 @@ function acctSaveProfile() {
   applyAuth();
   toast('Profile saved ✦');
   acctShow('profile');
+}
+function acctWholesaleOpen() { acctShow('wholesale'); }
+ACCT_TABS.wholesale = function () {
+  var p = profGet();
+  var u = currentUser || {};
+  return `
+    <div class="acct-h">Wholesale account for jewelers</div>
+    <div class="acct-sub">Tell us about your business. We review every application and contact you by email.</div>
+    <div class="acct-card">
+      <label class="acct-label" style="margin-top:0;">Business name *</label>
+      <input class="acct-input" id="ws_biz" value="${acctEsc(p.bizName)}">
+      <label class="acct-label">Your name *</label>
+      <input class="acct-input" id="ws_name" value="${acctEsc(u.name)}">
+      <label class="acct-label">Email *</label>
+      <input class="acct-input" id="ws_email" type="email" value="${acctEsc(u.email)}">
+      <label class="acct-label">Phone</label>
+      <input class="acct-input" id="ws_phone" type="tel">
+      <label class="acct-label">Website or social media link</label>
+      <input class="acct-input" id="ws_web">
+      <label class="acct-label">Type of business *</label>
+      <select class="acct-input" id="ws_type">
+        <option value="">Choose one</option>
+        <option>Jeweler / goldsmith</option>
+        <option>Jewelry designer</option>
+        <option>Retail store</option>
+        <option>Online reseller</option>
+        <option>Other</option>
+      </select>
+      <label class="acct-label">City, province/state, country *</label>
+      <input class="acct-input" id="ws_loc">
+      <label class="acct-label">GST/HST or business number (optional)</label>
+      <input class="acct-input" id="ws_tax" value="${acctEsc(p.taxId)}">
+      <label class="acct-label">What are you looking for?</label>
+      <textarea class="acct-input" id="ws_msg" rows="4" placeholder="Stone types, sizes, quantities, custom cuts..."></textarea>
+    </div>
+    <button class="acct-btn" id="ws_btn" onclick="acctWholesaleSubmit()">Send application</button>
+    <button class="acct-btn" type="button" style="background:#fff;color:#444;border:1px solid #ccc;margin-left:8px;" onclick="acctShow('profile')">Cancel</button>
+  `;
+};
+function acctWholesaleSubmit() {
+  var g = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var d = { biz: g('ws_biz'), name: g('ws_name'), email: g('ws_email'), phone: g('ws_phone'), web: g('ws_web'), btype: g('ws_type'), loc: g('ws_loc'), tax: g('ws_tax'), msg: g('ws_msg') };
+  if (!d.biz || !d.name || !d.email || !d.btype || !d.loc) { toast('Please fill in all fields marked *'); return; }
+  if (!/\S+@\S+\.\S+/.test(d.email)) { toast('Please enter a valid email'); return; }
+  var btn = document.getElementById('ws_btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+  var body = new URLSearchParams({
+    'form-name': 'wholesale-application',
+    'business-name': d.biz, 'contact-name': d.name, 'email': d.email, 'phone': d.phone,
+    'website': d.web, 'business-type': d.btype, 'location': d.loc, 'tax-number': d.tax, 'message': d.msg
+  }).toString();
+  fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
+    .then(function (r) {
+      if (!r.ok) throw new Error('bad status');
+      var p = profGet();
+      p.wholesaleStatus = 'applied';
+      p.wholesaleDate = new Date().toISOString();
+      profSet(p);
+      toast('Application sent ✦');
+      acctShow('profile');
+    })
+    .catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = 'Send application'; }
+      toast('Could not send. Please try again.');
+    });
 }
 function openAccount() {
   if (!currentUser) { openAuth('login'); return; }
@@ -6524,5 +6595,18 @@ function closeGemCutter(){
 })();
 </script>
 <script src="admin-batch.js"></script>
+<form name="wholesale-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="wholesale-application">
+  <input name="bot-field">
+  <input name="business-name">
+  <input name="contact-name">
+  <input name="email">
+  <input name="phone">
+  <input name="website">
+  <input name="business-type">
+  <input name="location">
+  <input name="tax-number">
+  <textarea name="message"></textarea>
+</form>
 </body>
 </html>
