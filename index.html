@@ -2817,15 +2817,16 @@
       <span id="cartTotal" style="font-size:20px;font-weight:700;color:var(--tz-bright);">$0.00 CAD</span>
     </div>
     <div id="cartShipNote" style="display:none;font-size:12px;line-height:1.5;color:var(--text-muted);margin:-0.5rem 0 1rem;"></div>
-    <div id="cartShipBox" style="display:none;margin:0 0 1rem;padding:12px;border:0.5px dashed var(--border-light);border-radius:var(--radius-sm);">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">SHIPPING PREVIEW (test mode)</div>
+    <div id="cartShipBox" style="display:block;margin:0 0 1rem;padding:12px;border:0.5px dashed var(--border-light);border-radius:var(--radius-sm);">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">SHIPPING (live insured quote)</div>
       <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <select id="cartCountry" style="flex:0 0 70px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
+        <select id="cartCountry" onchange="cartCountryChanged()" style="flex:0 0 70px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
           <option value="CA">CA</option><option value="US">US</option><option value="GB">GB</option><option value="AU">AU</option>
         </select>
         <input id="cartPostal" placeholder="Postal / ZIP code" style="flex:1;min-width:0;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
         <button onclick="getShipRates()" style="padding:8px 12px;background:var(--gold);color:#1A1640;border:none;border-radius:var(--radius-sm);font-weight:700;cursor:pointer;">Quote</button>
       </div>
+      <input id="cartState" placeholder="State / Province" style="display:none;width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
       <div id="cartRates" style="font-size:13px;color:var(--text);"></div>
     </div>
     <button id="stripeBtn" onclick="stripeCheckout()" style="width:100%;padding:14px;background:var(--gold);color:#1A1640;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">💳 Checkout with Stripe</button>
@@ -5170,9 +5171,7 @@ function renderCart() {
       shipNote.style.display = 'none';
     } else {
       shipNote.style.display = 'block';
-      shipNote.textContent = goods <= 100
-        ? 'Shipping is added at checkout. Canada Post Xpresspost, tracked, with up to $100 coverage included.'
-        : 'Shipping is added at checkout. Orders over $100 within Canada ship by insured courier with signature required, and insurance is included in the shipping price.';
+      shipNote.textContent = 'Enter your postal code and click Quote for a live shipping price. Every order ships tracked, insured for its full value, with signature required.';
     }
   }
   if (cart.length === 0) {
@@ -5237,6 +5236,16 @@ function cartShipSelect(idx) {
   window.cartShip = r;
   document.getElementById('cartTotal').textContent = '$' + cartGrandTotal().toFixed(2) + ' CAD';
 }
+function cartCountryChanged() {
+  var st = document.getElementById('cartState');
+  if (st) st.style.display = document.getElementById('cartCountry').value === 'CA' ? 'none' : 'block';
+  cartShipReset();
+}
+function cartCourier(n) {
+  var b = { fedex: 'FedEx', ups: 'UPS', dhl: 'DHL', gls: 'GLS', purolator: 'Purolator', canpar: 'Canpar' };
+  var k = String(n || '').toLowerCase();
+  return b[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+}
 function cartRatesMsg(text) {
   var box = document.getElementById('cartRates');
   if (box) box.textContent = text;
@@ -5245,7 +5254,9 @@ async function getShipRates() {
   if (!cart.length) return;
   var postal = (document.getElementById('cartPostal').value || '').trim();
   var country = document.getElementById('cartCountry').value;
+  var state = (document.getElementById('cartState').value || '').trim();
   if (postal.length < 3) { cartRatesMsg('Enter your postal code first.'); return; }
+  if (country !== 'CA' && !state) { cartRatesMsg('Enter your state or province too.'); return; }
   cartRatesMsg('Getting insured shipping quotes...');
   try {
     var res = await fetch('/.netlify/functions/flagship-rates', {
@@ -5254,6 +5265,7 @@ async function getShipRates() {
       body: JSON.stringify({
         postal_code: postal,
         country: country,
+        state: state,
         items: cart.map(function (i) { return { price: i.price, quantity: i.quantity }; })
       })
     });
@@ -5264,12 +5276,13 @@ async function getShipRates() {
     }
     if (!data.rates || !data.rates.length) { cartRatesMsg(data.message || 'No shipping options found.'); return; }
     window.cartShipRates = data.rates;
+    window.cartShipQuote = { postal_code: postal, country: country, state: state };
     var box = document.getElementById('cartRates');
     box.innerHTML = data.rates.map(function (r, idx) {
       return '<label style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;cursor:pointer;">' +
         '<span><input type="radio" name="shipRate" onchange="cartShipSelect(' + idx + ')"> ' +
-        cartEsc(r.courier_name) + ' ' + cartEsc(r.service) +
-        (r.transit_time ? ' <span style="color:var(--text-muted);">(' + cartEsc(r.transit_time) + ' days)</span>' : '') +
+        cartEsc(cartCourier(r.courier_name)) + ' ' + cartEsc(r.service) +
+        (r.transit_time ? ' <span style="color:var(--text-muted);">(' + cartEsc(r.transit_time) + (String(r.transit_time) === '1' ? ' day)</span>' : ' days)</span>') : '') +
         '</span><strong>$' + Number(r.price).toFixed(2) + '</strong></label>';
     }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.</div>';
     var first = box.querySelector('input[type=radio]');
@@ -5281,6 +5294,7 @@ async function getShipRates() {
 
 async function stripeCheckout() {
   if (cart.length === 0) { toast('Your cart is empty!'); return; }
+  if (!window.cartShip || !window.cartShipQuote) { alert('Please enter your postal code, click Quote, and choose a shipping option first.'); return; }
   try {
     localStorage.setItem('ccc_pending_care', JSON.stringify(
       cart.filter(i => i.care && careEligible(i.name)).map(i => ({ name: i.name, plan: i.care, qty: i.quantity }))
@@ -5292,7 +5306,7 @@ async function stripeCheckout() {
     const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })) })
+      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })), shipping: { postal_code: window.cartShipQuote.postal_code, country: window.cartShipQuote.country, state: window.cartShipQuote.state, rate_id: window.cartShip.id } })
     });
     const data = await res.json();
     if (data.url) {

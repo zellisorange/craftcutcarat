@@ -6,7 +6,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { items } = JSON.parse(event.body);
+    const { items, shipping } = JSON.parse(event.body);
 
     // Live stock check for AliExpress items (fails open if the check itself can't run)
     const stockIds = [...new Set(items.filter(i => i.aliId).map(i => String(i.aliId)))];
@@ -35,7 +35,47 @@ exports.handler = async (event) => {
     }
     const canadaOnly = items.some(item => /^CAONL/i.test(String(item.id || '')));
     const goodsTotal = items.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
-    const insuredShipCents = goodsTotal >= 300 ? 0 : 3600;
+
+    // ---- Live FlagShip shipping quote ----
+    // The price is asked for again here on the server, so it cannot be changed in the browser.
+    const fail = (msg) => ({ statusCode: 409, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: msg }) });
+    const ship = shipping || {};
+    const shipCountry = String(ship.country || 'CA').toUpperCase();
+    if (canadaOnly && shipCountry !== 'CA') {
+      return fail('One of the items in your cart ships within Canada only. Please choose a Canadian address.');
+    }
+    if (!ship.postal_code || !ship.rate_id) {
+      return fail('Please enter your postal code and choose a shipping option first.');
+    }
+    let chosen = null;
+    try {
+      const base = process.env.URL || 'https://craftcutcarat.com';
+      const rr = await fetch(base + '/.netlify/functions/flagship-rates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map(i => ({ price: i.price, quantity: i.quantity || 1 })),
+          postal_code: ship.postal_code,
+          country: shipCountry,
+          state: ship.state || '',
+        }),
+      });
+      const rd = await rr.json();
+      if (rd && rd.overCap) return fail(rd.message || 'Please contact us for a custom insured quote.');
+      if (!rr.ok || !rd || !Array.isArray(rd.rates) || !rd.rates.length) {
+        return fail((rd && rd.error) || 'We could not get a live shipping quote right now. Please try again in a moment.');
+      }
+      chosen = rd.rates.find(r => r.id === ship.rate_id) || null;
+    } catch (e) {
+      return fail('We could not get a live shipping quote right now. Please try again in a moment.');
+    }
+    if (!chosen) {
+      return fail('That shipping option is no longer available. Please get a new shipping quote.');
+    }
+    const BRANDS = { fedex: 'FedEx', ups: 'UPS', dhl: 'DHL', gls: 'GLS', purolator: 'Purolator', canpar: 'Canpar' };
+    const cap = (s) => BRANDS[String(s || '').toLowerCase()] || (String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
+    const shipLabel = (cap(chosen.courier_name) + ' ' + (chosen.service || '')).trim() + ' (tracked, signature required, insured for full order value)';
+    const shipCents = Math.round(Number(chosen.price) * 100);
 
     const line_items = items.map(item => ({
       price_data: {
@@ -71,21 +111,29 @@ exports.handler = async (event) => {
 
     const aliItems = items.filter(i => i.aliId).map(i => ({ aliId: i.aliId, quantity: i.quantity || 1, sku: i.sku || '' }));
     const printfulItems = items.filter(i => i.printfulId).map(i => ({ printfulId: i.printfulId, variantId: i.variantId, quantity: i.quantity || 1, name: i.name }));
+    const shipQuote = {
+      postal_code: String(ship.postal_code),
+      country: shipCountry,
+      state: String(ship.state || ''),
+      rate_id: chosen.id,
+      courier_name: chosen.courier_name,
+      courier_code: chosen.courier_code,
+      price: chosen.price,
+      insured_value: Math.round(goodsTotal),
+    };
     const session = await stripe.checkout.sessions.create({
       line_items,
-      metadata: { ali_items: JSON.stringify(aliItems), printful_items: JSON.stringify(printfulItems) },
+      metadata: { ali_items: JSON.stringify(aliItems), printful_items: JSON.stringify(printfulItems), ship_quote: JSON.stringify(shipQuote) },
         mode: 'payment',
       shipping_options: [
-        { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: insuredShipCents === null ? 1500 : insuredShipCents, currency: 'cad' }, display_name: insuredShipCents !== null ? (insuredShipCents === 0 ? 'FREE ' : '') + 'Insured Courier - Canada (tracked, signature required, insured for full order value)' : 'Canada Post Xpresspost - Canada (tracked, $100 coverage included)' } },
-        { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 2500, currency: 'cad' }, display_name: 'Canada Post Xpresspost USA (tracked, $100 coverage included)' } },
-        { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 4000, currency: 'cad' }, display_name: 'Canada Post International - UK and Australia (tracked, $100 coverage included)' } },
-      ].slice(0, canadaOnly ? 1 : 3),
+        { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: shipCents, currency: 'cad' }, display_name: shipLabel } },
+      ],
       success_url: 'https://craftcutcarat.com/?payment=success',
       cancel_url: 'https://craftcutcarat.com/?payment=cancelled',
       phone_number_collection: { enabled: true },
       allow_promotion_codes: true,
       shipping_address_collection: {
-        allowed_countries: canadaOnly ? ['CA'] : ['CA', 'US', 'GB', 'AU'],
+        allowed_countries: [shipCountry],
       },
     });
 
