@@ -82,7 +82,7 @@ async function getRates(opts) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error('Canada Post prices failed (' + res.status + ')' + (data && data.message ? ': ' + String(data.message).slice(0, 120) : ''));
 
-  const list = Array.isArray(data.priceQuotes) ? data.priceQuotes : [];
+  const list = Array.isArray(data) ? data : (Array.isArray(data.priceQuotes) ? data.priceQuotes : []);
   const out = list.map(q => {
     const pd = q.priceDetails || {};
     const due = Number(pd.due != null ? pd.due : pd.base);
@@ -97,7 +97,7 @@ async function getRates(opts) {
     };
   }).filter(r => r.code && isFinite(r.price) && r.price > 0);
   out.sort((a, b) => a.price - b.price);
-  out.meta = { http: res.status, type, keys: Object.keys(data || {}).slice(0, 12), received: list.length, first: list[0] ? JSON.stringify(list[0]).slice(0, 400) : (list.length ? '' : JSON.stringify(data || {}).slice(0, 400)) };
+  out.meta = { http: res.status, type, keys: Object.keys(data || {}).slice(0, 12), received: list.length, first: list[0] ? JSON.stringify(list[0].priceDetails || list[0]).slice(0, 900) : (list.length ? '' : JSON.stringify(data || {}).slice(0, 400)) };
   return out;
 }
 
