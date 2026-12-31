@@ -2817,6 +2817,17 @@
       <span id="cartTotal" style="font-size:20px;font-weight:700;color:var(--tz-bright);">$0.00 CAD</span>
     </div>
     <div id="cartShipNote" style="display:none;font-size:12px;line-height:1.5;color:var(--text-muted);margin:-0.5rem 0 1rem;"></div>
+    <div id="cartShipBox" style="display:none;margin:0 0 1rem;padding:12px;border:0.5px dashed var(--border-light);border-radius:var(--radius-sm);">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">SHIPPING PREVIEW (test mode)</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <select id="cartCountry" style="flex:0 0 70px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
+          <option value="CA">CA</option><option value="US">US</option><option value="GB">GB</option><option value="AU">AU</option>
+        </select>
+        <input id="cartPostal" placeholder="Postal / ZIP code" style="flex:1;min-width:0;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
+        <button onclick="getShipRates()" style="padding:8px 12px;background:var(--gold);color:#1A1640;border:none;border-radius:var(--radius-sm);font-weight:700;cursor:pointer;">Quote</button>
+      </div>
+      <div id="cartRates" style="font-size:13px;color:var(--text);"></div>
+    </div>
     <button id="stripeBtn" onclick="stripeCheckout()" style="width:100%;padding:14px;background:var(--gold);color:#1A1640;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">💳 Checkout with Stripe</button>
     <button onclick="clearCart()" style="width:100%;margin-top:8px;padding:10px;background:transparent;color:var(--text-muted);border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;">Clear cart</button>
   </div>
@@ -5151,6 +5162,7 @@ function renderCart() {
   const container = document.getElementById('cartItems');
   const total = cart.reduce((t, i) => t + i.price * i.quantity + careCost(i), 0);
   document.getElementById('cartTotal').textContent = '$' + total.toFixed(2) + ' CAD';
+  if (window.cartShipReset) cartShipReset();
   const shipNote = document.getElementById('cartShipNote');
   if (shipNote) {
     const goods = cart.reduce((t, i) => t + i.price * i.quantity, 0);
@@ -5197,6 +5209,74 @@ function changeQty(name, delta) {
   if (item.quantity <= 0) removeFromCart(name);
   else renderCart();
   updateCartCount();
+}
+
+/* ══ FLAGSHIP SHIPPING QUOTES (test preview) ══ */
+window.cartShip = null;
+window.cartShipRates = [];
+if (/shiptest/.test(location.search)) {
+  var _sb = document.getElementById('cartShipBox');
+  if (_sb) _sb.style.display = 'block';
+}
+function cartEsc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function cartShipReset() {
+  window.cartShip = null;
+  window.cartShipRates = [];
+  var box = document.getElementById('cartRates');
+  if (box) box.innerHTML = '';
+}
+function cartGrandTotal() {
+  var base = cart.reduce(function (t, i) { return t + i.price * i.quantity + careCost(i); }, 0);
+  return base + (window.cartShip ? window.cartShip.price : 0);
+}
+function cartShipSelect(idx) {
+  var r = window.cartShipRates[idx];
+  if (!r) return;
+  window.cartShip = r;
+  document.getElementById('cartTotal').textContent = '$' + cartGrandTotal().toFixed(2) + ' CAD';
+}
+function cartRatesMsg(text) {
+  var box = document.getElementById('cartRates');
+  if (box) box.textContent = text;
+}
+async function getShipRates() {
+  if (!cart.length) return;
+  var postal = (document.getElementById('cartPostal').value || '').trim();
+  var country = document.getElementById('cartCountry').value;
+  if (postal.length < 3) { cartRatesMsg('Enter your postal code first.'); return; }
+  cartRatesMsg('Getting insured shipping quotes...');
+  try {
+    var res = await fetch('/.netlify/functions/flagship-rates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        postal_code: postal,
+        country: country,
+        items: cart.map(function (i) { return { price: i.price, quantity: i.quantity }; })
+      })
+    });
+    var data = await res.json();
+    if (!res.ok || data.error) {
+      cartRatesMsg((data.error || 'Could not get quotes.') + (data.detail ? ' [' + JSON.stringify(data.detail) + ']' : ''));
+      return;
+    }
+    if (!data.rates || !data.rates.length) { cartRatesMsg(data.message || 'No shipping options found.'); return; }
+    window.cartShipRates = data.rates;
+    var box = document.getElementById('cartRates');
+    box.innerHTML = data.rates.map(function (r, idx) {
+      return '<label style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;cursor:pointer;">' +
+        '<span><input type="radio" name="shipRate" onchange="cartShipSelect(' + idx + ')"> ' +
+        cartEsc(r.courier_name) + ' ' + cartEsc(r.service) +
+        (r.transit_time ? ' <span style="color:var(--text-muted);">(' + cartEsc(r.transit_time) + ' days)</span>' : '') +
+        '</span><strong>$' + Number(r.price).toFixed(2) + '</strong></label>';
+    }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.</div>';
+    var first = box.querySelector('input[type=radio]');
+    if (first) { first.checked = true; cartShipSelect(0); }
+  } catch (e) {
+    cartRatesMsg('Shipping quotes are temporarily unavailable.');
+  }
 }
 
 async function stripeCheckout() {
