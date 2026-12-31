@@ -16,7 +16,7 @@
   var SYSTEM = 'You write product listings for a small gemstone cutting business in Cambridge, Ontario. You are shown one photo and some facts. ' +
     'Use ONLY what is visible in the photo or stated in the facts. Never invent carat weight, origin, treatment, dimensions, cut name or whether a stone is natural or lab-grown. ' +
     'If a fact is not given, leave it out. Return ONLY a JSON object, no markdown, with keys: ' +
-    '"name" (short product title such as "Padparadscha Sapphire 2.20 ct"), ' +
+    '"name" (short product title such as "Padparadscha Sapphire 2.20 ct"; if a size in mm is given, include it in the name and details line, for example "Blue Sapphire Decagon 10 mm"), ' +
     '"sub" (one short line of the known facts, such as "Lab Grown Pink Sapphire, Brilliant 93 Cut"), ' +
     '"desc" (2-3 sentences in the requested voice), "icon" (one fitting emoji).';
 
@@ -51,7 +51,7 @@
     var room = MAX - items.length;
     if (arr.length > room) { say('Max ' + MAX + ' per batch — added the first ' + room); arr = arr.slice(0, room); }
     arr.forEach(function (f) {
-      var it = { id: ++uid, keyword: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), price: '', sale: '', extra: '', status: 'ready', err: '', out: null, api: null, web: null };
+      var it = { id: ++uid, keyword: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), price: '', sale: '', size: '', extra: '', status: 'ready', err: '', out: null, api: null, web: null };
       items.push(it);
       Promise.all([shrink(f, 1024, 0.85), shrink(f, 1400, 0.85)]).then(function (r) { it.thumb = r[0]; it.api = r[0].split(',')[1]; it.web = r[1]; draw(); }, function () { it.status = 'error'; it.err = 'could not read image'; draw(); });
     });
@@ -60,7 +60,7 @@
 
   function callClaude(it) {
     var s = load(SET), dept = $('bt_dept').value;
-    var facts = 'Section: ' + (KIND[dept] || 'item') + '\nKeyword: ' + it.keyword + (it.extra ? '\nFacts: ' + it.extra : '') + '\nVoice notes: ' + ($('bt_voice').value || '');
+    var facts = 'Section: ' + (KIND[dept] || 'item') + '\nKeyword: ' + it.keyword + (it.size ? '\nSize: ' + it.size + ' mm' : '') + (it.extra ? '\nFacts: ' + it.extra : '') + '\nVoice notes: ' + ($('bt_voice').value || '');
     var body = { model: $('bt_model').value, max_tokens: 700, system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: it.api } }, { type: 'text', text: facts }] }] };
     var tries = 0;
     function go() {
@@ -143,6 +143,7 @@
       var body = el('div', { css: 'min-width:0;' }, [head, el('div', { css: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;' }, [
         field('Keyword', it.keyword, function (v) { it.keyword = v; }),
         field('Price (e.g. 425)', it.price, function (v) { it.price = v; }),
+        field('Size in mm (e.g. 10)', it.size, function (v) { it.size = v; }),
         field('Sale price (optional)', it.sale, function (v) { it.sale = v; }),
         field('Facts you know (optional)', it.extra, function (v) { it.extra = v; })])]);
       if (it.out) {
