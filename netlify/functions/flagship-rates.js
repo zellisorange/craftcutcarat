@@ -1,0 +1,134 @@
+// netlify/functions/flagship-rates.js
+// Asks FlagShip for real, insured shipping quotes. Quote only: this never creates a shipment or a charge.
+// The FlagShip token lives ONLY in the Netlify environment variable FLAGSHIP_TOKEN.
+
+const API = 'https://api.smartship.io';
+
+// ---------- SETTINGS (edit here) ----------
+const SHIP_FROM = {
+  name: 'Craft Cut Carat',
+  attn: 'Shipping',
+  address: process.env.SHIP_FROM_ADDRESS || 'FILL_ME',
+  city: 'Cambridge',
+  state: 'ON',
+  country: 'CA',
+  postal_code: process.env.SHIP_FROM_POSTAL || 'FILL_ME',
+  phone: process.env.SHIP_FROM_PHONE || 'FILL_ME',
+  is_commercial: true,
+};
+const INSURANCE_CAP = 25000;   // FlagShip covers gemstones up to this amount per shipment (CAD, to be confirmed)
+const HANDLING_FEE = 0;        // extra dollars added to every quote (packaging, etc.)
+const PACKAGE = { length: 6, width: 6, height: 4, baseWeightLb: 1, extraItemLb: 0.25 };
+const ALLOWED_COUNTRIES = ['CA', 'US', 'GB', 'AU'];
+// ------------------------------------------
+
+const json = (statusCode, obj) => ({
+  statusCode,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(obj),
+});
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') return json(405, { error: 'Method Not Allowed' });
+
+  const token = process.env.FLAGSHIP_TOKEN;
+  if (!token) return json(500, { error: 'Shipping quotes are not set up yet.' });
+  if (SHIP_FROM.postal_code === 'FILL_ME' || SHIP_FROM.address === 'FILL_ME') {
+    return json(500, { error: 'Ship-from address has not been filled in yet.' });
+  }
+
+  let body;
+  try { body = JSON.parse(event.body || '{}'); } catch (e) { return json(400, { error: 'Bad request.' }); }
+
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length) return json(400, { error: 'Your cart is empty.' });
+
+  const country = String(body.country || 'CA').toUpperCase();
+  if (!ALLOWED_COUNTRIES.includes(country)) {
+    return json(400, { error: 'Sorry, we do not ship to that country yet.' });
+  }
+  const postal = String(body.postal_code || '').replace(/\s+/g, '').toUpperCase();
+  if (postal.length < 3 || postal.length > 10) {
+    return json(400, { error: 'Please enter a valid postal code.' });
+  }
+
+  const goodsTotal = items.reduce((s, i) => s + (Number(i.sale || i.price) || 0) * (Number(i.quantity) || 1), 0);
+  const itemCount = items.reduce((s, i) => s + (Number(i.quantity) || 1), 0);
+
+  if (goodsTotal > INSURANCE_CAP) {
+    return json(200, {
+      overCap: true,
+      rates: [],
+      message: 'Orders over $' + INSURANCE_CAP.toLocaleString('en-CA') + ' need a custom insured quote. Please contact us and we will arrange it.',
+    });
+  }
+
+  const weight = Math.max(1, Math.ceil(PACKAGE.baseWeightLb + PACKAGE.extraItemLb * Math.max(0, itemCount - 1)));
+
+  const payload = {
+    from: SHIP_FROM,
+    to: {
+      name: 'Customer',
+      attn: 'Customer',
+      address: String(body.address || 'To be confirmed at checkout'),
+      city: String(body.city || ''),
+      state: String(body.state || ''),
+      country,
+      postal_code: postal,
+      is_commercial: false,
+    },
+    packages: {
+      items: [{ width: PACKAGE.width, height: PACKAGE.height, length: PACKAGE.length, weight, description: 'Gemstones' }],
+      units: 'imperial',
+      type: 'package',
+      content: 'goods',
+    },
+    payment: { payer: 'F' },
+    options: {
+      insurance: { value: Math.max(1, Math.round(goodsTotal)), description: 'Gemstones' },
+    },
+  };
+
+  try {
+    const res = await fetch(API + '/ship/rates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Smartship-Token': token },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.status === 429) return json(429, { error: 'Too many quote requests. Please try again in a moment.' });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      // Pass FlagShip's own message through so problems are easy to diagnose.
+      return json(res.status === 401 ? 500 : 502, {
+        error: 'Could not get shipping rates.',
+        detail: data && (data.message || data.error || data.errors) || undefined,
+      });
+    }
+
+    const list = Array.isArray(data.content) ? data.content : [];
+    const rates = list
+      .filter(r => r && r.price && r.service)
+      .map(r => {
+        const total = Number(r.price.total);
+        return {
+          id: String(r.service.courier_name || '') + '|' + String(r.service.courier_code || ''),
+          courier_name: r.service.courier_name,
+          courier_code: r.service.courier_code,
+          service: r.service.courier_desc,
+          transit_time: r.service.transit_time,
+          estimated_delivery_date: r.service.estimated_delivery_date,
+          insurance_charge: Number(r.price.charges && r.price.charges.insurance) || 0,
+          price: Math.round((total + HANDLING_FEE) * 100) / 100,
+        };
+      })
+      .filter(r => isFinite(r.price) && r.price > 0)
+      .sort((a, b) => a.price - b.price);
+
+    if (!rates.length) return json(200, { rates: [], message: 'No shipping options were found for that address.' });
+    return json(200, { rates, insuredValue: payload.options.insurance.value, partial: res.status === 206 });
+  } catch (err) {
+    return json(502, { error: 'Shipping quotes are temporarily unavailable.' });
+  }
+};
