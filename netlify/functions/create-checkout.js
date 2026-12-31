@@ -124,7 +124,7 @@ exports.handler = async (event) => {
       courier_name: chosen.courier_name,
       courier_code: chosen.courier_code,
       price: chosen.price,
-      insured_value: quoteInsured ? Math.round(goodsTotal) : 0,
+      insured_value: quoteInsured ? Math.max(101, Math.round(goodsTotal)) : 0,
       insured: quoteInsured,
       manual: !!chosen.manual,
     };

@@ -96,7 +96,7 @@ exports.handler = async (event) => {
       content: 'goods',
     },
     payment: { payer: 'F' },
-    options: insure ? { insurance: { value: Math.max(1, Math.round(goodsTotal)), description: 'Gemstones' } } : undefined,
+    options: insure ? { insurance: { value: Math.max(101, Math.round(goodsTotal)), description: 'Gemstones' } } : undefined,
   };
 
   try {
