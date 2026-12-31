@@ -82,7 +82,7 @@
     box.appendChild(el('div', { text: 'Ship to: ' + shipTo, css: 'font-size:13px;color:var(--text-muted,#999);margin-bottom:4px;' }));
 
     if (o.quote) {
-      var cour = courierName(o) + '   |   customer paid $' + Number(o.shippingPaid || 0).toFixed(2) + ' shipping   |   insured for $' + Number(o.quote.insured_value || 0).toFixed(0);
+      var cour = courierName(o) + '   |   customer paid $' + Number(o.shippingPaid || 0).toFixed(2) + ' shipping' + (Number(o.quote.insured_value || 0) > 0 ? '   |   insured for $' + Number(o.quote.insured_value).toFixed(0) : '   |   NOT INSURED (customer chose no insurance)');
       box.appendChild(el('div', { text: 'Courier: ' + cour, css: 'font-size:13px;color:var(--text-muted,#999);margin-bottom:8px;' }));
     }
     if (o.mismatch && o.quote) {

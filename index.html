@@ -2828,6 +2828,7 @@
       </div>
       <input id="cartCity" placeholder="City" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
       <input id="cartState" placeholder="State / Province" style="display:none;width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
+      <label id="cartInsureRow" style="display:none;align-items:center;gap:8px;font-size:13px;margin:0 0 8px;cursor:pointer;color:var(--text);"><input type="checkbox" id="cartInsure" checked onchange="cartInsureChanged()"> Insure this shipment (recommended). Includes signature on delivery.</label>
       <div id="cartRates" style="font-size:13px;color:var(--text);"></div>
     </div>
     <button id="stripeBtn" onclick="stripeCheckout()" style="width:100%;padding:14px;background:var(--gold);color:#1A1640;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">💳 Checkout with Stripe</button>
@@ -3055,7 +3056,7 @@
       <p><strong style="color:var(--text);">Craft Cut Guarantee.</strong> Every finished stone is hand cut and polished on an Ultra Tec VL Classic. We guarantee it against cutting and polishing defects present on arrival, such as scratches, chips, or poor meetpoints.</p>
       <p style="margin-top:12px;"><strong style="color:var(--text);">30-day coverage.</strong> Report a defect within 30 days of delivery with clear photos. We will re-cut, replace, or refund the stone at our choice.</p>
       <p style="margin-top:12px;"><strong style="color:var(--text);">Not covered.</strong> Damage from setting or mounting, impact, heat, chemicals or ultrasonic cleaning, normal wear, and natural inclusions or features that are part of the stone.</p>
-      <p style="margin-top:12px;"><strong style="color:var(--text);">Shipping insurance.</strong> Every order is shipped tracked, insured for its full value, with signature required. The shipping price is a live carrier quote for your postal code, shown in your cart before you pay. See our <a href="/shipping" style="color:var(--gold);">Shipping &amp; Insurance page</a> for details. If a package is lost or damaged in transit, contact us within 7 days of the expected delivery date and we will file the claim and replace or refund your order.</p>      <p style="margin-top:12px;"><strong style="color:var(--text);">Extended protection.</strong> Optional purchase protection for higher-value stones is coming soon.</p>
+      <p style="margin-top:12px;"><strong style="color:var(--text);">Shipping insurance.</strong> Every order is shipped tracked. Orders over $100 are insured for their full value, with signature required. On orders of $100 or less you can choose to insure the shipment or ship without insurance, and the choice is in your cart. The shipping price is a live carrier quote for your postal code, shown in your cart before you pay. See our <a href="/shipping" style="color:var(--gold);">Shipping &amp; Insurance page</a> for details. If a package is lost or damaged in transit, contact us within 7 days of the expected delivery date and we will file the claim and replace or refund your order.</p>      <p style="margin-top:12px;"><strong style="color:var(--text);">Extended protection.</strong> Optional purchase protection for higher-value stones is coming soon.</p>
     </div>
   </div>
 </div>
@@ -5173,7 +5174,7 @@ function renderCart() {
       shipNote.style.display = 'none';
     } else {
       shipNote.style.display = 'block';
-      shipNote.textContent = 'Enter your postal code and click Quote for a live shipping price. Every order ships tracked, insured for its full value, with signature required.';
+      shipNote.textContent = 'Enter your postal code and click Quote for a live shipping price. Every order ships tracked. Orders over $100 are insured for their full value, with signature required. On orders of $100 or less you can choose.';
     }
   }
   if (cart.length === 0) {
@@ -5223,6 +5224,7 @@ function cartEsc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function cartShipReset() {
+  try { cartUpdateInsureRow(); } catch (e) {}
   window.cartShip = null;
   window.cartShipRates = [];
   var box = document.getElementById('cartRates');
@@ -5252,6 +5254,27 @@ function cartRatesMsg(text) {
   var box = document.getElementById('cartRates');
   if (box) box.textContent = text;
 }
+function cartGoodsTotal() {
+  return cart.reduce(function (t, i) { return t + i.price * i.quantity; }, 0);
+}
+function cartWantsInsurance() {
+  if (cartGoodsTotal() > 100) return true;
+  var c = document.getElementById('cartInsure');
+  return !c || c.checked;
+}
+function cartUpdateInsureRow() {
+  var row = document.getElementById('cartInsureRow');
+  if (!row) return;
+  var small = cart.length > 0 && cartGoodsTotal() <= 100;
+  row.style.display = small ? 'flex' : 'none';
+  if (!small) { var c = document.getElementById('cartInsure'); if (c) c.checked = true; }
+}
+function cartInsureChanged() {
+  cartShipReset();
+  var p = (document.getElementById('cartPostal').value || '').trim();
+  var c = (document.getElementById('cartCity').value || '').trim();
+  if (p.length >= 3 && c) getShipRates();
+}
 async function getShipRates() {
   if (!cart.length) return;
   var postal = (document.getElementById('cartPostal').value || '').trim();
@@ -5271,6 +5294,7 @@ async function getShipRates() {
         country: country,
         state: state,
         city: city,
+        insure: cartWantsInsurance(),
         items: cart.map(function (i) { return { price: i.price, quantity: i.quantity }; })
       })
     });
@@ -5281,7 +5305,7 @@ async function getShipRates() {
     }
     if (!data.rates || !data.rates.length) { cartRatesMsg(data.message || 'No shipping options found.'); return; }
     window.cartShipRates = data.rates;
-    window.cartShipQuote = { postal_code: postal, country: country, state: state, city: city };
+    window.cartShipQuote = { postal_code: postal, country: country, state: state, city: city, insure: data.insured !== false };
     var box = document.getElementById('cartRates');
     box.innerHTML = data.rates.map(function (r, idx) {
       return '<label style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;cursor:pointer;">' +
@@ -5289,7 +5313,7 @@ async function getShipRates() {
         cartEsc(String(r.service || '').toLowerCase().indexOf(String(r.courier_name || '').toLowerCase()) === 0 ? r.service : cartCourier(r.courier_name) + ' ' + r.service) +
         (r.transit_time ? ' <span style="color:var(--text-muted);">(' + cartEsc(r.transit_time) + (String(r.transit_time) === '1' ? ' day)</span>' : ' days)</span>') : '') +
         '</span><strong>$' + Number(r.price).toFixed(2) + '</strong></label>';
-    }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.</div>';
+    }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">' + (data.insured === false ? 'Not insured. Tracked only. If it is lost or damaged, only the standard carrier liability applies.' : 'Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.') + '</div>';
     if (/shiptest/.test(location.search)) {
       box.innerHTML += '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;word-break:break-all;">DEBUG ' + cartEsc(JSON.stringify({ status: data.status, couriers: data.couriers, extra: data.extra })) + '</div>';
     }
@@ -5314,7 +5338,7 @@ async function stripeCheckout() {
     const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })), shipping: { postal_code: window.cartShipQuote.postal_code, country: window.cartShipQuote.country, state: window.cartShipQuote.state, city: window.cartShipQuote.city, rate_id: window.cartShip.id } })
+      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })), shipping: { postal_code: window.cartShipQuote.postal_code, country: window.cartShipQuote.country, state: window.cartShipQuote.state, city: window.cartShipQuote.city, rate_id: window.cartShip.id, insure: window.cartShipQuote.insure } })
     });
     const data = await res.json();
     if (data.url) {

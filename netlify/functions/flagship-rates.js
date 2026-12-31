@@ -70,6 +70,10 @@ exports.handler = async (event) => {
     });
   }
 
+  // Orders of $100 or less may ship uninsured if the customer chooses. Bigger orders are always insured.
+  const INSURE_OPTIONAL_MAX = 100;
+  const insure = !(goodsTotal <= INSURE_OPTIONAL_MAX && body.insure === false);
+
   const weight = Math.max(1, Math.ceil(PACKAGE.baseWeightLb + PACKAGE.extraItemLb * Math.max(0, itemCount - 1)));
 
   const payload = {
@@ -91,9 +95,7 @@ exports.handler = async (event) => {
       content: 'goods',
     },
     payment: { payer: 'F' },
-    options: {
-      insurance: { value: Math.max(1, Math.round(goodsTotal)), description: 'Gemstones' },
-    },
+    options: insure ? { insurance: { value: Math.max(1, Math.round(goodsTotal)), description: 'Gemstones' } } : undefined,
   };
 
   try {
@@ -138,7 +140,7 @@ exports.handler = async (event) => {
     list.forEach(r => { const n = r && r.service && r.service.courier_name; if (n) couriers[n] = (couriers[n] || 0) + 1; });
     const extra = {};
     Object.keys(data).forEach(k => { if (k !== 'content') extra[k] = data[k]; });
-    return json(200, { rates, insuredValue: payload.options.insurance.value, partial: res.status === 206, status: res.status, couriers, extra });
+    return json(200, { rates, insuredValue: insure ? payload.options.insurance.value : 0, insured: insure, partial: res.status === 206, status: res.status, couriers, extra });
   } catch (err) {
     return json(502, { error: 'Shipping quotes are temporarily unavailable.' });
   }

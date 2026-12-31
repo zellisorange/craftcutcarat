@@ -71,6 +71,7 @@ exports.handler = async (event) => {
       const count = order.items.filter((i) => !i.care).reduce((s, i) => s + (i.qty || 1), 0) || 1;
       const weight = Math.max(1, Math.ceil(PACKAGE.baseWeightLb + PACKAGE.extraItemLb * Math.max(0, count - 1)));
       const a = order.address || {};
+      const insVal = Math.round(Number(order.quote.insured_value) || 0);
       const payload = {
         from,
         to: {
@@ -92,11 +93,7 @@ exports.handler = async (event) => {
           content: 'goods',
         },
         payment: { payer: 'F' },
-        options: {
-          insurance: { value: Math.max(1, Math.round(Number(order.quote.insured_value) || 1)), description: 'Gemstones' },
-          signature_required: true,
-          reference: String(order.id).slice(-10),
-        },
+        options: Object.assign({ reference: String(order.id).slice(-10) }, insVal > 0 ? { insurance: { value: insVal, description: 'Gemstones' }, signature_required: true } : {}),
         service: { courier_name: order.quote.courier_name, courier_code: order.quote.courier_code },
       };
 
