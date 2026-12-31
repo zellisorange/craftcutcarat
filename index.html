@@ -2826,6 +2826,7 @@
         <input id="cartPostal" placeholder="Postal / ZIP code" style="flex:1;min-width:0;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
         <button onclick="getShipRates()" style="padding:8px 12px;background:var(--gold);color:#1A1640;border:none;border-radius:var(--radius-sm);font-weight:700;cursor:pointer;">Quote</button>
       </div>
+      <input id="cartCity" placeholder="City" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
       <input id="cartState" placeholder="State / Province" style="display:none;width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;background:transparent;color:var(--text);border:0.5px solid var(--border-light);border-radius:var(--radius-sm);">
       <div id="cartRates" style="font-size:13px;color:var(--text);"></div>
     </div>
@@ -5255,7 +5256,9 @@ async function getShipRates() {
   var postal = (document.getElementById('cartPostal').value || '').trim();
   var country = document.getElementById('cartCountry').value;
   var state = (document.getElementById('cartState').value || '').trim();
+  var city = (document.getElementById('cartCity').value || '').trim();
   if (postal.length < 3) { cartRatesMsg('Enter your postal code first.'); return; }
+  if (!city) { cartRatesMsg('Enter your city too.'); return; }
   if (country !== 'CA' && !state) { cartRatesMsg('Enter your state or province too.'); return; }
   cartRatesMsg('Getting insured shipping quotes...');
   try {
@@ -5266,6 +5269,7 @@ async function getShipRates() {
         postal_code: postal,
         country: country,
         state: state,
+        city: city,
         items: cart.map(function (i) { return { price: i.price, quantity: i.quantity }; })
       })
     });
@@ -5276,7 +5280,7 @@ async function getShipRates() {
     }
     if (!data.rates || !data.rates.length) { cartRatesMsg(data.message || 'No shipping options found.'); return; }
     window.cartShipRates = data.rates;
-    window.cartShipQuote = { postal_code: postal, country: country, state: state };
+    window.cartShipQuote = { postal_code: postal, country: country, state: state, city: city };
     var box = document.getElementById('cartRates');
     box.innerHTML = data.rates.map(function (r, idx) {
       return '<label style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;cursor:pointer;">' +
@@ -5285,6 +5289,9 @@ async function getShipRates() {
         (r.transit_time ? ' <span style="color:var(--text-muted);">(' + cartEsc(r.transit_time) + (String(r.transit_time) === '1' ? ' day)</span>' : ' days)</span>') : '') +
         '</span><strong>$' + Number(r.price).toFixed(2) + '</strong></label>';
     }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.</div>';
+    if (/shiptest/.test(location.search)) {
+      box.innerHTML += '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;word-break:break-all;">DEBUG ' + cartEsc(JSON.stringify({ status: data.status, couriers: data.couriers, extra: data.extra })) + '</div>';
+    }
     var first = box.querySelector('input[type=radio]');
     if (first) { first.checked = true; cartShipSelect(0); }
   } catch (e) {
@@ -5306,7 +5313,7 @@ async function stripeCheckout() {
     const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })), shipping: { postal_code: window.cartShipQuote.postal_code, country: window.cartShipQuote.country, state: window.cartShipQuote.state, rate_id: window.cartShip.id } })
+      body: JSON.stringify({ items: cart.map(i => ({ id: i.id || '', name: i.name, price: i.price, description: i.description || '', quantity: i.quantity, care: careEligible(i.name) ? (i.care || '') : '', aliId: i.aliId || '', sku: i.sku || '' })), shipping: { postal_code: window.cartShipQuote.postal_code, country: window.cartShipQuote.country, state: window.cartShipQuote.state, city: window.cartShipQuote.city, rate_id: window.cartShip.id } })
     });
     const data = await res.json();
     if (data.url) {

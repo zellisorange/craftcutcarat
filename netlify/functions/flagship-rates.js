@@ -134,7 +134,11 @@ exports.handler = async (event) => {
       .sort((a, b) => a.price - b.price);
 
     if (!rates.length) return json(200, { rates: [], message: 'No shipping options were found for that address.' });
-    return json(200, { rates, insuredValue: payload.options.insurance.value, partial: res.status === 206 });
+    const couriers = {};
+    list.forEach(r => { const n = r && r.service && r.service.courier_name; if (n) couriers[n] = (couriers[n] || 0) + 1; });
+    const extra = {};
+    Object.keys(data).forEach(k => { if (k !== 'content') extra[k] = data[k]; });
+    return json(200, { rates, insuredValue: payload.options.insurance.value, partial: res.status === 206, status: res.status, couriers, extra });
   } catch (err) {
     return json(502, { error: 'Shipping quotes are temporarily unavailable.' });
   }

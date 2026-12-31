@@ -58,6 +58,7 @@ exports.handler = async (event) => {
           postal_code: ship.postal_code,
           country: shipCountry,
           state: ship.state || '',
+          city: ship.city || '',
         }),
       });
       const rd = await rr.json();
