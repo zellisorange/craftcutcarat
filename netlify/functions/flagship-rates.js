@@ -28,6 +28,13 @@ const json = (statusCode, obj) => ({
   body: JSON.stringify(obj),
 });
 
+// Canadian province from the first letter of the postal code
+const CA_PROVINCE = { A: 'NL', B: 'NS', C: 'PE', E: 'NB', G: 'QC', H: 'QC', J: 'QC', K: 'ON', L: 'ON', M: 'ON', N: 'ON', P: 'ON', R: 'MB', S: 'SK', T: 'AB', V: 'BC', X: 'NT', Y: 'YT' };
+function provinceFromPostal(postal, country) {
+  if (country !== 'CA') return '';
+  return CA_PROVINCE[String(postal || '').charAt(0).toUpperCase()] || '';
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method Not Allowed' });
 
@@ -72,7 +79,7 @@ exports.handler = async (event) => {
       attn: 'Customer',
       address: String(body.address || 'To be confirmed at checkout'),
       city: String(body.city || ''),
-      state: String(body.state || ''),
+      state: String(body.state || provinceFromPostal(postal, country)),
       country,
       postal_code: postal,
       is_commercial: false,
