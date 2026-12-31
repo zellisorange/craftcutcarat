@@ -23,8 +23,8 @@ async function getToken(force) {
   const form = new URLSearchParams();
   form.set('grant_type', 'client_credentials');
   form.set('scope', 'merchant');
-  form.set('client_id', process.env.CANADAPOST_API_KEY);
-  form.set('client_secret', process.env.CANADAPOST_API_SECRET);
+  form.set('client_id', String(process.env.CANADAPOST_API_KEY).trim());
+  form.set('client_secret', String(process.env.CANADAPOST_API_SECRET).trim());
   const res = await timedFetch(TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
