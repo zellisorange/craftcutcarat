@@ -2937,6 +2937,7 @@
       <button class="admin-sidebar-btn" onclick="adminShowDept('pricecalc',this)">💰 Price Calculator</button>
       <button class="admin-sidebar-btn" onclick="adminShowDept('scout',this)">🔍 AliExpress Scout</button>
       <button class="admin-sidebar-btn" onclick="adminShowDept('invoices',this)">🧾 Invoices</button>
+      <button class="admin-sidebar-btn" onclick="adminShowDept('shiplabels',this)">📦 Shipping Labels</button>
       <button class="admin-sidebar-btn" onclick="adminShowDept('batch',this)">🪄 Batch Product Tool</button>
     </div>
 
@@ -5554,6 +5555,11 @@ function adminShowDept(dept, btn){
         <div id="scoutResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;"></div>`;
       return;
     }
+    if(dept==='shiplabels'){
+      if(window.renderShipLabels){ window.renderShipLabels(); }
+      else { document.getElementById('adminMain').textContent = 'Shipping Labels did not load. Hard refresh the page (Cmd+Shift+R).'; }
+      return;
+    }
     if(dept==='invoices'){
       document.getElementById('adminMain').innerHTML = `
         <div class="admin-section-header">
@@ -6743,6 +6749,7 @@ function closeGemCutter(){
 })();
 </script>
 <script src="admin-batch.js"></script>
+<script src="/admin-labels.js" defer></script>
 <form name="wholesale-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input type="hidden" name="form-name" value="wholesale-application">
   <input name="bot-field">
