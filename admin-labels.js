@@ -72,6 +72,7 @@
     var flags = el('div', { css: 'margin-bottom:6px;' });
     if (o.label) flags.appendChild(badge('LABEL CREATED', '#7bd88f')); else flags.appendChild(badge('TO SHIP', '#e8b53a'));
     if (o.mismatch) flags.appendChild(badge('ADDRESS DIFFERS FROM QUOTE', '#ff8a80'));
+    if (o.quote && o.quote.manual) flags.appendChild(badge('CANADA POST - ship by hand', '#9ecbff'));
     if (o.dropship) flags.appendChild(badge('AliExpress/Printful - ship by hand', '#9ecbff'));
     box.appendChild(flags);
 
@@ -82,7 +83,7 @@
     box.appendChild(el('div', { text: 'Ship to: ' + shipTo, css: 'font-size:13px;color:var(--text-muted,#999);margin-bottom:4px;' }));
 
     if (o.quote) {
-      var cour = courierName(o) + '   |   customer paid $' + Number(o.shippingPaid || 0).toFixed(2) + ' shipping' + (Number(o.quote.insured_value || 0) > 0 ? '   |   insured for $' + Number(o.quote.insured_value).toFixed(0) : '   |   NOT INSURED (customer chose no insurance)');
+      var cour = courierName(o) + '   |   customer paid $' + Number(o.shippingPaid || 0).toFixed(2) + ' shipping' + (Number(o.quote.insured_value || 0) > 0 ? '   |   insured for $' + Number(o.quote.insured_value).toFixed(0) : (o.quote.manual ? '   |   Canada Post: up to $100 coverage included' : '   |   NOT INSURED (customer chose no insurance)'));
       box.appendChild(el('div', { text: 'Courier: ' + cour, css: 'font-size:13px;color:var(--text-muted,#999);margin-bottom:8px;' }));
     }
     if (o.mismatch && o.quote) {
@@ -100,7 +101,13 @@
         row.appendChild(el('span', { text: 'Tracking: ' + l.tracking_number, css: 'font-size:13px;color:var(--text,#eee);' }));
         var cb = el('button', { text: 'Copy tracking', css: GHOST }); cb.onclick = function () { copy(l.tracking_number, 'Tracking number'); }; row.appendChild(cb);
       }
-      if (!reg && !thr) row.appendChild(el('span', { text: 'Label booked, but no label link came back. Open FlagShip, Shipments, to print it. Shipment ' + (l.shipment_id || ''), css: 'font-size:12px;color:#ff8a80;' }));
+      if (!reg && !thr && !l.manual) row.appendChild(el('span', { text: 'Label booked, but no label link came back. Open FlagShip, Shipments, to print it. Shipment ' + (l.shipment_id || ''), css: 'font-size:12px;color:#ff8a80;' }));
+    } else if (!o.dropship && o.quote && o.quote.manual) {
+      row.appendChild(el('span', { text: 'Ship by hand with Canada Post, then enter the tracking number:', css: 'font-size:12px;color:var(--text-muted,#999);' }));
+      var ti = el('input', { placeholder: 'Tracking number', css: 'padding:8px;border-radius:8px;border:0.5px solid var(--border-light,#555);background:transparent;color:var(--text,#eee);font-size:13px;min-width:200px;' });
+      var mb = el('button', { text: 'Mark as shipped', css: INPUT_BTN });
+      mb.onclick = function () { markManual(o, ti, mb, status); };
+      row.appendChild(ti); row.appendChild(mb);
     } else if (!o.dropship) {
       var b = el('button', { text: 'Create label', css: INPUT_BTN });
       b.onclick = function () { createLabel(o, b, status, false); };
@@ -112,6 +119,22 @@
     row.appendChild(status);
     box.appendChild(row);
     return box;
+  }
+
+  async function markManual(o, input, btn, status) {
+    var t = (input.value || '').trim();
+    if (!t) { status.textContent = 'Enter the tracking number first.'; status.style.color = '#ff8a80'; return; }
+    btn.disabled = true; btn.textContent = 'Saving...'; status.textContent = '';
+    try {
+      var d = await api({ action: 'manual', id: o.id, tracking: t });
+      var i = orders.findIndex(function (x) { return x.id === o.id; });
+      if (i >= 0) orders[i] = d.order;
+      say('Marked as shipped');
+      draw();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Mark as shipped';
+      status.textContent = e.message; status.style.color = '#ff8a80';
+    }
   }
 
   async function createLabel(o, btn, status, confirmed) {

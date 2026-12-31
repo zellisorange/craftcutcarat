@@ -5313,7 +5313,7 @@ async function getShipRates() {
         cartEsc(String(r.service || '').toLowerCase().indexOf(String(r.courier_name || '').toLowerCase()) === 0 ? r.service : cartCourier(r.courier_name) + ' ' + r.service) +
         (r.transit_time ? ' <span style="color:var(--text-muted);">(' + cartEsc(r.transit_time) + (String(r.transit_time) === '1' ? ' day)</span>' : ' days)</span>') : '') +
         '</span><strong>$' + Number(r.price).toFixed(2) + '</strong></label>';
-    }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">' + (data.insured === false ? 'Not insured. Tracked only. If it is lost or damaged, only the standard carrier liability applies.' : 'Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.') + '</div>';
+    }).join('') + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">' + (data.insured === false ? 'Not insured. Tracked only. If it is lost or damaged, only the standard carrier liability applies.' : 'Insured for $' + Number(data.insuredValue).toFixed(0) + '. Signature required.') + (data.rates.some(function (r) { return r.manual; }) ? ' Canada Post: tracked, up to $100 coverage included, shipped by us by hand.' : '') + '</div>';
     if (/shiptest/.test(location.search)) {
       box.innerHTML += '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;word-break:break-all;">DEBUG ' + cartEsc(JSON.stringify({ status: data.status, couriers: data.couriers, extra: data.extra })) + '</div>';
     }

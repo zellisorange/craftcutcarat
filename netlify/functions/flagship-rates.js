@@ -135,6 +135,13 @@ exports.handler = async (event) => {
       .filter(r => isFinite(r.price) && r.price > 0)
       .sort((a, b) => a.price - b.price);
 
+    // Canada Post Xpresspost: shipped by hand, price set in Netlify. Only for orders of $100 or less.
+    const cpKey = country === 'CA' ? 'CANADA_POST_PRICE_CA' : (country === 'US' ? 'CANADA_POST_PRICE_US' : 'CANADA_POST_PRICE_INTL');
+    const cpPrice = Math.round(Number(process.env[cpKey]) * 100) / 100;
+    if (goodsTotal <= INSURE_OPTIONAL_MAX && isFinite(cpPrice) && cpPrice > 0) {
+      rates.push({ id: 'Canada Post|Xpresspost', courier_name: 'Canada Post', courier_code: 'Xpresspost', service: 'Canada Post Xpresspost (tracked, up to $100 coverage included)', insurance_charge: 0, price: cpPrice, manual: true });
+      rates.sort((a, b) => a.price - b.price);
+    }
     if (!rates.length) return json(200, { rates: [], message: 'No shipping options were found for that address.' });
     const couriers = {};
     list.forEach(r => { const n = r && r.service && r.service.courier_name; if (n) couriers[n] = (couriers[n] || 0) + 1; });

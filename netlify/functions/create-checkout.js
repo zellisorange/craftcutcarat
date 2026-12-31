@@ -69,7 +69,7 @@ exports.handler = async (event) => {
         return fail((rd && rd.error) || 'We could not get a live shipping quote right now. Please try again in a moment.');
       }
       chosen = rd.rates.find(r => r.id === ship.rate_id) || null;
-      quoteInsured = rd.insured !== false;
+      quoteInsured = rd.insured !== false && !(chosen && chosen.manual);
     } catch (e) {
       return fail('We could not get a live shipping quote right now. Please try again in a moment.');
     }
@@ -78,7 +78,8 @@ exports.handler = async (event) => {
     }
     const BRANDS = { fedex: 'FedEx', ups: 'UPS', dhl: 'DHL', gls: 'GLS', purolator: 'Purolator', canpar: 'Canpar' };
     const cap = (s) => BRANDS[String(s || '').toLowerCase()] || (String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
-    const shipLabel = ((String(chosen.service || '').toLowerCase().indexOf(String(chosen.courier_name || '').toLowerCase()) === 0 ? '' : cap(chosen.courier_name) + ' ') + (chosen.service || '')).trim() + (quoteInsured ? ' (tracked, signature required, insured for full order value)' : ' (tracked, not insured)');
+    let shipLabel = ((String(chosen.service || '').toLowerCase().indexOf(String(chosen.courier_name || '').toLowerCase()) === 0 ? '' : cap(chosen.courier_name) + ' ') + (chosen.service || '')).trim() + (quoteInsured ? ' (tracked, signature required, insured for full order value)' : ' (tracked, not insured)');
+    if (chosen.manual) shipLabel = String(chosen.service || 'Canada Post Xpresspost');
     const shipCents = Math.round(Number(chosen.price) * 100);
 
     const line_items = items.map(item => ({
@@ -125,6 +126,7 @@ exports.handler = async (event) => {
       price: chosen.price,
       insured_value: quoteInsured ? Math.round(goodsTotal) : 0,
       insured: quoteInsured,
+      manual: !!chosen.manual,
     };
     const session = await stripe.checkout.sessions.create({
       line_items,

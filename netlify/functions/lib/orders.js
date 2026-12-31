@@ -76,6 +76,7 @@ async function saveOrderRecord(stripe, session) {
       let subject = '🛒 New order - create the shipping label';
       let warn = '';
       if (mismatch) { subject = '⚠️ New order - address differs from the quote'; warn = '<p><b>The address typed at checkout does not match the postal code the customer got a shipping quote for.</b> Check the price before creating the label.</p>'; }
+      if (quote && quote.manual) { subject = '🛒 New Canada Post order - ship by hand'; warn += '<p><b>Canada Post order.</b> Ship it by hand with Canada Post, then enter the tracking number in Shipping Labels.</p>'; }
       if (order.dropship) { warn += '<p>This order includes AliExpress or Printful items. Handle shipping for it by hand.</p>'; }
       await sendMail({
         to: process.env.GMAIL_USER,

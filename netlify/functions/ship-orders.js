@@ -52,11 +52,24 @@ exports.handler = async (event) => {
       return json(200, { orders });
     }
 
+    if (body.action === 'manual') {
+      const mkey = 'order-' + String(body.id || '');
+      const mo = await store.get(mkey, { type: 'json' }).catch(() => null);
+      if (!mo) return json(404, { error: 'Order not found.' });
+      if (!mo.quote || !mo.quote.manual) return json(409, { error: 'This order is not a Canada Post order.' });
+      const tracking = String(body.tracking || '').trim().slice(0, 60);
+      if (!tracking) return json(400, { error: 'Enter the Canada Post tracking number first.' });
+      mo.label = { manual: true, tracking_number: tracking, courier: 'Canada Post', created: Date.now() };
+      await store.set(mkey, JSON.stringify(mo));
+      return json(200, { ok: true, order: mo });
+    }
+
     if (body.action === 'label') {
       const key = 'order-' + String(body.id || '');
       const order = await store.get(key, { type: 'json' }).catch(() => null);
       if (!order) return json(404, { error: 'Order not found.' });
       if (order.label) return json(200, { ok: true, order });
+      if (order.quote && order.quote.manual) return json(409, { error: 'This is a Canada Post order. Ship it by hand and enter the tracking number.' });
       if (order.dropship) return json(409, { error: 'This order has AliExpress or Printful items. Ship it by hand.' });
       if (!order.quote || !order.quote.rate_id) return json(409, { error: 'No shipping choice was saved with this order. Book it by hand in FlagShip.' });
       if (order.mismatch && !body.confirmMismatch) {
