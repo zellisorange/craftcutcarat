@@ -85,7 +85,12 @@ async function getRates(opts) {
   const list = Array.isArray(data) ? data : (Array.isArray(data.priceQuotes) ? data.priceQuotes : []);
   const out = list.map(q => {
     const pd = q.priceDetails || {};
-    const due = Number(pd.due != null ? pd.due : pd.base);
+    // We order no extras, so price = base + fuel surcharge (and other adjustments) + tax. 'due' can include extras we did not order.
+    const adj = (Array.isArray(pd.adjustments) ? pd.adjustments : []).reduce((s, a) => s + (Number(a && a.adjustmentCost) || 0), 0);
+    const pct = ['gst', 'pst', 'hst'].reduce((s, k) => s + (Number(pd.taxes && pd.taxes[k] && pd.taxes[k].percent) || 0), 0);
+    const baseNum = Number(pd.base);
+    const calc = (isFinite(baseNum) && baseNum > 0 && pct > 0) ? (baseNum + adj) * (1 + pct / 100) : NaN;
+    const due = isFinite(calc) ? calc : Number(pd.due != null ? pd.due : pd.base);
     const ss = q.serviceStandard || {};
     return {
       code: String(q.serviceCode || ''),
