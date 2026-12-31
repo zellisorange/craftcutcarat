@@ -3,6 +3,7 @@
 // The FlagShip token lives ONLY in the Netlify environment variable FLAGSHIP_TOKEN.
 
 const API = 'https://api.smartship.io';
+const cp = require('./lib/canadapost');
 
 // ---------- SETTINGS (edit here) ----------
 const SHIP_FROM = {
@@ -135,10 +136,34 @@ exports.handler = async (event) => {
       .filter(r => isFinite(r.price) && r.price > 0)
       .sort((a, b) => a.price - b.price);
 
+    // Canada Post LIVE prices (orders of $100 or less). If anything goes wrong here, FlagShip options still show.
+    let cpInfo = { used: false };
+    if (goodsTotal <= INSURE_OPTIONAL_MAX && cp.configured()) {
+      try {
+        const lbs = PACKAGE.baseWeightLb + PACKAGE.extraItemLb * Math.max(0, itemCount - 1);
+        const cm = (inch) => Math.ceil(inch * 2.54 * 10) / 10;
+        const cpRates = await cp.getRates({
+          originPostal: SHIP_FROM.postal_code,
+          country,
+          postal,
+          weightKg: Math.round(lbs * 0.45359237 * 1000) / 1000,
+          dims: { length: cm(PACKAGE.length), width: cm(PACKAGE.width), height: cm(PACKAGE.height) },
+        });
+        const note = (country === 'CA' || country === 'US') ? ' (tracked, $100 coverage included)' : ' (tracked)';
+        cpRates.slice(0, 3).forEach(c => {
+          const nm = /^canada post/i.test(c.name) ? c.name : 'Canada Post ' + c.name;
+          rates.push({ id: 'Canada Post|' + c.code, courier_name: 'Canada Post', courier_code: c.code, service: nm + note, transit_time: c.transit, estimated_delivery_date: c.delivery, insurance_charge: 0, price: Math.round((c.price + HANDLING_FEE) * 100) / 100, manual: true, canadapost: true });
+        });
+        cpInfo = { used: cpRates.length > 0, count: cpRates.length, quoteType: cpRates[0] && cpRates[0].quoteType };
+        rates.sort((a, b) => a.price - b.price);
+      } catch (e) {
+        cpInfo = { used: false, error: String((e && e.message) || e).slice(0, 160) };
+      }
+    }
     // Canada Post Xpresspost: shipped by hand, price set in Netlify. Only for orders of $100 or less.
     const cpKey = country === 'CA' ? 'CANADA_POST_PRICE_CA' : (country === 'US' ? 'CANADA_POST_PRICE_US' : 'CANADA_POST_PRICE_INTL');
     const cpPrice = Math.round(Number(process.env[cpKey]) * 100) / 100;
-    if (goodsTotal <= INSURE_OPTIONAL_MAX && isFinite(cpPrice) && cpPrice > 0) {
+    if (goodsTotal <= INSURE_OPTIONAL_MAX && isFinite(cpPrice) && cpPrice > 0 && !rates.some(r => r.canadapost)) {
       rates.push({ id: 'Canada Post|Xpresspost', courier_name: 'Canada Post', courier_code: 'Xpresspost', service: 'Canada Post Xpresspost (tracked, up to $100 coverage included)', insurance_charge: 0, price: cpPrice, manual: true });
       rates.sort((a, b) => a.price - b.price);
     }
@@ -147,7 +172,7 @@ exports.handler = async (event) => {
     list.forEach(r => { const n = r && r.service && r.service.courier_name; if (n) couriers[n] = (couriers[n] || 0) + 1; });
     const extra = {};
     Object.keys(data).forEach(k => { if (k !== 'content') extra[k] = data[k]; });
-    return json(200, { rates, insuredValue: insure ? payload.options.insurance.value : 0, insured: insure, partial: res.status === 206, status: res.status, couriers, extra });
+    return json(200, { rates, insuredValue: insure ? payload.options.insurance.value : 0, insured: insure, partial: res.status === 206, status: res.status, couriers, extra, cp: cpInfo });
   } catch (err) {
     return json(502, { error: 'Shipping quotes are temporarily unavailable.' });
   }
