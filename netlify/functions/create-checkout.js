@@ -75,7 +75,7 @@ exports.handler = async (event) => {
     }
     const BRANDS = { fedex: 'FedEx', ups: 'UPS', dhl: 'DHL', gls: 'GLS', purolator: 'Purolator', canpar: 'Canpar' };
     const cap = (s) => BRANDS[String(s || '').toLowerCase()] || (String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
-    const shipLabel = (cap(chosen.courier_name) + ' ' + (chosen.service || '')).trim() + ' (tracked, signature required, insured for full order value)';
+    const shipLabel = ((String(chosen.service || '').toLowerCase().indexOf(String(chosen.courier_name || '').toLowerCase()) === 0 ? '' : cap(chosen.courier_name) + ' ') + (chosen.service || '')).trim() + ' (tracked, signature required, insured for full order value)';
     const shipCents = Math.round(Number(chosen.price) * 100);
 
     const line_items = items.map(item => ({
