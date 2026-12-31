@@ -1,5 +1,6 @@
 const { sendMail, esc } = require('./lib/notify');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { saveOrderRecord } = require('./lib/orders');
 
 exports.handler = async (event) => {
   const sig = event.headers['stripe-signature'];
@@ -16,6 +17,8 @@ exports.handler = async (event) => {
 
   if (stripeEvent.type === 'checkout.session.completed') {
     const session = stripeEvent.data.object;
+    // Save a record of this order so it shows in the dashboard's Shipping Labels section.
+    try { await saveOrderRecord(stripe, session); } catch (e) { console.error('Order record failed:', e.message); }
     const aliItems = JSON.parse(session.metadata?.ali_items || '[]');
     const printfulItems = JSON.parse(session.metadata?.printful_items || '[]');
     const shipping = (session.shipping_details || session.collected_information?.shipping_details)?.address || {};
