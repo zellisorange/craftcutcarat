@@ -97,6 +97,7 @@ async function getRates(opts) {
     };
   }).filter(r => r.code && isFinite(r.price) && r.price > 0);
   out.sort((a, b) => a.price - b.price);
+  out.meta = { http: res.status, type, keys: Object.keys(data || {}).slice(0, 12), received: list.length, first: list[0] ? JSON.stringify(list[0]).slice(0, 400) : (list.length ? '' : JSON.stringify(data || {}).slice(0, 400)) };
   return out;
 }
 

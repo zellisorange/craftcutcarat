@@ -154,7 +154,7 @@ exports.handler = async (event) => {
           const nm = /^canada post/i.test(c.name) ? c.name : 'Canada Post ' + c.name;
           rates.push({ id: 'Canada Post|' + c.code, courier_name: 'Canada Post', courier_code: c.code, service: nm + note, transit_time: c.transit, estimated_delivery_date: c.delivery, insurance_charge: 0, price: Math.round((c.price + HANDLING_FEE) * 100) / 100, manual: true, canadapost: true });
         });
-        cpInfo = { used: cpRates.length > 0, count: cpRates.length, quoteType: cpRates[0] && cpRates[0].quoteType };
+        cpInfo = { used: cpRates.length > 0, count: cpRates.length, quoteType: cpRates[0] && cpRates[0].quoteType, meta: cpRates.meta };
         rates.sort((a, b) => a.price - b.price);
       } catch (e) {
         cpInfo = { used: false, error: String((e && e.message) || e).slice(0, 160) };
