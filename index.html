@@ -1425,7 +1425,35 @@
     .featured-card-price { font-size: 15px; font-weight: 700; color: var(--gold); margin-top: 4px; border-top: 1px solid rgba(127,119,221,0.2); padding-top: 6px; }
     .featured-card-orig { font-size: 10px; color: var(--text-muted); text-decoration: line-through; }
 
-    /* ── ANNOUNCEMENT BAR ── */
+    /* ── ON SALE BADGE ── */
+.sale-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  background: linear-gradient(135deg, #E24B4A, #D4537E);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(226,75,74,0.45);
+  pointer-events: none;
+}
+.sale-price-orig {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  margin-right: 6px;
+}
+.sale-price-now {
+  color: #FF7B7A;
+}
+
+/* ── ANNOUNCEMENT BAR ── */
     #announcementBar {
       background: linear-gradient(90deg, #1A1640 0%, #2A2460 50%, #1A1640 100%);
       border-bottom: 0.5px solid var(--border-light);
@@ -3101,7 +3129,7 @@ function buildFeatured(){
       <div class="featured-card-name">${item.name}</div>
       <div class="featured-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'').replace(/\s*·\s*$/,'')}</div>
       <div class="featured-card-sub" style="${(item.dept==='finished'||item.handmade) ? 'color:#FFB627;font-weight:700;' : 'color:#AFA9EC;'}">${(item.dept==='finished'||item.handmade) ? '✦ Handcrafted by Ellis · Cambridge, Ontario' : 'Handpicked Treasure · drop shipped'}</div>
-      <div class="featured-card-price">${item.price}</div>
+      <div class="featured-card-price">${item.sale ? `<span class="sale-price-orig">${item.price}</span><span class="sale-price-now">${item.sale}</span>` : item.price}</div>
     </div>`;
   }).join('');
 }
@@ -4585,8 +4613,9 @@ function openStorePage(dept) {
           </div>
             <div class="gs-fp-card-sub">${(item.sub||'').replace(/AliExpress Dropship/gi,'').replace(/\s*·\s*$/,'')}</div>
             <div style="align-self:center;text-align:center;font-size:10px;font-weight:700;letter-spacing:0.06em;padding:3px 11px;border-radius:20px;${(dept==='finished'||item.handmade) ? 'background:#FFB627;color:#1A1640;' : 'background:#534AB7;color:#F0EFF8;'}">${(dept==='finished'||item.handmade) ? '✦ HANDCRAFTED BY ELLIS · CAMBRIDGE, ON' : 'HANDPICKED TREASURE · DROP SHIPPED'}</div>
-          <div class="gs-fp-card-price">${item.price}</div>
-          <button class="gs-fp-card-btn ccc-stock-btn" data-aliid="${item.aliId||''}" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${(item.sub||'').replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
+          ${item.sale ? `<span class="sale-badge">ON SALE</span>` : ''}
+          <div class="gs-fp-card-price">${item.sale ? `<span class="sale-price-orig">${item.price}</span><span class="sale-price-now">${item.sale}</span>` : item.price}</div>
+          <button class="gs-fp-card-btn ccc-stock-btn" data-aliid="${item.aliId||''}" onclick="event.stopPropagation();${item.aliId ? 'this.parentElement.click();return;' : ''}(function(btn){var p=parseFloat('${item.sale||item.price}'.replace(/[^0-9.]/g,''))||0;if(!p){alert('Price error');return;}addToCart('${item.name}',p,'${(item.sub||'').replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${item.id||''}');flyToCart('${item.icon||String.fromCodePoint(0x1F48E)}',btn);btn.textContent='✓ Added!';btn.style.background='rgba(80,200,120,0.18)';btn.style.borderColor='rgba(80,200,120,0.5)';btn.style.color='#6fcf97';setTimeout(()=>{btn.textContent='+ Add to Cart';btn.style.background='';btn.style.borderColor='';btn.style.color='';},1500);})(this)">+ Add to Cart</button>
          ${isAdmin && item.custom ? `<button onclick="event.stopPropagation();deleteGem('${item.id}','${dept}')" style="width:100%;padding:6px;background:rgba(226,75,74,0.15);border:0.5px solid rgba(226,75,74,0.4);border-radius:var(--radius-sm);color:#F09595;font-size:11px;cursor:pointer;margin-top:4px;">🗑 Delete</button>` : ''}
         </div>`;
       }).join('')}
@@ -4863,7 +4892,7 @@ function pmAddFromModal(){
     sku = hit.sku;
     label = names.map(function(n){ return _pmChosen[n]; }).join(', ');
   }
-  var p = parseFloat(String(item.price).replace(/[^0-9.]/g,'')) || 0;
+  var p = parseFloat(String(item.sale||item.price).replace(/[^0-9.]/g,'')) || 0;
   addToCart(item.name, p, item.sub, item.id || '', sku, label);
   document.getElementById('productModal').remove();
   toast('Added to cart ✦');
@@ -4915,7 +4944,7 @@ async function openProductModalBase(item){
         ${item.desc ? `<p style="font-size:14px;color:var(--text-dim);line-height:1.75;margin-bottom:16px;">${item.desc}</p>` : ''}
                 ${specRows}
           <div id="pmOptions"></div>
-        <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.price}</div>
+        <div style="font-size:28px;font-weight:700;color:var(--gold);margin-bottom:1.5rem;">${item.sale ? `<span class="sale-price-orig" style="font-size:16px;">${item.price}</span><span class="sale-price-now">${item.sale}</span><span class="sale-badge" style="position:static;display:inline-block;vertical-align:middle;margin-left:10px;">ON SALE</span>` : item.price}</div>
         ${(item.id && (item.dept==='finished'||item.handmade)) ? `<a href="/gem/${encodeURIComponent(item.id)}" style="display:inline-block;font-size:12px;color:var(--text-muted);margin:-1rem 0 1.25rem;text-decoration:underline;">View full page ↗</a>` : ''}
         <div style="display:flex;gap:10px;">
           <button onclick="pmAddFromModal()" style="flex:1;padding:13px;background:var(--tz-mid);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;">🛒 Add to Cart</button>
