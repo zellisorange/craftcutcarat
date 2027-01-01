@@ -1,6 +1,7 @@
 const { sendMail, esc } = require('./lib/notify');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const { saveOrderRecord } = require('./lib/orders');
+const { markPosItemsSold } = require('./lib/pos-sold');
 
 exports.handler = async (event) => {
   const sig = event.headers['stripe-signature'];
@@ -19,6 +20,8 @@ exports.handler = async (event) => {
     const session = stripeEvent.data.object;
     // Save a record of this order so it shows in the dashboard's Shipping Labels section.
     try { await saveOrderRecord(stripe, session); } catch (e) { console.error('Order record failed:', e.message); }
+    // Mark your own pieces in this order as SOLD in the POS and on the website.
+    try { await markPosItemsSold(JSON.parse(session.metadata?.pos_ids || '[]'), session); } catch (e) { console.error('POS sold update failed:', e.message); }
     const aliItems = JSON.parse(session.metadata?.ali_items || '[]');
     const printfulItems = JSON.parse(session.metadata?.printful_items || '[]');
     const shipping = (session.shipping_details || session.collected_information?.shipping_details)?.address || {};

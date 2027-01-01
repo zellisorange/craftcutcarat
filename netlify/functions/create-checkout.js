@@ -130,7 +130,7 @@ exports.handler = async (event) => {
     };
     const session = await stripe.checkout.sessions.create({
       line_items,
-      metadata: { ali_items: JSON.stringify(aliItems), printful_items: JSON.stringify(printfulItems), ship_quote: JSON.stringify(shipQuote) },
+      metadata: { ali_items: JSON.stringify(aliItems), printful_items: JSON.stringify(printfulItems), ship_quote: JSON.stringify(shipQuote), pos_ids: JSON.stringify(items.filter(i => i.id && !i.aliId && !i.printfulId).map(i => String(i.id)).slice(0, 15)) },
         mode: 'payment',
       shipping_options: [
         { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: shipCents, currency: 'cad' }, display_name: shipLabel } },

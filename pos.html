@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3C3489">
+<title>Craft Cut Carat POS</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ccc_pos_theme')||'dark');}catch(e){}</script>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --space:#0D0B1A; --deep:#12103A; --tz:#3C3489; --tz-mid:#534AB7; --tz-bright:#7F77DD;
+    --gold:#EF9F27; --text:#F0EFF8; --text-dim:#AFA9EC; --text-muted:#6B6499;
+    --border:#2A2460; --card:#16124A; --green:#5DCAA5; --red:#F09595;
+  }
+  body { background:var(--space); color:var(--text); font-family:'Inter',sans-serif; font-size:15px; line-height:1.6; min-height:100vh; overflow-x:hidden; }
+  button { font-family:inherit; cursor:pointer; }
+  .hidden { display:none !important; }
+
+  /* floating gems background */
+  #bg { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  @keyframes floatGem { 0%{transform:translateY(110vh) rotate(0deg);} 100%{transform:translateY(-140px) rotate(360deg);} }
+
+  /* opening page */
+  #landing { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem; }
+  .logo-img { width:110px; height:110px; border-radius:24px; border:1px solid var(--border); box-shadow:0 0 40px rgba(127,119,221,.35); margin-bottom:1.5rem; }
+  .logo-word { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(2.2rem,7vw,3.6rem); letter-spacing:.18em; text-transform:uppercase; }
+  .logo-sub { color:var(--gold); letter-spacing:.35em; text-transform:uppercase; font-size:12px; margin-top:.5rem; }
+  .logo-tag { color:var(--text-muted); margin-top:1.25rem; font-size:13px; }
+  .btn-main { margin-top:2rem; background:var(--gold); color:#1a1205; border:none; border-radius:10px; padding:12px 28px; font-size:15px; font-weight:500; }
+  .btn-main:hover { filter:brightness(1.08); }
+
+  /* login popup */
+  #loginOverlay { position:fixed; inset:0; z-index:30; background:rgba(13,11,26,.82); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:1rem; overflow-y:auto; }
+  .modal { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:2rem 1.75rem; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .modal-logo { display:block; width:100%; height:auto; border-radius:10px; margin:0 0 1rem; }
+  .modal h2 { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:600; text-align:center; }
+  .modal p.sub { text-align:center; color:var(--text-dim); font-size:13px; margin:.25rem 0 1.5rem; }
+  .modal label { display:block; font-size:12px; color:var(--text-dim); margin:0 0 4px; }
+  .modal input { width:100%; padding:11px 12px; margin-bottom:1rem; border-radius:8px; border:1px solid var(--border); background:var(--space); color:var(--text); font-size:15px; }
+  .modal input:focus { outline:none; border-color:var(--tz-bright); }
+  .modal .btn-main { width:100%; margin-top:.25rem; }
+  .pw-wrap { position:relative; }
+  .pw-wrap input { padding-right:64px; }
+  .pw-eye { position:absolute; right:8px; top:7px; background:transparent; border:none; color:var(--gold); font-size:13px; padding:6px 8px; cursor:pointer; }
+  #loginErr { color:var(--red); font-size:13px; text-align:center; min-height:1.3em; margin-bottom:.5rem; }
+  #skipBtn { width:100%; margin-top:.75rem; background:transparent; color:var(--text-muted); border:1px dashed var(--border); border-radius:8px; padding:8px; font-size:12px; }
+  #skipBtn:hover { color:var(--gold); border-color:var(--gold); }
+
+  /* app shell */
+  #app { position:relative; z-index:1; min-height:100vh; }
+  .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); background:rgba(18,16,58,.96); }
+  .topbar .brand { display:flex; align-items:center; gap:10px; font-family:'Cormorant Garamond',serif; font-weight:600; letter-spacing:.12em; text-transform:uppercase; font-size:1.1rem; flex:1; }
+  .topbar .brand img { width:30px; height:30px; border-radius:8px; }
+  .btn-ghost { background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:8px; padding:7px 14px; font-size:13px; }
+  .btn-ghost:hover { color:var(--text); border-color:var(--tz-bright); }
+  .burger { background:transparent; border:1px solid var(--border); border-radius:8px; width:40px; height:38px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+  .burger span { display:block; width:18px; height:2px; background:var(--text-dim); border-radius:2px; }
+  .burger:hover { border-color:var(--tz-bright); }
+  #previewBanner { background:#2A1F0A; color:#FAC775; font-size:12px; text-align:center; padding:5px 10px; }
+
+  /* nav drawer */
+  #drawerShade { position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.55); }
+  #drawer { position:fixed; top:0; left:0; bottom:0; width:290px; max-width:85vw; z-index:41; background:var(--deep); border-right:1px solid var(--border); padding:18px 14px; overflow-y:auto; transform:translateX(-100%); transition:transform .22s ease; }
+  #drawer.open { transform:translateX(0); }
+  .drawer-title { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; padding:4px 8px 14px; }
+  .drawer-head { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--text-muted); padding:14px 8px 6px; }
+  .nav-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; background:transparent; border:none; color:var(--text); text-align:left; padding:10px 10px; border-radius:8px; font-size:14px; }
+  .nav-item:hover { background:var(--card); }
+  .nav-item.active { background:var(--tz); }
+  .nav-count { font-size:12px; color:var(--gold); background:rgba(239,159,39,.12); border-radius:99px; padding:1px 9px; }
+
+  /* inventory view */
+  .view { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
+  .view-title { font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:600; }
+  .view-sub { color:var(--text-dim); font-size:13px; margin-bottom:14px; }
+  #search { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:15px; margin-bottom:12px; }
+  #search:focus { outline:none; border-color:var(--tz-bright); }
+  .chip-label { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--text-muted); margin:10px 0 6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .chip { background:var(--card); color:var(--text-dim); border:1px solid var(--border); border-radius:99px; padding:5px 13px; font-size:13px; }
+  .chip:hover { border-color:var(--tz-bright); color:var(--text); }
+  .chip.on { background:var(--tz); color:#fff; border-color:var(--tz-bright); }
+  .chip.holiday.on { background:#7a4a08; border-color:var(--gold); }
+  .chip .n { opacity:.65; margin-left:5px; font-size:11px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 4px; }
+  .stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 14px; font-size:12px; color:var(--text-dim); }
+  .stat b { display:block; font-size:18px; color:var(--text); font-weight:500; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-top:14px; }
+  .pcard { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .pcard.sold { opacity:.6; }
+  .pimg { height:150px; background:#0f0c33; display:flex; align-items:center; justify-content:center; font-size:46px; position:relative; }
+  .pimg img { width:100%; height:100%; object-fit:cover; }
+  .badge { position:absolute; top:8px; right:8px; font-size:11px; padding:2px 9px; border-radius:99px; font-weight:500; }
+  .badge.in { background:rgba(93,202,165,.18); color:var(--green); }
+  .badge.sold { background:rgba(240,149,149,.18); color:var(--red); }
+  .pbody { padding:11px 13px 13px; display:flex; flex-direction:column; gap:3px; flex:1; }
+  .pcode { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--gold); letter-spacing:.05em; }
+  .pname { font-size:15px; font-weight:500; line-height:1.3; }
+  .pcat { font-size:12px; color:var(--text-muted); }
+  .pprice { font-size:16px; margin-top:4px; }
+  .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .tag { font-size:10.5px; color:var(--text-dim); background:rgba(127,119,221,.14); border-radius:99px; padding:1px 8px; }
+  .empty { color:var(--text-muted); text-align:center; padding:50px 10px; }
+  .note { background:#2A1F0A; color:#FAC775; border-radius:10px; padding:12px 14px; font-size:13px; margin-top:14px; }
+  .soon { text-align:center; padding:70px 10px; color:var(--text-dim); }
+  .soon h2 { font-family:'Cormorant Garamond',serif; font-size:1.7rem; color:var(--text); margin-bottom:6px; }
+
+  /* theme toggle + light mode */
+  .theme-btn { background:transparent; border:1px solid var(--border); color:var(--text-dim); border-radius:8px; padding:7px 12px; font-size:13px; white-space:nowrap; }
+  .theme-btn:hover { color:var(--text); border-color:var(--tz-bright); }
+  #landingTheme { position:fixed; top:14px; right:16px; z-index:35; background:var(--card); }
+  html[data-theme="light"] {
+    --space:#F4F3FA; --deep:#FFFFFF; --card:#FFFFFF; --text:#1D1A3A; --text-dim:#4B4580; --text-muted:#7A76A0; --border:#D9D6EE;
+  }
+  html[data-theme="light"] .topbar { background:rgba(255,255,255,.96); }
+  html[data-theme="light"] #loginOverlay { background:rgba(240,238,250,.85); }
+  html[data-theme="light"] .modal { box-shadow:0 20px 60px rgba(60,52,137,.18); }
+  html[data-theme="light"] .pimg { background:#ECEAF8; }
+  html[data-theme="light"] .pcode { color:#B36B00; }
+  html[data-theme="light"] .nav-count { color:#B36B00; background:rgba(239,159,39,.18); }
+  html[data-theme="light"] .logo-sub { color:#B36B00; }
+  html[data-theme="light"] .nav-item.active { color:#fff; }
+  html[data-theme="light"] .nav-item.active .nav-count { color:#FAC775; background:rgba(0,0,0,.25); }
+  html[data-theme="light"] .badge.in { background:rgba(26,122,90,.12); color:#1A7A5A; }
+  html[data-theme="light"] .badge.sold { background:rgba(176,58,58,.12); color:#B03A3A; }
+  html[data-theme="light"] .tag { background:rgba(83,74,183,.1); }
+  html[data-theme="light"] .note, html[data-theme="light"] #previewBanner { background:#FFF3DC; color:#8A5200; }
+  html[data-theme="light"] #loginErr { color:#B03A3A; }
+  html[data-theme="light"] #skipBtn:hover { color:#B36B00; border-color:#B36B00; }
+  html[data-theme="light"] .pcard { box-shadow:0 1px 4px rgba(60,52,137,.08); }
+
+  /* edit panel */
+  .pcard { cursor:pointer; }
+  .pcard:hover { border-color:var(--tz-bright); }
+  #editShade { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.55); }
+  #editPanel { position:fixed; top:0; right:0; bottom:0; width:420px; max-width:100vw; z-index:51; background:var(--deep); border-left:1px solid var(--border); padding:20px 18px 24px; overflow-y:auto; }
+  #editPanel h3 { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:600; line-height:1.2; margin:2px 0 2px; }
+  #editPanel .ecode { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--gold); }
+  #editPanel .esrc { font-size:12px; color:var(--text-muted); margin-bottom:10px; }
+  #editPanel label { display:block; font-size:12px; color:var(--text-dim); margin:14px 0 5px; }
+  #editPanel select, #editPanel input[type=number], #editPanel input[type=date], #editPanel textarea { width:100%; padding:10px 11px; border-radius:8px; border:1px solid var(--border); background:var(--space); color:var(--text); font-size:14px; font-family:inherit; }
+  #editPanel textarea { min-height:84px; resize:vertical; }
+  #editPanel select:focus, #editPanel input:focus, #editPanel textarea:focus { outline:none; border-color:var(--tz-bright); }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .erow { display:flex; gap:10px; margin-top:20px; }
+  .erow .btn-main { margin-top:0; flex:1; padding:11px; }
+  .erow .btn-ghost { padding:11px 16px; }
+  #editErr { color:var(--red); font-size:13px; min-height:1.3em; margin-top:10px; }
+  html[data-theme="light"] #editErr { color:#B03A3A; }
+  html[data-theme="light"] #editPanel .ecode { color:#B36B00; }
+  .ebar { background:#fff; border-radius:8px; padding:8px; margin:8px 0 4px; text-align:center; }
+  .ebar svg { max-width:100%; height:auto; }
+  .ebar-code { color:#111; font:600 12px ui-monospace,Menlo,monospace; margin-top:2px; }
+  .bar-actions { display:flex; gap:8px; margin:6px 0 2px; }
+  .scan-hint { font-size:12px; color:var(--text-muted); margin:-6px 0 10px; }
+  .toolrow { display:flex; gap:8px; align-items:center; margin:0 0 6px; flex-wrap:wrap; }
+  #editPanel input[type=text], #editPanel input[type=file] { width:100%; padding:10px 11px; border-radius:8px; border:1px solid var(--border); background:var(--space); color:var(--text); font-size:14px; font-family:inherit; }
+  #editPanel input[type=text]:focus { outline:none; border-color:var(--tz-bright); }
+  .wphoto img { max-width:100%; max-height:180px; border-radius:8px; margin-top:8px; display:block; }
+  .soldline { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0 2px; }
+  .soldpill { font-size:12px; padding:3px 11px; border-radius:99px; border:1px solid var(--border); }
+  .soldpill.in { color:var(--green); }
+  .soldpill.sold { color:var(--red); }
+  .addbtn { background:var(--gold); color:#1a1205; border:none; border-radius:8px; padding:7px 14px; font-size:13px; font-weight:500; cursor:pointer; }
+  .chk { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); margin:12px 0 0; }
+  .chk input { width:auto; margin:0; }
+  #sellShade { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:60; }
+  #sellBox { position:fixed; z-index:61; top:50%; left:50%; transform:translate(-50%,-50%); width:min(440px,94vw); max-height:92vh; overflow:auto; background:var(--deep); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:20px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .sellimg { width:100%; max-height:220px; object-fit:contain; border-radius:10px; background:rgba(0,0,0,.2); margin-bottom:12px; }
+  .sellcode { color:var(--gold); font-family:monospace; font-size:13px; letter-spacing:.06em; }
+  .sellname { font-size:20px; margin:2px 0 4px; font-weight:600; }
+  .sellmsg { font-size:14px; color:var(--text-dim); margin:10px 0; line-height:1.5; }
+  .sellmsg.ok { color:var(--green); font-size:16px; font-weight:600; }
+  .sellerr { color:var(--red); font-size:13px; min-height:18px; margin-top:6px; }
+  .methods { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 12px; }
+  .methods button { padding:12px 4px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text); font-size:14px; cursor:pointer; }
+  .methods button.on { background:var(--tz-bright); color:#fff; border-color:var(--tz-bright); }
+  .sellrow { display:flex; gap:8px; margin-top:10px; }
+  .sellrow button { flex:1; }
+  .bigsold { width:100%; padding:16px; border:none; border-radius:10px; background:#1a7a5a; color:#fff; font-size:18px; font-weight:600; cursor:pointer; }
+  .bigsold:disabled { opacity:.6; }
+  .btn-danger { color:var(--red); border-color:var(--red); margin-top:14px; width:100%; }
+  .ogrid { display:grid; gap:12px; margin-top:12px; }
+  .ocard { background:var(--deep); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+  .ohead { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; color:var(--text-dim); }
+  .oname { font-size:17px; font-weight:600; margin:4px 0; }
+  .oitems { margin:8px 0; font-size:14px; line-height:1.5; }
+  .oaddr { font-size:13px; color:var(--text-dim); line-height:1.5; }
+  .oflag { display:inline-block; font-size:11px; padding:2px 9px; border-radius:99px; border:1px solid var(--gold); color:var(--gold); margin:6px 6px 0 0; }
+  .oflag.warn { border-color:var(--red); color:var(--red); }
+  .oact { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .oact input[type=text] { flex:1; min-width:180px; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--space); color:var(--text); font-size:14px; font-family:inherit; }
+  .ordernote { color:var(--red); font-size:13px; margin-top:8px; }
+  .otrack { font-family:monospace; font-size:13px; }
+  .ohint { font-size:12px; color:var(--text-muted); }
+  .rgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-top:12px; }
+  .rcard { background:var(--deep); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .rcard img { width:100%; height:170px; object-fit:cover; display:block; }
+  .rbody { padding:12px 14px; }
+  .rfacts { font-size:13px; color:var(--text-dim); line-height:1.6; margin:6px 0; }
+  .igrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:12px; }
+  .icard { background:var(--deep); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .icard img { width:100%; height:150px; object-fit:cover; display:block; }
+  .icard .rbody .oact { margin-top:8px; }
+  .rsub { margin:22px 0 4px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); }
+  #sellBox label { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim); margin:12px 0 6px; }
+  #sellBox input[type=number] { width:100%; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--space); color:var(--text); font-size:18px; font-family:inherit; }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<button class="theme-btn" id="landingTheme" onclick="toggleTheme()">Light</button>
+
+<!-- OPENING PAGE -->
+<div id="landing">
+  <img class="logo-img" src="icons/icon-192.png" alt="Craft Cut Carat logo">
+  <div class="logo-word">Craft Cut Carat</div>
+  <div class="logo-sub">Master Inventory &amp; POS</div>
+  <div class="logo-tag">Admin access only</div>
+  <button class="btn-main" onclick="openLogin()">Sign in</button>
+</div>
+
+<!-- LOGIN POPUP -->
+<div id="loginOverlay">
+  <form class="modal" onsubmit="doLogin(event)">
+    <img class="modal-logo" src="icons/ccc-logo.jpg" alt="Craft Cut Carat Inventory Manager">
+    <h2>Admin Sign In</h2>
+    <p class="sub">Craft Cut Carat POS</p>
+    <label for="lEmail">Email</label>
+    <input id="lEmail" type="email" autocomplete="username" required>
+    <label for="lPass">Password</label>
+    <div class="pw-wrap">
+      <input id="lPass" type="password" autocomplete="current-password" required>
+      <button type="button" class="pw-eye" id="pwEye" onclick="togglePw()">Show</button>
+    </div>
+    <div id="loginErr"></div>
+    <button class="btn-main" id="lBtn" type="submit">Sign in</button>
+    <button type="button" id="skipBtn" class="hidden" onclick="startPreview()">Skip login (local preview only)</button>
+  </form>
+</div>
+
+<!-- NAV DRAWER -->
+<div id="drawerShade" class="hidden" onclick="toggleDrawer(false)"></div>
+<nav id="drawer">
+  <div class="drawer-title">CCC POS</div>
+  <div class="drawer-head">Inventory</div>
+  <button class="nav-item" data-view="inventory" onclick="go('inventory')">Master inventory <span class="nav-count" id="cntAll">0</span></button>
+  <div class="drawer-head">Orders</div>
+  <button class="nav-item" data-view="toship" onclick="go('toship')">1. To ship <span class="nav-count" id="cntToship">&middot;</span></button>
+  <button class="nav-item" data-view="shipped" onclick="go('shipped')">2. Already shipped <span class="nav-count" id="cntShipped">&middot;</span></button>
+  <button class="nav-item" data-view="awaiting" onclick="go('awaiting')">3. Awaiting shipment <span class="nav-count" id="cntAwaiting">&middot;</span></button>
+  <div class="drawer-head">Coming next</div>
+  <button class="nav-item" data-view="replace" onclick="go('replace')">Needs replacing (cutter list) <span class="nav-count" id="cntReplace">0</span></button>
+  <button class="nav-item" data-view="pdf" onclick="go('pdf')">Product info pages (PDF)</button>
+  <div class="drawer-head">Account</div>
+  <button class="nav-item" onclick="logout()">Sign out</button>
+</nav>
+
+<!-- EDIT PANEL -->
+<div id="sellShade" class="hidden" onclick="closeSell()"></div>
+<div id="sellBox" class="hidden"></div>
+<div id="editShade" class="hidden" onclick="closeEdit()"></div>
+<div id="editPanel" class="hidden">
+  <div class="ecode" id="eCode"></div>
+  <h3 id="eName"></h3>
+  <div class="esrc" id="eSrc"></div>
+  <div class="ebar"><div id="eBar"></div><div class="ebar-code" id="eBarCode"></div></div>
+  <div class="bar-actions"><button type="button" class="btn-ghost" onclick="printOneTag()">Print tag</button></div>
+  <div id="soldRow"></div>
+  <label for="wName">Name</label>
+  <input id="wName" type="text" maxlength="200" placeholder="e.g. Padparadscha Sapphire 2.20 ct">
+  <div class="row2">
+    <div><label for="wPrice">Price (CAD)</label><input id="wPrice" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div><label for="wSub">Short subtitle</label><input id="wSub" type="text" maxlength="120" placeholder="e.g. Lab-grown sapphire"></div>
+  </div>
+  <label for="wDesc">Description (shown on the website)</label>
+  <textarea id="wDesc" placeholder="Size in mm, cut, colour, story..."></textarea>
+  <label for="wPhoto">Main photo</label>
+  <input id="wPhoto" type="file" accept="image/*" onchange="photoPicked(this)">
+  <div class="wphoto" id="wPhotoPrev"></div>
+  <label class="chk hidden" id="canadaRow"><input id="wCanada" type="checkbox"> Sell in Canada only</label>
+  <label for="eCat">Category</label>
+  <select id="eCat"></select>
+  <label>Themes</label>
+  <div class="chips" id="eThemes"></div>
+  <div class="row2">
+    <div><label for="eCost">Cost to make (CAD)</label><input id="eCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div></div>
+  </div>
+  <div class="row2">
+    <div><label for="eCut">Gem cut date</label><input id="eCut" type="date"></div>
+    <div><label for="eSet">Setting made date</label><input id="eSet" type="date"></div>
+  </div>
+  <label for="eNotes">Notes</label>
+  <textarea id="eNotes" placeholder="Material, story, size, anything for the info page..."></textarea>
+  <button type="button" class="btn-ghost btn-danger hidden" id="eDel" onclick="deleteItem()">Delete this item</button>
+  <div id="editErr"></div>
+  <div class="erow">
+    <button class="btn-main" id="eSave" onclick="saveAll()">Save</button>
+    <button class="btn-ghost" onclick="closeEdit()">Cancel</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div id="previewBanner" class="hidden">LOCAL PREVIEW - sample gems only, nothing here is real stock</div>
+  <div class="topbar">
+    <button class="burger" aria-label="Menu" onclick="toggleDrawer(true)"><span></span><span></span><span></span></button>
+    <div class="brand"><img src="icons/icon-192.png" alt=""> Craft Cut Carat POS</div>
+    <button class="theme-btn" id="appTheme" onclick="toggleTheme()">Light</button>
+    <button class="btn-ghost" onclick="logout()">Sign out</button>
+  </div>
+  <div id="main" class="view"></div>
+</div>
+
+<script>
+var TOKEN_KEY = 'ccc_rv_token';
+var IS_LOCAL = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+var PREVIEW = false;
+
+var CATEGORIES = ['Jewellery', 'Cut gemstones', 'Rough stones', 'Supplies', 'Other'];
+var THEMES = [
+  { id: 'Halloween', holiday: true }, { id: 'Christmas', holiday: true },
+  { id: 'New Year', holiday: true }, { id: "Valentine's Day", holiday: true },
+  { id: 'Engagement', holiday: false }, { id: 'Wedding', holiday: false },
+  { id: 'Birthday', holiday: false }, { id: 'Religious', holiday: false }
+];
+
+/* sample gems for local preview only */
+var SAMPLE = [
+  { code:'CCC-0001', name:'Nano Paraiba Blue 6.40 ct Hexagon Star', category:'Cut gemstones', price:450, status:'in_stock', themes:['Engagement'] },
+  { code:'CCC-0002', name:'Mammoth Molar Dangle Earrings No. 1', category:'Jewellery', price:75, status:'in_stock', themes:['Birthday'] },
+  { code:'CCC-0003', name:'Mammoth Molar Dangle Earrings No. 2', category:'Jewellery', price:75, status:'sold', themes:['Christmas'] },
+  { code:'CCC-0004', name:'Pakistani Peridot 1.02 ct Round (pair A)', category:'Cut gemstones', price:125, status:'in_stock', themes:['Wedding','Birthday'] },
+  { code:'CCC-0005', name:'Pakistani Peridot 1.01 ct Round (pair A)', category:'Cut gemstones', price:125, status:'in_stock', themes:['Wedding','Birthday'] },
+  { code:'CCC-0006', name:'Rhodolite Garnet Rough 14.2 ct', category:'Rough stones', price:60, status:'in_stock', themes:[] },
+  { code:'CCC-0007', name:'Olive Green CZ Pinwheel', category:'Cut gemstones', price:36, status:'in_stock', themes:["Valentine's Day"] },
+  { code:'CCC-0008', name:'Cast Molar Pendant Necklace', category:'Jewellery', price:62, status:'sold', themes:['Halloween','Religious'] },
+  { code:'CCC-0009', name:'Bear Tooth Pendant', category:'Jewellery', price:12, status:'in_stock', themes:['New Year'] }
+];
+
+var items = [];
+var f = { q: '', cat: 'All', theme: 'All' };
+var currentView = 'inventory';
+
+/* light / dark mode */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('ccc_pos_theme', t); } catch (e) {}
+  var label = t === 'light' ? 'Dark' : 'Light';
+  document.getElementById('landingTheme').textContent = label;
+  document.getElementById('appTheme').textContent = label;
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+}
+
+/* floating gems */
+(function () {
+  var bg = document.getElementById('bg');
+  var colors = ['#7F77DD', '#EF9F27', '#534AB7', '#AFA9EC', '#3C3489'];
+  for (var i = 0; i < 18; i++) {
+    var sz = 10 + Math.random() * 22;
+    var w = document.createElement('div');
+    w.style.cssText = 'position:absolute;left:' + (Math.random() * 99) + '%;bottom:-40px;';
+    w.innerHTML = '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 20 20" aria-hidden="true" style="opacity:' + (0.12 + Math.random() * 0.22) + ';animation:floatGem ' + (12 + Math.random() * 14) + 's ' + (Math.random() * 20) + 's linear infinite;"><polygon points="10,1 19,7 16,19 4,19 1,7" fill="' + colors[i % colors.length] + '"/><polygon points="10,1 19,7 10,6" fill="white" opacity="0.4"/></svg>';
+    bg.appendChild(w);
+  }
+})();
+
+function esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ---------- login ---------- */
+function showApp(loggedIn) {
+  document.getElementById('app').classList.toggle('hidden', !loggedIn);
+  document.getElementById('landing').classList.toggle('hidden', loggedIn);
+  document.getElementById('loginOverlay').classList.toggle('hidden', loggedIn);
+  document.getElementById('previewBanner').classList.toggle('hidden', !(loggedIn && PREVIEW));
+  document.getElementById('landingTheme').classList.toggle('hidden', loggedIn);
+  if (loggedIn) { go('inventory'); loadInventory(); }
+}
+function openLogin() {
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('lEmail').focus();
+}
+function logout() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  PREVIEW = false;
+  toggleDrawer(false);
+  document.getElementById('lPass').value = '';
+  showApp(false);
+}
+function startPreview() {
+  PREVIEW = true;
+  showApp(true);
+}
+function togglePw(){
+  var i=document.getElementById('lPass'), b=document.getElementById('pwEye');
+  var show = i.type==='password';
+  i.type = show ? 'text' : 'password';
+  b.textContent = show ? 'Hide' : 'Show';
+}
+async function doLogin(e) {
+  e.preventDefault();
+  var err = document.getElementById('loginErr');
+  var btn = document.getElementById('lBtn');
+  err.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  try {
+    var r = await fetch('/.netlify/functions/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('lEmail').value.trim(),
+        password: document.getElementById('lPass').value
+      })
+    });
+    var d = await r.json();
+    if (d.ok && d.token) {
+      sessionStorage.setItem(TOKEN_KEY, d.token);
+      document.getElementById('lPass').value = '';
+      showApp(true);
+    } else {
+      err.textContent = 'That email or password was not accepted.';
+    }
+  } catch (x) {
+    err.textContent = IS_LOCAL ? 'No login server here. Use the skip button below for local preview.' : 'Could not reach the server. Try again.';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Sign in';
+}
+
+/* ---------- drawer + views ---------- */
+function toggleDrawer(open) {
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('drawerShade').classList.toggle('hidden', !open);
+}
+function go(view) {
+  currentView = view;
+  toggleDrawer(false);
+  document.querySelectorAll('.nav-item[data-view]').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-view') === view);
+  });
+  if (view === 'inventory') { renderInventory(); return; }
+  if (view === 'toship' || view === 'shipped' || view === 'awaiting') {
+    renderOrders(view);
+    loadOrders().then(function () {
+      var a = document.activeElement;
+      if (currentView === view && !(a && a.tagName === 'INPUT' && gid('main').contains(a))) renderOrders(view);
+    });
+    return;
+  }
+  if (view === 'replace') { renderReplace(); return; }
+  if (view === 'pdf') { renderInfoList(''); return; }
+  var titles = {
+    toship: ['To ship', 'Paid online orders that still need a label and a parcel.'],
+    shipped: ['Already shipped', 'Orders that have gone out, with tracking numbers.'],
+    awaiting: ['Awaiting shipment', 'Orders placed but not yet ready or paid.'],
+    replace: ['Needs replacing', 'After a sale, what you still need to cut or make to restock.'],
+    pdf: ['Product info pages', 'The printable story page for each gem and piece of jewellery.']
+  };
+  var t = titles[view] || ['', ''];
+  document.getElementById('main').innerHTML = '<div class="soon"><h2>' + esc(t[0]) + '</h2><p>' + esc(t[1]) + '</p><p style="margin-top:14px;color:var(--text-muted);font-size:13px;">We build this screen in a later step.</p></div>';
+}
+
+/* ---------- inventory ---------- */
+async function loadInventory() {
+  if (PREVIEW) { items = SAMPLE.slice(); updateNavCount(); if (currentView === 'inventory') renderInventory(); return; }
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', { headers: { 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' } });
+    var d = await r.json();
+    items = d.items || [];
+  } catch (x) {
+    items = [];
+    window._invNote = 'Inventory server not connected yet. We build that in the next steps.';
+  }
+  updateNavCount();
+  if (currentView === 'inventory') renderInventory();
+  loadOrders();
+}
+function updateNavCount() {
+  document.getElementById('cntAll').textContent = items.length;
+  var rc = document.getElementById('cntReplace');
+  if (rc) rc.textContent = items.filter(function (i) { return i.status === 'sold' && !i.restock; }).length;
+}
+
+function isHolidayTheme(id) { return THEMES.some(function (t) { return t.id === id && t.holiday; }); }
+
+function matches(it) {
+  if (f.cat !== 'All' && it.category !== f.cat) return false;
+  if (f.theme === 'All holidays') {
+    if (!(it.themes || []).some(isHolidayTheme)) return false;
+  } else if (f.theme !== 'All' && (it.themes || []).indexOf(f.theme) === -1) return false;
+  if (f.q) {
+    var hay = (it.code + ' ' + it.name + ' ' + it.category + ' ' + (it.themes || []).join(' ')).toLowerCase();
+    if (hay.indexOf(f.q.toLowerCase()) === -1) return false;
+  }
+  return true;
+}
+function setCat(c) { f.cat = c; renderInventory(); }
+function setTheme(t) { f.theme = t; renderInventory(); }
+function setQ(v) { f.q = v; renderList(); }
+
+function chip(label, on, fn, extra, count) {
+  return '<button class="chip ' + (on ? 'on ' : '') + (extra || '') + '" onclick="' + fn + '">' + esc(label) + (count != null ? '<span class="n">' + count + '</span>' : '') + '</button>';
+}
+
+function renderInventory() {
+  var catChips = chip('All', f.cat === 'All', "setCat('All')", '', items.length);
+  CATEGORIES.forEach(function (c) {
+    var n = items.filter(function (i) { return i.category === c; }).length;
+    catChips += chip(c, f.cat === c, "setCat('" + c + "')", '', n);
+  });
+  var themeChips = chip('All', f.theme === 'All', "setTheme('All')");
+  themeChips += chip('All holidays', f.theme === 'All holidays', "setTheme('All holidays')", 'holiday');
+  THEMES.forEach(function (t) {
+    themeChips += chip(t.id, f.theme === t.id, "setTheme('" + t.id.replace(/'/g, "\\'") + "')", t.holiday ? 'holiday' : '');
+  });
+  var inStock = items.filter(function (i) { return i.status !== 'sold'; });
+  var value = inStock.reduce(function (s, i) { return s + (Number(i.price) || 0); }, 0);
+  document.getElementById('main').innerHTML =
+    '<div class="view-title">Master inventory</div>' +
+    '<div class="view-sub">Every product in one place. Search by name, code or theme.</div>' +
+    '<input id="search" type="search" placeholder="Search name, code, theme... or scan a barcode" value="' + esc(f.q) + '" oninput="setQ(this.value)" onkeydown="searchKey(event)">' +
+    '<div class="scan-hint">Scanner ready: click the box, scan a barcode, and that item opens.</div>' +
+    '<div class="toolrow"><button type="button" class="addbtn" onclick="openAdd()">+ Add item</button><button type="button" class="btn-ghost" onclick="printShownTags()">Print tags for the in-stock items shown</button></div>' +
+    '<div class="chip-label">Category</div><div class="chips">' + catChips + '</div>' +
+    '<div class="chip-label">Theme</div><div class="chips">' + themeChips + '</div>' +
+    '<div class="stats"><div class="stat"><b>' + items.length + '</b>total products</div><div class="stat"><b>' + inStock.length + '</b>in stock</div><div class="stat"><b>' + (items.length - inStock.length) + '</b>sold</div><div class="stat"><b>$' + value.toLocaleString('en-CA', { maximumFractionDigits: 0 }) + '</b>stock at price</div></div>' +
+    (window._invNote && !PREVIEW ? '<div class="note">' + esc(window._invNote) + '</div>' : '') +
+    '<div id="list"></div>';
+  renderList();
+  var sb = document.getElementById('search');
+  if (sb && window.matchMedia && window.matchMedia('(pointer:fine)').matches) sb.focus();
+}
+
+function renderList() {
+  var list = items.filter(matches);
+  var el = document.getElementById('list');
+  if (!el) return;
+  if (!list.length) { el.innerHTML = '<div class="empty">No products match.</div>'; return; }
+  el.innerHTML = '<div class="grid">' + list.map(function (it) {
+    var sold = it.status === 'sold';
+    var img = it.img ? '<img src="' + esc(it.img) + '" alt="">' : '&#128142;';
+    var tags = (it.themes || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+    return '<div class="pcard ' + (sold ? 'sold' : '') + '" data-id="' + esc(it.id || it.code) + '">' +
+      '<div class="pimg">' + img + '<span class="badge ' + (sold ? 'sold' : 'in') + '">' + (sold ? 'Sold' : 'In stock') + '</span></div>' +
+      '<div class="pbody"><div class="pcode">' + esc(it.code) + '</div><div class="pname">' + esc(it.name) + '</div>' +
+      '<div class="pcat">' + esc(it.category) + '</div><div class="pprice">$' + (Number(it.price) || 0).toFixed(2) + '</div>' +
+      (tags ? '<div class="tags">' + tags + '</div>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ---------- edit panel ---------- */
+var editId = null;
+var editThemes = [];
+
+document.addEventListener('click', function (e) {
+  var card = e.target.closest ? e.target.closest('.pcard[data-id]') : null;
+  if (card) openEdit(card.getAttribute('data-id'));
+});
+
+function findItem(id) {
+  for (var i = 0; i < items.length; i++) { if ((items[i].id || items[i].code) === id) return items[i]; }
+  return null;
+}
+function openEdit(id) {
+  var it = findItem(id);
+  if (!it) return;
+  editId = id;
+  editThemes = (it.themes || []).slice();
+  document.getElementById('eCode').textContent = it.code;
+  document.getElementById('eName').textContent = it.name;
+  document.getElementById('eSrc').textContent = it.source === 'pos' ? 'POS-only item' : 'Listed on the online store';
+  document.getElementById('eBar').innerHTML = barcodeSvg(it.code, 60, 2);
+  document.getElementById('eBarCode').textContent = it.code;
+  document.querySelectorAll('.ebar, .bar-actions').forEach(function (e) { e.style.display = ''; });
+  fillWebFields(it);
+  document.getElementById('eCat').innerHTML = CATEGORIES.map(function (c) {
+    return '<option value="' + esc(c) + '"' + (c === it.category ? ' selected' : '') + '>' + esc(c) + '</option>';
+  }).join('');
+  document.getElementById('eCost').value = it.cost == null ? '' : it.cost;
+  document.getElementById('eCut').value = it.cutDate || '';
+  document.getElementById('eSet').value = it.settingDate || '';
+  document.getElementById('eNotes').value = it.notes || '';
+  document.getElementById('editErr').textContent = '';
+  renderEditThemes();
+  document.getElementById('editShade').classList.remove('hidden');
+  document.getElementById('editPanel').classList.remove('hidden');
+}
+function renderEditThemes() {
+  document.getElementById('eThemes').innerHTML = THEMES.map(function (t) {
+    var on = editThemes.indexOf(t.id) !== -1;
+    return '<button type="button" class="chip ' + (t.holiday ? 'holiday ' : '') + (on ? 'on' : '') + '" data-theme="' + esc(t.id) + '" onclick="toggleEditTheme(this.getAttribute(\'data-theme\'))">' + esc(t.id) + '</button>';
+  }).join('');
+}
+function toggleEditTheme(t) {
+  var i = editThemes.indexOf(t);
+  if (i === -1) editThemes.push(t); else editThemes.splice(i, 1);
+  renderEditThemes();
+}
+function closeEdit() {
+  editId = null;
+  document.getElementById('editShade').classList.add('hidden');
+  document.getElementById('editPanel').classList.add('hidden');
+}
+async function saveEdit() {
+  var it = findItem(editId);
+  if (!it) return;
+  var costRaw = document.getElementById('eCost').value;
+  var patch = {
+    category: document.getElementById('eCat').value,
+    themes: editThemes.slice(),
+    cost: costRaw === '' ? null : Number(costRaw),
+    cutDate: document.getElementById('eCut').value,
+    settingDate: document.getElementById('eSet').value,
+    notes: document.getElementById('eNotes').value
+  };
+  var err = document.getElementById('editErr');
+  var btn = document.getElementById('eSave');
+  err.textContent = '';
+  if (PREVIEW) {
+    Object.assign(it, patch);
+    closeEdit();
+    renderInventory();
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' },
+      body: JSON.stringify({ action: 'update', id: it.id, patch: patch })
+    });
+    var d = await r.json();
+    if (d.ok && d.item) {
+      Object.assign(it, d.item);
+      closeEdit();
+      renderInventory();
+    } else {
+      err.textContent = d.error || 'Could not save.';
+    }
+  } catch (x) {
+    err.textContent = 'Could not reach the server.';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Save';
+}
+
+/* ---------- barcodes and tags ---------- */
+var C128 = ['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+function code128Bars(text) {
+  var vals = [104], sum = 104, i, c;
+  text = String(text);
+  for (i = 0; i < text.length; i++) {
+    c = text.charCodeAt(i);
+    if (c < 32 || c > 126) c = 63;
+    vals.push(c - 32);
+    sum += (c - 32) * (i + 1);
+  }
+  vals.push(sum % 103);
+  vals.push(106);
+  var bars = '';
+  vals.forEach(function (v) { bars += C128[v]; });
+  return bars; // run lengths: bar, space, bar, space...
+}
+function barcodeSvg(text, heightPx, moduleW) {
+  var bars = code128Bars(text), x = 10 * moduleW, out = '', isBar = true, i, w;
+  for (i = 0; i < bars.length; i++) {
+    w = Number(bars.charAt(i)) * moduleW;
+    if (isBar) out += '<rect x="' + x + '" y="0" width="' + w + '" height="' + heightPx + '"/>';
+    x += w;
+    isBar = !isBar;
+  }
+  var total = x + 10 * moduleW;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + heightPx + '" width="' + total + '" height="' + heightPx + '" fill="#000" shape-rendering="crispEdges" role="img" aria-label="Barcode ' + String(text).replace(/[^A-Za-z0-9 -]/g, '') + '"><rect width="' + total + '" height="' + heightPx + '" fill="#fff"/>' + out + '</svg>';
+}
+function tagHtml(it) {
+  var bar = barcodeSvg(it.code, 60, 2).replace('<svg ', '<svg preserveAspectRatio="none" ');
+  return '<div class="tag"><div class="tname">' + esc(it.name) + '</div>' +
+    '<div class="tbar">' + bar + '</div>' +
+    '<div class="trow"><span class="tcode">' + esc(it.code) + '</span><span class="tprice">$' + (Number(it.price) || 0).toFixed(2) + '</span></div></div>';
+}
+function buildTagDoc(list, mode) {
+  var page = mode === 'tag' ? '@page{size:2.125in 1in;margin:0}' : '@page{size:letter;margin:0.4in}';
+  var css = page +
+    '*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff}' +
+    '.tag{width:2.125in;height:1in;padding:.05in .08in;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;page-break-inside:avoid}' +
+    '.tname{font-size:7.5pt;line-height:1.1;max-height:2.2em;overflow:hidden;font-weight:700}' +
+    '.tbar svg{width:100%;height:.36in;display:block}' +
+    '.trow{display:flex;justify-content:space-between;align-items:baseline;font-size:8pt}' +
+    '.tcode{font-family:"Courier New",monospace;font-weight:700}.tprice{font-weight:700}' +
+    (mode === 'tag' ? '.tag{page-break-after:always}' : 'body{display:flex;flex-wrap:wrap;gap:.08in}.tag{border:1px dashed #bbb}');
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Craft Cut Carat tags</title><style>' + css + '</style></head><body>' + list.map(tagHtml).join('') + '</body></html>';
+}
+function printTagList(list, mode) {
+  var fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(fr);
+  var d = fr.contentWindow.document;
+  d.open(); d.write(buildTagDoc(list, mode)); d.close();
+  setTimeout(function () {
+    fr.contentWindow.focus();
+    fr.contentWindow.print();
+    setTimeout(function () { if (fr.parentNode) fr.parentNode.removeChild(fr); }, 1500);
+  }, 250);
+}
+function printOneTag() {
+  var it = findItem(editId);
+  if (it) printTagList([it], 'tag');
+}
+function printShownTags() {
+  var list = items.filter(matches).filter(function (i) { return i.status !== 'sold'; });
+  if (!list.length) { alert('No in-stock items to print with the current filters.'); return; }
+  printTagList(list, 'sheet');
+}
+function searchKey(e) {
+  if (e.key !== 'Enter') return;
+  var v = (e.target.value || '').trim().toLowerCase();
+  if (!v) return;
+  var hit = null, i;
+  for (i = 0; i < items.length; i++) { if (String(items[i].code).toLowerCase() === v) { hit = items[i]; break; } }
+  if (!hit) { var m = items.filter(matches); if (m.length === 1) hit = m[0]; }
+  if (hit) { e.target.value = ''; f.q = ''; renderList(); openSell(hit.id || hit.code); }
+  else { e.target.select(); }
+}
+
+/* ---------- add item, edit website fields, mark sold ---------- */
+var known = null;   // website values as loaded, used to spot changes made on the website in the meantime
+var newPhoto = '';  // a newly chosen photo (resized), sent when you save
+
+function gid(id) { return document.getElementById(id); }
+
+function photoPicked(input) {
+  var file = input.files && input.files[0];
+  newPhoto = '';
+  gid('wPhotoPrev').innerHTML = '';
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var q = 0.88, url = c.toDataURL('image/jpeg', q);
+      while (url.length > 4000000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
+      newPhoto = url;
+      gid('wPhotoPrev').innerHTML = '<img src="' + url + '" alt="">';
+    };
+    img.onerror = function () { gid('editErr').textContent = 'That photo could not be read. Try a JPG or PNG.'; };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderSoldRow(it) {
+  var sold = it.status === 'sold';
+  gid('soldRow').innerHTML = '<div class="soldline"><span class="soldpill ' + (sold ? 'sold' : 'in') + '">' + (sold ? 'Sold' : 'In stock') + '</span>' +
+    '<button type="button" class="btn-ghost" onclick="' + (sold ? 'toggleSold()' : 'openSell(editId)') + '">' + (sold ? 'Back in stock' : 'Mark sold') + '</button></div>';
+}
+
+function fillWebFields(it) {
+  known = { name: it.name || '', price: Number(it.price) || 0, desc: it.desc || '', sub: it.sub || '' };
+  gid('wName').value = known.name;
+  gid('wPrice').value = known.price;
+  gid('wSub').value = known.sub;
+  gid('wDesc').value = known.desc;
+  newPhoto = '';
+  gid('wPhoto').value = '';
+  gid('wPhotoPrev').innerHTML = it.img ? '<img src="' + esc(it.img) + '" alt="">' : '';
+  gid('canadaRow').classList.add('hidden');
+  gid('eDel').classList.remove('hidden');
+  renderSoldRow(it);
+}
+
+function openAdd() {
+  window._replaceFor = null;
+  editId = null;
+  editThemes = [];
+  known = null;
+  newPhoto = '';
+  gid('eCode').textContent = 'NEW ITEM';
+  gid('eName').textContent = 'Add a new item';
+  gid('eSrc').textContent = 'Goes in the Finished section of your website and gets the next CCC code and barcode when you save.';
+  document.querySelectorAll('.ebar, .bar-actions').forEach(function (e) { e.style.display = 'none'; });
+  gid('soldRow').innerHTML = '';
+  gid('wName').value = '';
+  gid('wPrice').value = '';
+  gid('wSub').value = '';
+  gid('wDesc').value = '';
+  gid('wPhoto').value = '';
+  gid('wPhotoPrev').innerHTML = '';
+  gid('wCanada').checked = false;
+  gid('canadaRow').classList.remove('hidden');
+  gid('eDel').classList.add('hidden');
+  gid('eCat').innerHTML = CATEGORIES.map(function (c) {
+    return '<option value="' + esc(c) + '"' + (c === 'Cut gemstones' ? ' selected' : '') + '>' + esc(c) + '</option>';
+  }).join('');
+  gid('eCost').value = '';
+  gid('eCut').value = '';
+  gid('eSet').value = '';
+  gid('eNotes').value = '';
+  gid('editErr').textContent = '';
+  renderEditThemes();
+  gid('editShade').classList.remove('hidden');
+  gid('editPanel').classList.remove('hidden');
+}
+
+async function saveAll() {
+  var err = gid('editErr'), btn = gid('eSave');
+  err.textContent = '';
+  var costRaw = gid('eCost').value;
+  var posFields = {
+    category: gid('eCat').value,
+    themes: editThemes.slice(),
+    cost: costRaw === '' ? null : Number(costRaw),
+    cutDate: gid('eCut').value,
+    settingDate: gid('eSet').value,
+    notes: gid('eNotes').value
+  };
+  var name = gid('wName').value.trim(), priceRaw = gid('wPrice').value, sub = gid('wSub').value.trim(), desc = gid('wDesc').value;
+  var adding = editId === null;
+  if (!name) { err.textContent = 'Please enter a name.'; return; }
+  if (priceRaw === '' || !(Number(priceRaw) >= 0)) { err.textContent = 'Please enter a price.'; return; }
+  var it = adding ? null : findItem(editId);
+  if (!adding && !it) return;
+
+  if (PREVIEW) {
+    if (adding) {
+      items.push(Object.assign({ id: 'pv_' + Date.now(), code: 'CCC-' + String(items.length + 1).padStart(4, '0'), name: name, price: Number(priceRaw), status: 'in_stock', img: newPhoto, desc: desc, sub: sub, source: 'web' }, posFields));
+    } else {
+      Object.assign(it, posFields, { name: name, price: Number(priceRaw), desc: desc, sub: sub, img: newPhoto || it.img });
+    }
+    closeEdit();
+    renderInventory();
+    return;
+  }
+
+  var body;
+  if (adding) {
+    body = { action: 'create', fields: Object.assign({ name: name, price: Number(priceRaw), sub: sub, desc: desc, canadaOnly: gid('wCanada').checked, imageData: newPhoto || undefined }, posFields) };
+  } else {
+    var patch = Object.assign({}, posFields);
+    if (name !== known.name) patch.name = name;
+    if (Number(priceRaw) !== known.price) patch.price = Number(priceRaw);
+    if (sub !== known.sub) patch.sub = sub;
+    if (desc !== known.desc) patch.desc = desc;
+    if (newPhoto) patch.imageData = newPhoto;
+    body = { action: 'update', id: it.id, patch: patch, known: known };
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' },
+      body: JSON.stringify(body)
+    });
+    var d = await r.json();
+    if (d.ok && d.item) {
+      if (adding) {
+        items.push(d.item);
+        if (window._replaceFor) { markRestock(window._replaceFor, 'done'); window._replaceFor = null; }
+        closeEdit();
+        renderInventory();
+        openEdit(d.item.id);   // stay on the new item so you can see its barcode and print the tag
+      } else {
+        Object.assign(it, d.item);
+        closeEdit();
+        renderInventory();
+      }
+    } else {
+      err.textContent = d.error || 'Could not save.';
+    }
+  } catch (x) {
+    err.textContent = 'Could not reach the server.';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Save';
+}
+
+async function toggleSold() {
+  var it = findItem(editId);
+  if (!it) return;
+  var sold = it.status !== 'sold';
+  var msg = sold
+    ? 'Mark ' + it.code + ' (' + it.name + ') as SOLD?\n\nThe website listing will show it as sold out.'
+    : 'Put ' + it.code + ' (' + it.name + ') back in stock?\n\nThe website listing will show it as available again.';
+  if (!confirm(msg)) return;
+  var err = gid('editErr');
+  err.textContent = '';
+  if (PREVIEW) { it.status = sold ? 'sold' : 'in_stock'; renderSoldRow(it); renderInventory(); return; }
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' },
+      body: JSON.stringify({ action: 'setSold', id: it.id, sold: sold })
+    });
+    var d = await r.json();
+    if (d.ok && d.item) { Object.assign(it, d.item); renderSoldRow(it); renderInventory(); }
+    else err.textContent = d.error || 'Could not update.';
+  } catch (x) {
+    err.textContent = 'Could not reach the server.';
+  }
+}
+
+/* ---------- scan-to-sell screen ---------- */
+var sellId = null, sellMethod = '';
+
+function money(n) { return '$' + (Number(n) || 0).toFixed(2); }
+
+function sellHead(it) {
+  return (it.img ? '<img class="sellimg" src="' + esc(it.img) + '" alt="">' : '') +
+    '<div class="sellcode">' + esc(it.code) + '</div><div class="sellname">' + esc(it.name) + '</div>';
+}
+
+function openSell(id) {
+  var it = findItem(id);
+  if (!it) return;
+  sellId = it.id || it.code;
+  sellMethod = '';
+  var b = gid('sellBox');
+  if (it.status === 'sold') {
+    b.innerHTML = sellHead(it) + '<div class="sellmsg">Already sold' +
+      (it.soldAt ? ' on ' + esc(new Date(it.soldAt).toLocaleDateString()) : '') +
+      (it.soldPrice != null ? ' for ' + money(it.soldPrice) : '') +
+      (it.soldMethod ? ' (' + esc(it.soldMethod) + ')' : '') + '.</div>' +
+      '<div class="sellerr" id="sellErr"></div>' +
+      '<div class="sellrow"><button type="button" class="btn-ghost" onclick="printReceipt()">Print receipt</button>' +
+      '<button type="button" class="btn-ghost" onclick="sellUndo()">Back in stock</button>' +
+      '<button type="button" class="btn-ghost" onclick="closeSell()">Close</button></div>';
+  } else {
+    b.innerHTML = sellHead(it) +
+      '<label for="sellPrice">Price paid (CAD)</label>' +
+      '<input id="sellPrice" type="number" min="0" step="0.01" value="' + (Number(it.price) || 0) + '">' +
+      '<label>How did they pay?</label>' +
+      '<div class="methods">' + ['Debit', 'Credit', 'Cash', 'Other'].map(function (m) {
+        return '<button type="button" data-m="' + m + '" onclick="pickMethod(this)">' + m + '</button>';
+      }).join('') + '</div>' +
+      '<button type="button" class="bigsold" id="sellGo" onclick="confirmSell()">SOLD</button>' +
+      '<div class="sellerr" id="sellErr"></div>' +
+      '<div class="sellrow"><button type="button" class="btn-ghost" onclick="closeSell()">Cancel</button></div>';
+  }
+  gid('sellShade').classList.remove('hidden');
+  b.classList.remove('hidden');
+}
+
+function closeSell() {
+  gid('sellShade').classList.add('hidden');
+  gid('sellBox').classList.add('hidden');
+  var s = gid('search');
+  if (s && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) s.focus();
+}
+
+function pickMethod(btn) {
+  sellMethod = btn.getAttribute('data-m');
+  document.querySelectorAll('#sellBox .methods button').forEach(function (x) { x.classList.toggle('on', x === btn); });
+}
+
+function sellSaved(it, text) {
+  renderInventory();
+  if (editId && !gid('editPanel').classList.contains('hidden')) {
+    var cur = findItem(editId);
+    if (cur) renderSoldRow(cur);
+  }
+  gid('sellBox').innerHTML = sellHead(it) + '<div class="sellmsg ok">' + text + '</div>' +
+    '<div class="sellrow">' + (it.status === 'sold' ? '<button type="button" class="btn-ghost" onclick="printReceipt()">Print receipt</button>' : '') +
+    '<button type="button" class="btn-main" onclick="closeSell()">Done</button></div>';
+}
+
+async function sellPost(body, it, okText) {
+  var err = gid('sellErr');
+  if (PREVIEW) {
+    it.status = body.sold ? 'sold' : 'in_stock';
+    if (body.sold) { it.soldAt = new Date().toISOString(); it.soldPrice = body.soldPrice; it.soldMethod = body.method; }
+    sellSaved(it, okText);
+    return;
+  }
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' },
+      body: JSON.stringify(body)
+    });
+    var d = await r.json();
+    if (d.ok && d.item) { Object.assign(it, d.item); sellSaved(it, okText); }
+    else { err.textContent = d.error || 'Could not save. Try again.'; gid('sellGo') && (gid('sellGo').disabled = false); }
+  } catch (x) {
+    err.textContent = 'Could not reach the server. Nothing was changed.';
+    gid('sellGo') && (gid('sellGo').disabled = false);
+  }
+}
+
+function confirmSell() {
+  var it = findItem(sellId);
+  var err = gid('sellErr');
+  err.textContent = '';
+  if (!it) return;
+  var priceRaw = gid('sellPrice').value;
+  if (priceRaw === '' || !(Number(priceRaw) >= 0)) { err.textContent = 'Enter the price paid.'; return; }
+  if (!sellMethod) { err.textContent = 'Pick how they paid: Debit, Credit, Cash or Other.'; return; }
+  gid('sellGo').disabled = true;
+  sellPost({ action: 'setSold', id: it.id, sold: true, soldPrice: Number(priceRaw), method: sellMethod }, it,
+    'Sold! The website now shows it as sold out.');
+}
+
+function sellUndo() {
+  var it = findItem(sellId);
+  if (!it) return;
+  if (!confirm('Put ' + it.code + ' back in stock? The website will show it as available again.')) return;
+  sellPost({ action: 'setSold', id: it.id, sold: false }, it, 'Back in stock.');
+}
+
+function printReceipt() {
+  var it = findItem(sellId);
+  if (!it) return;
+  var when = it.soldAt ? new Date(it.soldAt) : new Date();
+  var html = '<html><head><title>Receipt</title><style>body{font-family:Arial,sans-serif;max-width:340px;margin:24px auto;color:#222}h2{margin:0 0 2px}' +
+    'table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:6px 0;border-bottom:1px solid #ddd}.r{text-align:right}.s{color:#666;font-size:12px}</style></head><body>' +
+    '<h2>Craft Cut Carat</h2><div class="s">craftcutcarat.com</div><p class="s">' + esc(when.toLocaleString()) + '</p>' +
+    '<table><tr><td>' + esc(it.name) + '<br><span class="s">' + esc(it.code) + '</span></td><td class="r">' + money(it.soldPrice != null ? it.soldPrice : it.price) + '</td></tr>' +
+    '<tr><td><b>Total paid (CAD)</b></td><td class="r"><b>' + money(it.soldPrice != null ? it.soldPrice : it.price) + '</b></td></tr></table>' +
+    (it.soldMethod ? '<p class="s">Paid by ' + esc(it.soldMethod) + '</p>' : '') +
+    '<p>Thank you!</p></body></html>';
+  var fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(fr);
+  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+  setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(function () { fr.remove(); }, 2000); }, 300);
+}
+
+/* ---------- delete an item, and keep the list fresh ---------- */
+async function deleteItem() {
+  var it = findItem(editId);
+  if (!it) return;
+  if (!confirm('DELETE ' + it.code + ' (' + it.name + ')?\n\nThis removes it from your website store too. It cannot be undone.')) return;
+  var err = gid('editErr');
+  err.textContent = '';
+  if (PREVIEW) { items = items.filter(function (x) { return x !== it; }); closeEdit(); renderInventory(); return; }
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' },
+      body: JSON.stringify({ action: 'delete', id: it.id, forget: it.status === 'sold' && confirm('This item is marked SOLD, so the POS keeps it as a sales record.\n\nPress OK to delete the sale record too, or Cancel to keep it.') })
+    });
+    var d = await r.json();
+    if (d.ok) {
+      if (d.hidden) items = items.filter(function (x) { return x !== it; });
+      closeEdit();
+      updateNavCount();
+      renderInventory();
+    } else {
+      err.textContent = d.error || 'Could not delete.';
+    }
+  } catch (x) {
+    err.textContent = 'Could not reach the server. Nothing was deleted.';
+  }
+}
+
+// Quietly pulls the latest list (for example after you delete or sell something on the website).
+async function refreshQuiet() {
+  if (PREVIEW || currentView !== 'inventory') return;
+  if (!sessionStorage.getItem(TOKEN_KEY)) return;
+  if (!gid('editPanel').classList.contains('hidden') || !gid('sellBox').classList.contains('hidden')) return;
+  try {
+    var r = await fetch('/.netlify/functions/pos-inventory', { headers: { 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' } });
+    var d = await r.json();
+    if (!d.ok || !Array.isArray(d.items)) return;
+    if (JSON.stringify(d.items) === JSON.stringify(items)) return;
+    var hadFocus = document.activeElement && document.activeElement.id === 'search';
+    items = d.items;
+    updateNavCount();
+    renderInventory();
+    if (hadFocus && gid('search')) { var s = gid('search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+  } catch (x) { /* try again next time */ }
+}
+setInterval(refreshQuiet, 30000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshQuiet(); });
+
+/* ---------- orders: To ship / Awaiting shipment / Already shipped ---------- */
+var orders = [];
+var ordersNote = '';
+
+function ordersCall(url, body) {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-token': sessionStorage.getItem(TOKEN_KEY) || '' },
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json().catch(function () { return {}; }); });
+}
+
+function orderCounts() {
+  var n = { toship: 0, awaiting: 0, shipped: 0 };
+  orders.forEach(function (o) { if (n[o.stage] !== undefined) n[o.stage]++; });
+  if (gid('cntToship')) gid('cntToship').textContent = n.toship;
+  if (gid('cntAwaiting')) gid('cntAwaiting').textContent = n.awaiting;
+  if (gid('cntShipped')) gid('cntShipped').textContent = n.shipped;
+}
+
+async function loadOrders() {
+  if (PREVIEW) return;
+  try {
+    var d = await ordersCall('/.netlify/functions/pos-orders', { action: 'list' });
+    if (d.ok && Array.isArray(d.orders)) { orders = d.orders; ordersNote = ''; }
+    else ordersNote = d.error || 'Could not load orders.';
+  } catch (x) { ordersNote = 'Could not reach the server.'; }
+  orderCounts();
+}
+
+async function refreshOrders() {
+  await loadOrders();
+  renderOrders(currentView);
+}
+
+function orderCard(o) {
+  var a = o.address || {};
+  var where = [a.line1, a.line2, a.city, a.state, a.postal_code, a.country].filter(Boolean).map(esc).join(', ');
+  var flags = '';
+  if (o.quote && o.quote.manual) flags += '<span class="oflag">Canada Post: ship by hand</span>';
+  if (o.dropship) flags += '<span class="oflag">AliExpress / Printful items: ship by hand</span>';
+  if (o.mismatch) flags += '<span class="oflag warn">Address differs from the quote</span>';
+  var list = (o.items || []).map(function (i) { return esc(i.name) + ' &times; ' + esc(i.qty); }).join('<br>');
+  var id = esc(o.id);
+  var act = '';
+  if (o.stage === 'toship') {
+    var canLabel = o.quote && o.quote.canShip && !o.quote.manual && !o.dropship;
+    if (canLabel) act += '<button type="button" class="addbtn" onclick="createLabel(\'' + id + '\')">Create shipping label</button>';
+    act += '<input type="text" id="trk_' + id + '" placeholder="Tracking number (if you shipped it by hand)">' +
+      '<button type="button" class="btn-ghost" onclick="saveTracking(\'' + id + '\')">Save tracking</button>';
+    if (canLabel) act += '<div class="ohint" style="width:100%">Creating a label charges your FlagShip account.</div>';
+  } else if (o.stage === 'awaiting') {
+    act += '<span class="otrack">' + esc((o.label && o.label.courier) || '') + ' ' + esc((o.label && o.label.tracking_number) || '(no tracking number)') + '</span>';
+    if (o.label && o.label.url) act += '<a class="btn-ghost" style="padding:7px 12px;border-radius:8px;text-decoration:none" href="' + esc(o.label.url) + '" target="_blank" rel="noopener">Open label</a>';
+    act += '<button type="button" class="addbtn" onclick="orderAct(\'' + id + '\',\'markShipped\')">Mark shipped</button>';
+  } else {
+    act += '<span class="otrack">' + esc((o.label && o.label.courier) || '') + ' ' + esc((o.label && o.label.tracking_number) || '') + '</span>' +
+      '<span class="ohint">Shipped ' + esc(new Date(o.shippedAt).toLocaleDateString()) + '</span>' +
+      '<button type="button" class="btn-ghost" onclick="orderAct(\'' + id + '\',\'unship\')">Undo</button>';
+  }
+  return '<div class="ocard"><div class="ohead"><span>' + esc(new Date(o.created).toLocaleString()) + '</span><span>$' + (Number(o.total) || 0).toFixed(2) + ' ' + esc(o.currency) + '</span></div>' +
+    '<div class="oname">' + esc(o.shipTo || o.name || 'Customer') + '</div>' +
+    '<div class="oaddr">' + (o.email ? esc(o.email) : '') + (o.phone ? ' &middot; ' + esc(o.phone) : '') + '</div>' +
+    '<div class="oitems">' + list + '</div>' +
+    '<div class="oaddr">Ship to: ' + (where || '(no address)') + (o.quote && o.quote.courier_name ? '<br>Courier chosen: ' + esc(o.quote.courier_name) : '') + '</div>' +
+    flags + '<div class="oact">' + act + '</div></div>';
+}
+
+function renderOrders(stage) {
+  var meta = {
+    toship: ['To ship', 'Paid online orders that still need a shipping label or tracking number.'],
+    awaiting: ['Awaiting shipment', 'The label or tracking is ready. Hand the parcel to the courier, then mark it shipped.'],
+    shipped: ['Already shipped', 'Orders that have gone out.']
+  }[stage];
+  var list = orders.filter(function (o) { return o.stage === stage; });
+  gid('main').innerHTML = '<div class="view-title">' + meta[0] + '</div><div class="view-sub">' + meta[1] + '</div>' +
+    '<div class="toolrow"><button type="button" class="btn-ghost" onclick="refreshOrders()">Refresh</button></div>' +
+    (ordersNote ? '<div class="ordernote">' + esc(ordersNote) + '</div>' : '') +
+    (!list.length && !ordersNote ? '<div class="empty">Nothing here.</div>' : '') +
+    '<div class="ogrid">' + list.map(orderCard).join('') + '</div>';
+}
+
+async function orderAct(id, action, extra) {
+  var d = await ordersCall('/.netlify/functions/pos-orders', Object.assign({ action: action, id: id }, extra || {}));
+  if (!d.ok) { alert(d.error || 'Could not update the order.'); return; }
+  orders = orders.map(function (o) { return o.id === id ? d.order : o; });
+  orderCounts();
+  renderOrders(currentView);
+}
+
+function saveTracking(id) {
+  var v = (gid('trk_' + id).value || '').trim();
+  if (!v) { alert('Enter the tracking number first.'); return; }
+  orderAct(id, 'setTracking', { tracking: v });
+}
+
+async function createLabel(id) {
+  if (!confirm('Create the shipping label now?\n\nThis charges your FlagShip account.')) return;
+  var d = await ordersCall('/.netlify/functions/ship-orders', { action: 'label', id: id });
+  if (d.needsConfirm) {
+    if (!confirm(d.error + '\n\nCreate the label anyway?')) return;
+    d = await ordersCall('/.netlify/functions/ship-orders', { action: 'label', id: id, confirmMismatch: true });
+  }
+  if (!d.ok) { alert(d.error || 'Could not create the label.'); return; }
+  await loadOrders();
+  renderOrders(currentView);
+}
+
+/* ---------- needs replacing (cutter list) ---------- */
+function restockCard(it, handled) {
+  var id = esc(it.id || it.code);
+  var profit = (it.soldPrice != null && it.cost != null) ? ' &middot; profit ' + money(it.soldPrice - it.cost) : '';
+  var facts = 'Sold ' + (it.soldAt ? esc(new Date(it.soldAt).toLocaleDateString()) : '') +
+    (it.soldPrice != null ? ' for ' + money(it.soldPrice) : '') +
+    (it.soldMethod ? ' (' + esc(it.soldMethod) + ')' : it.soldVia === 'online' ? ' (online)' : '') + profit +
+    '<br>' + esc(it.category) + (it.cost != null ? ' &middot; cost to make ' + money(it.cost) : '') +
+    (it.cutDate ? ' &middot; cut ' + esc(it.cutDate) : '') +
+    (it.notes ? '<br>' + esc(it.notes) : '');
+  var buttons = handled
+    ? '<span class="ohint">' + (it.restock === 'done' ? 'Replaced' : 'Not replacing') + '</span><button type="button" class="btn-ghost" onclick="markRestock(\'' + id + '\',\'needed\')">Undo</button>'
+    : '<button type="button" class="addbtn" onclick="openAddFrom(\'' + id + '\')">Make another like this</button>' +
+      '<button type="button" class="btn-ghost" onclick="markRestock(\'' + id + '\',\'done\')">Replaced</button>' +
+      '<button type="button" class="btn-ghost" onclick="markRestock(\'' + id + '\',\'skip\')">Don&rsquo;t replace</button>';
+  return '<div class="rcard">' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '') +
+    '<div class="rbody"><div class="sellcode">' + esc(it.code) + '</div><div class="oname">' + esc(it.name) + '</div>' +
+    '<div class="rfacts">' + facts + '</div><div class="oact">' + buttons + '</div></div></div>';
+}
+
+function renderReplace() {
+  var sold = items.filter(function (i) { return i.status === 'sold'; });
+  var open = sold.filter(function (i) { return !i.restock; });
+  var handled = sold.filter(function (i) { return i.restock; });
+  gid('main').innerHTML = '<div class="view-title">Needs replacing</div>' +
+    '<div class="view-sub">Everything you have sold, so you know what to cut or make next. &ldquo;Make another like this&rdquo; opens a new listing with the same details.</div>' +
+    (open.length ? '<div class="rgrid">' + open.map(function (i) { return restockCard(i, false); }).join('') + '</div>' : '<div class="empty">Nothing to replace right now.</div>') +
+    (handled.length ? '<div class="rsub">Already handled (' + handled.length + ')</div><div class="rgrid">' + handled.map(function (i) { return restockCard(i, true); }).join('') + '</div>' : '');
+}
+
+async function markRestock(id, state) {
+  var it = findItem(id);
+  if (!it) return;
+  if (PREVIEW) { it.restock = state === 'needed' ? '' : state; updateNavCount(); if (currentView === 'replace') renderReplace(); return; }
+  var d = await ordersCall('/.netlify/functions/pos-inventory', { action: 'setRestock', id: it.id, state: state });
+  if (!d.ok || !d.item) { alert(d.error || 'Could not update.'); return; }
+  Object.assign(it, d.item);
+  updateNavCount();
+  if (currentView === 'replace') renderReplace();
+}
+
+function openAddFrom(id) {
+  var it = findItem(id);
+  if (!it) return;
+  go('inventory');
+  openAdd();
+  window._replaceFor = it.id || it.code;
+  gid('eSrc').textContent = 'A copy of ' + it.code + '. Change what is different (size, photo, price), then save. ' + it.code + ' is marked replaced when you do.';
+  gid('wName').value = it.name || '';
+  gid('wPrice').value = Number(it.price) || '';
+  gid('wSub').value = it.sub || '';
+  gid('wDesc').value = it.desc || '';
+  gid('eCat').value = it.category;
+  editThemes = (it.themes || []).slice();
+  renderEditThemes();
+  gid('eCost').value = it.cost != null ? it.cost : '';
+}
+
+/* ---------- product info pages (printable / save as PDF) ---------- */
+var CARE = {
+  'Jewellery': 'Remove before swimming, showering, cleaning or sleeping. Clean gently with a soft cloth and mild soapy water, rinse and dry. Store separately so pieces do not scratch each other. Avoid perfume, hairspray and harsh chemicals.',
+  'Cut gemstones': 'Clean with lukewarm water, a drop of mild soap and a soft brush, then dry with a soft cloth. Avoid ultrasonic and steam cleaners unless you know your stone is safe. Store apart from harder stones to prevent scratches, and keep away from hard knocks.',
+  'Rough stones': 'Rinse with water and dry with a soft cloth. Store apart from other stones; rough pieces can chip or scratch softer ones.'
+};
+function absUrl(u) { try { return new URL(u, location.href).href; } catch (x) { return u; } }
+function infoPhotos(it) {
+  var list = [];
+  [it.img].concat(it.imgs || []).forEach(function (u) { if (u && list.indexOf(u) === -1) list.push(u); });
+  return list.slice(0, 4);
+}
+function renderInfoList(q) {
+  q = (q || '').toLowerCase();
+  var list = items.filter(function (i) { return !q || (i.name + ' ' + i.code).toLowerCase().indexOf(q) !== -1; });
+  gid('main').innerHTML = '<div class="view-title">Product info pages</div>' +
+    '<div class="view-sub">A printable page for each piece: photos, details, cut and setting dates, care and price. In the print window choose &ldquo;Save as PDF&rdquo; or send it to your printer.</div>' +
+    '<input type="text" id="infoQ" placeholder="Search by name or code" value="' + esc(q) + '" oninput="renderInfoList(this.value)" style="margin-top:10px;max-width:320px;">' +
+    (list.length ? '<div class="igrid">' + list.map(function (i) {
+      return '<div class="icard">' + (i.img ? '<img src="' + esc(i.img) + '" alt="">' : '') + '<div class="rbody"><div class="sellcode">' + esc(i.code) + '</div><div class="oname">' + esc(i.name) + '</div>' +
+        '<div class="oact"><button type="button" class="addbtn" onclick="printInfo(\'' + esc(i.id) + '\')">Print info page</button></div></div></div>';
+    }).join('') + '</div>' : '<div class="empty">No items match.</div>');
+  var inp = gid('infoQ');
+  if (inp && q) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+}
+function infoDate(v) {
+  if (!v) return '';
+  var d = new Date(v + (String(v).length === 10 ? 'T12:00:00' : ''));
+  return isNaN(d) ? esc(v) : esc(d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
+}
+function printInfo(id) {
+  var it = findItem(id);
+  if (!it) return;
+  var photos = infoPhotos(it);
+  var rows = '';
+  if (it.cutDate) rows += '<tr><td>Cut</td><td>' + infoDate(it.cutDate) + '</td></tr>';
+  if (it.settingDate) rows += '<tr><td>Set</td><td>' + infoDate(it.settingDate) + '</td></tr>';
+  var care = CARE[it.category] || '';
+  var html = '<html><head><title>' + esc(it.name) + '</title><style>' +
+    '@page{margin:16mm}body{font-family:Georgia,serif;color:#222;max-width:720px;margin:0 auto}' +
+    'h1{font-size:28px;margin:0 0 2px;font-weight:normal}.brand{letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#777;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:16px}' +
+    '.sub{color:#666;font-style:italic;margin-bottom:14px}.ph{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.ph img{height:210px;max-width:48%;object-fit:cover;border-radius:6px;flex:1 1 40%}' +
+    'table{border-collapse:collapse;margin:10px 0}td{padding:4px 18px 4px 0;font-family:Arial,sans-serif;font-size:14px}td:first-child{color:#777}' +
+    'p{line-height:1.55;font-size:15px}h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#777;margin:20px 0 4px;font-family:Arial,sans-serif}' +
+    '.price{font-size:22px;margin:14px 0}.bar{margin-top:22px;text-align:center}.bar div{font-family:monospace;font-size:12px;color:#555}.foot{margin-top:18px;font-size:12px;color:#888;text-align:center;font-family:Arial,sans-serif}' +
+    '</style></head><body><div class="brand">Craft Cut Carat</div><h1>' + esc(it.name) + '</h1>' +
+    (it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') +
+    (photos.length ? '<div class="ph">' + photos.map(function (u) { return '<img src="' + esc(absUrl(u)) + '" alt="">'; }).join('') + '</div>' : '') +
+    (it.desc ? '<h3>About this piece</h3><p>' + esc(it.desc) + '</p>' : '') +
+    (rows ? '<h3>Made by hand</h3><table>' + rows + '</table>' : '') +
+    (care ? '<h3>Care</h3><p>' + esc(care) + '</p>' : '') +
+    '<div class="price">' + money(it.status === 'sold' && it.soldPrice != null ? it.soldPrice : it.price) + ' CAD</div>' +
+    '<div class="bar">' + barcodeSvg(it.code, 50, 2) + '<div>' + esc(it.code) + '</div></div>' +
+    '<div class="foot">craftcutcarat.com</div></body></html>';
+  var fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(fr);
+  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+  var imgsEl = Array.prototype.slice.call(fr.contentDocument.images);
+  var waits = imgsEl.map(function (im) { return im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = im.onerror = r; }); });
+  Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () {
+    fr.contentWindow.focus(); fr.contentWindow.print();
+    setTimeout(function () { fr.remove(); }, 3000);
+  });
+}
+
+/* start */
+applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+if (IS_LOCAL) document.getElementById('skipBtn').classList.remove('hidden');
+showApp(!!sessionStorage.getItem(TOKEN_KEY));
+</script>
+</body>
+</html>
